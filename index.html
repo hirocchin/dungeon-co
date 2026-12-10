@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dungeon Co. (50/50) &amp; Fiscal MEI</title>
+  <title>Dungeon Co. • Gestão 50/50, Projetos &amp; Fiscal MEI</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -78,7 +78,7 @@
       color: var(--text-main);
       border: 1px solid var(--border-input);
       border-radius: 0.5rem;
-      padding: 0.35rem 0.55rem;
+      padding: 0.38rem 0.6rem;
       font-size: 0.82rem;
     }
     input:focus, select:focus, textarea:focus {
@@ -92,20 +92,14 @@
       font-weight: 700;
       transition: background-color 0.15s ease, color 0.15s ease;
     }
-    .btn-primary:hover {
-      background-color: #1d4ed8;
-      color: #ffffff;
-    }
+    .btn-primary:hover { background-color: #1d4ed8; color: #ffffff; }
     .btn-emerald {
       background-color: #059669;
       color: #ffffff;
       font-weight: 700;
       transition: background-color 0.15s ease, color 0.15s ease;
     }
-    .btn-emerald:hover {
-      background-color: #047857;
-      color: #ffffff;
-    }
+    .btn-emerald:hover { background-color: #047857; color: #ffffff; }
     .btn-ghost {
       background-color: var(--btn-ghost-bg);
       color: var(--btn-ghost-fg);
@@ -124,20 +118,14 @@
       border: 1px solid var(--border-subtle);
       transition: all 0.15s ease;
     }
-    .tab-pill:hover {
-      background-color: var(--pill-hover-bg);
-      color: var(--pill-hover-fg);
-    }
+    .tab-pill:hover { background-color: var(--pill-hover-bg); color: var(--pill-hover-fg); }
     .tab-pill.active {
       background-color: var(--pill-active-bg);
       color: var(--pill-active-fg);
       border-color: var(--pill-active-bg);
       font-weight: 800;
     }
-    html.light-theme header {
-      background-color: var(--bg-header);
-      border-color: var(--border-subtle);
-    }
+    html.light-theme header { background-color: var(--bg-header); border-color: var(--border-subtle); }
     html.light-theme .text-white { color: #0f172a !important; }
     html.light-theme .btn-primary,
     html.light-theme .btn-primary:hover,
@@ -160,9 +148,11 @@
     .badge-ok { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
     .badge-warn { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
     .badge-crit { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .badge-info { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
     html.light-theme .badge-ok { background: #dcfce7; color: #166534; border-color: #86efac; }
     html.light-theme .badge-warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
     html.light-theme .badge-crit { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    html.light-theme .badge-info { background: #e0f2fe; color: #075985; border-color: #7dd3fc; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -174,15 +164,14 @@
         <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center font-extrabold text-xs">DC</div>
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-sm sm:text-base font-extrabold text-white">Dungeon Co. (50/50) &amp; Fiscal MEI</h1>
+            <h1 class="text-sm sm:text-base font-extrabold text-white">Dungeon Co. • Gestão 50/50 (Vinicius &amp; Julia)</h1>
             <span id="statusSyncBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-ok">Local + Sheets Sync</span>
           </div>
-          <p class="text-[11px] text-slate-400">Patrimônio inicial 100% Vinicius • Novas vendas Dungeon Co. divididas 50/50 • Orçamento 3D • NFS-e &amp; Teto MEI</p>
+          <p class="text-[11px] text-slate-400">Dashboard da Marca • Lucro &amp; Movimentação de Caixa • Workspace Notion de Projetos • Orçamento 3D &amp; MEI</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <!-- Botão de Tema com ícone de Sol (no escuro -> ir para claro) e Lua (no claro -> ir para escuro) -->
         <button id="btnThemeToggle" onclick="toggleThemeMode()" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro" class="btn-ghost p-2 rounded-lg flex items-center justify-center">
           <svg id="iconSun" class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="4"></circle>
@@ -202,16 +191,19 @@
       </div>
     </div>
 
-    <!-- NAVEGAÇÃO -->
+    <!-- NAVEGAÇÃO PRINCIPAL (4 ABAS INTEGRADAS) -->
     <div class="max-w-7xl mx-auto px-4 pb-2.5 flex gap-2 overflow-x-auto">
-      <button id="pill-operacao" class="tab-pill active px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap" onclick="switchSection('operacao')">
-        1. Caixa, Patrimônio &amp; Rateio 50/50
+      <button id="pill-dashboard" class="tab-pill active px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap" onclick="switchSection('dashboard')">
+        1. Dashboard da Marca, Lucro &amp; Caixa
+      </button>
+      <button id="pill-notion" class="tab-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap" onclick="switchSection('notion')">
+        2. Projetos &amp; Pipeline (Notion)
       </button>
       <button id="pill-orcamento" class="tab-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap" onclick="switchSection('orcamento')">
-        2. Orçamento 3D, Pedidos &amp; Estoque
+        3. Orçamento 3D, Pedidos &amp; Estoque
       </button>
       <button id="pill-fiscal" class="tab-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap" onclick="switchSection('fiscal')">
-        3. Fiscal, Códigos NFS-e &amp; Teto MEI
+        4. Fiscal, Códigos NFS-e &amp; Teto MEI
       </button>
     </div>
   </header>
@@ -219,127 +211,171 @@
   <main class="max-w-7xl mx-auto w-full px-4 py-5 flex-1 space-y-5">
 
     <!-- ================================================================== -->
-    <!-- SEÇÃO 1: CAIXA REAL, PATRIMÔNIO INICIAL 100% VINI & RATEIO 50/50   -->
+    <!-- ABA 1: DASHBOARD DA MARCA, LUCRO LÍQUIDO & MOVIMENTAÇÃO DE CAIXA   -->
     <!-- ================================================================== -->
-    <section id="sec-operacao" class="space-y-5">
+    <section id="sec-dashboard" class="space-y-5">
 
-      <!-- 4 KPI CARDS (VALORES REAIS DA CONTA E ESTOQUE) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- 5 KPIs DA MARCA & SOCIEDADE VINICIUS + JULIA -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
         <div class="surface p-4 border-l-4 border-l-blue-500">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Saldo Real Inter PJ</div>
-          <div id="kpiCaixaTotal" class="text-2xl font-extrabold mono text-white mt-1">R$ 546,08</div>
-          <div id="kpiCaixaDetalhe" class="text-xs text-slate-400 mt-1">CC R$ 8,25 + CDB R$ 537,83</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Saldo Real Inter PJ</div>
+          <div id="kpiCaixaTotal" class="text-xl font-extrabold mono text-white mt-1">R$ 546,08</div>
+          <div id="kpiCaixaDetalhe" class="text-[11px] text-slate-400 mt-1">CC R$ 8,25 + CDB R$ 537,83</div>
         </div>
 
         <div class="surface p-4 border-l-4 border-l-emerald-500">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Patrimônio &amp; Cota Vinicius</div>
-          <div id="kpiCotaVini" class="text-2xl font-extrabold mono text-emerald-400 mt-1">R$ 546,08</div>
-          <div id="kpiCotaViniSub" class="text-xs text-slate-400 mt-1">R$ 546,08 base 100% Vini + R$ 0,00 cota 50/50</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Lucro Líquido Dungeon Co.</div>
+          <div id="kpiLucroLiquido" class="text-xl font-extrabold mono text-emerald-400 mt-1">R$ 0,00</div>
+          <div id="kpiMargemReal" class="text-[11px] text-slate-400 mt-1">Receita − Despesas conjuntas</div>
         </div>
 
-        <div class="surface p-4 border-l-4 border-l-sky-400">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Cota Sócio 2 (Novas Vendas)</div>
-          <div id="kpiCotaSocio2" class="text-2xl font-extrabold mono text-sky-400 mt-1">R$ 0,00</div>
-          <div id="kpiCotaSocio2Sub" class="text-xs text-slate-400 mt-1">50% do lucro líquido das vendas conjuntas</div>
+        <div class="surface p-4 border-l-4 border-l-indigo-400">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Patrimônio + Cota Vinicius</div>
+          <div id="kpiCotaVini" class="text-xl font-extrabold mono text-white mt-1">R$ 546,08</div>
+          <div id="kpiCotaViniSub" class="text-[11px] text-slate-400 mt-1">Base 100% Vini + 50% lucro</div>
+        </div>
+
+        <div class="surface p-4 border-l-4 border-l-pink-400">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Cota Julia (50% Lucro)</div>
+          <div id="kpiCotaJulia" class="text-xl font-extrabold mono text-sky-400 mt-1">R$ 0,00</div>
+          <div id="kpiCotaJuliaSub" class="text-[11px] text-slate-400 mt-1">A receber das vendas conjuntas</div>
         </div>
 
         <div class="surface p-4 border-l-4 border-l-amber-500">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ativos 3D (100% Vinicius)</div>
-          <div id="kpiEstoquePerdas" class="text-2xl font-extrabold mono text-amber-300 mt-1">R$ 693,61</div>
-          <div id="kpiPerdasSub" class="text-xs text-slate-400 mt-1">CR-10S + Bambu A1 + Mars 4 • Perdas: R$ 9,23</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Estoque 3D &amp; Projetos Ativos</div>
+          <div id="kpiEstoqueProjetos" class="text-xl font-extrabold mono text-amber-300 mt-1">R$ 693,61</div>
+          <div id="kpiProjetosSub" class="text-[11px] text-slate-400 mt-1">0 projetos em andamento</div>
         </div>
       </div>
 
-      <!-- REGRA DE PROPRIEDADE + PARÂMETROS DE RATEIO + GRÁFICOS -->
+      <!-- GRÁFICOS DE MOVIMENTAÇÃO DE CAIXA, LUCRO MENSAL & RATEIO -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="surface p-4 lg:col-span-5 space-y-3 text-xs">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-            <h2 class="text-sm font-extrabold text-white">Saldos Reais &amp; Regra de Divisão (50/50)</h2>
-            <span id="lblLucroTotalPct" class="mono font-bold text-emerald-400">35% Lucro (17,5% + 17,5%)</span>
+        <div class="surface p-4 lg:col-span-5 flex flex-col">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
+            <h3 class="text-sm font-extrabold text-white">Entradas, Saídas &amp; Lucro por Mês (Dungeon Co.)</h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-info">Fluxo Mensal</span>
           </div>
-
-          <div class="surface-alt p-2.5 text-[11px] text-slate-300 leading-relaxed">
-            <strong>Propriedade Atual:</strong> Todas as máquinas (CR-10S, Bambu Lab A1 Combo, Mars 4 Ultra 9K), filamentos/resinas atuais e o saldo base do Inter PJ pertencem <strong>100% ao Vinicius</strong>. A divisão <strong>50/50</strong> aplica-se apenas sobre o lucro líquido das <strong>novas vendas conjuntas</strong> da Dungeon Co.
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-slate-400 mb-1">Inter CC PJ Atual (R$)</label>
-              <input id="inpInterCC" type="number" step="0.01" class="w-full mono" onchange="updateInterSaldos()" />
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Inter CDB Limite Atual (R$)</label>
-              <input id="inpInterCDB" type="number" step="0.01" class="w-full mono" onchange="updateInterSaldos()" />
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Base 100% Vinicius no Caixa (R$)</label>
-              <input id="inpBaseViniCaixa" type="number" step="0.01" class="w-full mono" onchange="updateInterSaldos()" />
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">% Matéria-Prima (Novas Vendas)</label>
-              <input id="inpPctInsumos" type="number" step="1" class="w-full mono" onchange="updateRateioPcts()" />
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">% Equipamentos / Manutenção</label>
-              <input id="inpPctEquip" type="number" step="1" class="w-full mono" onchange="updateRateioPcts()" />
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">% Caixa / Tributos MEI</label>
-              <input id="inpPctCaixa" type="number" step="1" class="w-full mono" onchange="updateRateioPcts()" />
-            </div>
-          </div>
-
-          <div id="rateioBreakdownText" class="surface-alt p-3 space-y-1 text-[11px] text-slate-300"></div>
-        </div>
-
-        <div class="surface p-4 lg:col-span-3 flex flex-col">
-          <h3 class="text-sm font-extrabold text-white border-b border-slate-800 pb-2 mb-2">Rateio de Novas Vendas (%)</h3>
-          <div class="flex-1 min-h-[220px]">
-            <canvas id="chartRateioDungeon"></canvas>
+          <div class="flex-1 min-h-[225px]">
+            <canvas id="chartFluxoMensal"></canvas>
           </div>
         </div>
 
         <div class="surface p-4 lg:col-span-4 flex flex-col">
-          <h3 class="text-sm font-extrabold text-white border-b border-slate-800 pb-2 mb-2">Estoque Atual por Material (R$)</h3>
-          <div class="flex-1 min-h-[220px]">
-            <canvas id="chartEstoqueMateriais"></canvas>
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
+            <h3 class="text-sm font-extrabold text-white">Receita por Canal / Categoria</h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-ok">Marca</span>
+          </div>
+          <div class="flex-1 min-h-[225px]">
+            <canvas id="chartCanaisMarca"></canvas>
+          </div>
+        </div>
+
+        <div class="surface p-4 lg:col-span-3 flex flex-col">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
+            <h3 class="text-sm font-extrabold text-white">Rateio 50/50 (%)</h3>
+            <span id="lblLucroTotalPct" class="mono text-[11px] font-bold text-emerald-400">35% Lucro</span>
+          </div>
+          <div class="flex-1 min-h-[225px]">
+            <canvas id="chartRateioDungeon"></canvas>
           </div>
         </div>
       </div>
 
-      <!-- LIVRO DE CAIXA REAL -->
+      <!-- DRE SIMPLIFICADA + REGRAS DA SOCIEDADE VINICIUS & JULIA -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+        <div class="surface p-4 lg:col-span-6 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h3 class="text-sm font-extrabold text-white">DRE Simplificada &amp; Acertos Vinicius ↔ Julia</h3>
+            <button onclick="registrarRepasseJulia()" class="btn-ghost px-2.5 py-1 rounded-lg text-[11px]">Registrar Repasse p/ Julia</button>
+          </div>
+          <div id="dreResumoBox" class="space-y-1.5"></div>
+        </div>
+
+        <div class="surface p-4 lg:col-span-6 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h3 class="text-sm font-extrabold text-white">Saldos Reais &amp; Percentuais de Rateio</h3>
+            <span class="text-[11px] text-slate-400">Ativos atuais = 100% Vinicius</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-slate-400 mb-1">Inter CC PJ (R$)</label>
+              <input id="inpInterCC" type="number" step="0.01" class="w-full mono" onchange="updateInterSaldos()" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Inter CDB (R$)</label>
+              <input id="inpInterCDB" type="number" step="0.01" class="w-full mono" onchange="updateInterSaldos()" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Base 100% Vini (R$)</label>
+              <input id="inpBaseViniCaixa" type="number" step="0.01" class="w-full mono" onchange="updateInterSaldos()" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">% Matéria-Prima</label>
+              <input id="inpPctInsumos" type="number" step="1" class="w-full mono" onchange="updateRateioPcts()" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">% Equipamentos</label>
+              <input id="inpPctEquip" type="number" step="1" class="w-full mono" onchange="updateRateioPcts()" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">% Caixa / MEI</label>
+              <input id="inpPctCaixa" type="number" step="1" class="w-full mono" onchange="updateRateioPcts()" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOVIMENTAÇÃO COMPLETA DE CAIXA (ENTRADAS, SAÍDAS, CANAIS E REPASSES) -->
       <div class="surface p-4 space-y-3 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
           <div>
-            <h3 class="text-sm font-extrabold text-white">Movimentações do Caixa PJ</h3>
-            <p class="text-[11px] text-slate-400">Novas entradas marcadas como <strong>Dungeon Co. (50/50)</strong> alimentam o lucro partilhado; receitas <strong>100% Vinicius</strong> não entram na divisão</p>
+            <h3 class="text-sm font-extrabold text-white">Movimentação de Caixa • Dungeon Co.</h3>
+            <p class="text-[11px] text-slate-400">Registre vendas, compras de insumos, taxas de marketplace/envio e repasses entre Vinicius e Julia</p>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <input id="lancDataInp" type="date" />
-            <select id="lancCentroSel">
+          <div class="flex gap-1.5">
+            <select id="filtroCentroCaixa" onchange="renderCaixaTable()">
+              <option value="ALL">Todos os Centros</option>
               <option value="DUNGEON_50_50">Dungeon Co. (50/50)</option>
-              <option value="VINI_100">100% Vinicius (Individual)</option>
+              <option value="VINI_100">100% Vinicius</option>
             </select>
-            <select id="lancTipoSel">
-              <option value="ENTRADA">Entrada (+)</option>
-              <option value="SAIDA">Saída (-)</option>
-            </select>
-            <input id="lancDescInp" type="text" placeholder="Descrição do lançamento" class="w-52" />
-            <input id="lancValorInp" type="number" step="0.01" placeholder="Valor R$" class="w-28 mono" />
-            <button onclick="addCaixaLancamento()" class="btn-emerald px-3.5 py-1.5 rounded-lg text-xs">Registrar</button>
           </div>
         </div>
 
-        <div class="overflow-x-auto max-h-60">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input id="lancDataInp" type="date" class="sm:col-span-2" />
+          <select id="lancCentroSel" class="sm:col-span-2">
+            <option value="DUNGEON_50_50">Dungeon Co. (50/50)</option>
+            <option value="VINI_100">100% Vinicius</option>
+          </select>
+          <select id="lancTipoSel" class="sm:col-span-2">
+            <option value="ENTRADA">Entrada (+)</option>
+            <option value="SAIDA">Saída (-)</option>
+          </select>
+          <select id="lancCanalSel" class="sm:col-span-2">
+            <option value="Venda Direta / Pix">Venda Direta / Pix</option>
+            <option value="Shopee / Marketplace">Shopee / Marketplace</option>
+            <option value="Evento / Feira">Evento / Feira</option>
+            <option value="Insumos & Embalagem">Insumos &amp; Embalagem</option>
+            <option value="Manutenção / Equip.">Manutenção / Equip.</option>
+            <option value="Repasse Julia">Repasse Julia</option>
+          </select>
+          <input id="lancDescInp" type="text" placeholder="Descrição detalhada" class="sm:col-span-2" />
+          <div class="sm:col-span-2 flex gap-1.5">
+            <input id="lancValorInp" type="number" step="0.01" placeholder="R$" class="w-full mono" />
+            <button onclick="addCaixaLancamento()" class="btn-emerald px-3 py-1.5 rounded-lg text-xs shrink-0">+ Lançar</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-64">
           <table class="w-full text-xs text-left">
             <thead class="border-b border-slate-800 text-slate-400 text-[11px]">
               <tr>
                 <th class="py-1.5">Data</th>
                 <th class="py-1.5">Centro</th>
-                <th class="py-1.5">Tipo</th>
+                <th class="py-1.5">Canal / Categoria</th>
                 <th class="py-1.5">Descrição</th>
                 <th class="py-1.5 text-right">Valor</th>
-                <th class="py-1.5 text-center">Ação</th>
+                <th class="py-1.5 text-center">×</th>
               </tr>
             </thead>
             <tbody id="tbodyCaixaPJ" class="divide-y divide-slate-800/80"></tbody>
@@ -349,12 +385,76 @@
     </section>
 
     <!-- ================================================================== -->
-    <!-- SEÇÃO 2: ORÇAMENTO 3D, PEDIDOS (COM TROCA DE STATUS) & ESTOQUE     -->
+    <!-- ABA 2: WORKSPACE NOTION DE PROJETOS & PIPELINE DA MARCA            -->
+    <!-- ================================================================== -->
+    <section id="sec-notion" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-extrabold text-white">Projetos &amp; Pipeline da Marca (Estilo Notion)</h2>
+          <p class="text-xs text-slate-400">Acompanhe criação de peças, action figures, keycaps, embalagens, identidade visual e lançamentos entre Vinicius &amp; Julia</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnNotionKanban" onclick="setNotionView('KANBAN')" class="tab-pill active px-3 py-1.5 rounded-lg text-xs">Quadro Kanban</button>
+          <button id="btnNotionTable" onclick="setNotionView('TABLE')" class="tab-pill px-3 py-1.5 rounded-lg text-xs">Tabela &amp; Notas</button>
+        </div>
+      </div>
+
+      <!-- CRIAR NOVO PROJETO / PÁGINA NOTION -->
+      <div class="surface p-4 space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <input id="projTituloInp" type="text" placeholder="Nome do projeto (ex: Keycap Frieren, Embalagem Kraft, Action Figure...)" class="sm:col-span-4" />
+          <select id="projCategoriaSel" class="sm:col-span-2">
+            <option value="Action Figure / Escultura">Action Figure / Escultura</option>
+            <option value="Keycap / Diorama">Keycap / Diorama</option>
+            <option value="Identidade & Embalagem">Identidade &amp; Embalagem</option>
+            <option value="Conteúdo / Lançamento">Conteúdo / Lançamento</option>
+          </select>
+          <select id="projRespSel" class="sm:col-span-2">
+            <option value="Vinicius & Julia">Vinicius &amp; Julia</option>
+            <option value="Vinicius (3D / Impressão)">Vinicius (3D / Impressão)</option>
+            <option value="Julia (Pintura / Arte)">Julia (Pintura / Arte)</option>
+          </select>
+          <select id="projStatusSel" class="sm:col-span-2">
+            <option value="Ideia / Backlog">Ideia / Backlog</option>
+            <option value="Modelagem / Arte">Modelagem / Arte</option>
+            <option value="Prototipagem / Pintura">Prototipagem / Pintura</option>
+            <option value="Pronto p/ Catálogo">Pronto p/ Catálogo</option>
+          </select>
+          <div class="sm:col-span-2 flex gap-1.5">
+            <input id="projPrazoInp" type="date" class="w-full" />
+            <button onclick="addNotionProject()" class="btn-primary px-3 py-1.5 rounded-lg text-xs shrink-0">+ Criar</button>
+          </div>
+        </div>
+        <input id="projNotasInp" type="text" placeholder="Notas rápidas / checklist inicial do projeto (opcional)" class="w-full" />
+      </div>
+
+      <!-- VISÃO KANBAN -->
+      <div id="notionKanbanView" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs"></div>
+
+      <!-- VISÃO TABELA -->
+      <div id="notionTableView" class="hidden surface p-4 overflow-x-auto text-xs">
+        <table class="w-full text-left">
+          <thead class="border-b border-slate-800 text-slate-400 text-[11px]">
+            <tr>
+              <th class="py-2">Projeto</th>
+              <th class="py-2">Categoria</th>
+              <th class="py-2">Responsável</th>
+              <th class="py-2">Etapa</th>
+              <th class="py-2">Prazo</th>
+              <th class="py-2">Checklist</th>
+              <th class="py-2 text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyNotionProjects" class="divide-y divide-slate-800/80"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- ABA 3: ORÇAMENTO 3D, PEDIDOS (COM TROCA DE STATUS) & ESTOQUE       -->
     <!-- ================================================================== -->
     <section id="sec-orcamento" class="hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-
-        <!-- CALCULADORA DE ORÇAMENTO 3D -->
         <div class="surface p-4 lg:col-span-7 space-y-3 text-xs">
           <div class="border-b border-slate-800 pb-2">
             <h2 class="text-sm font-extrabold text-white">Calculadora de Orçamento 3D &amp; Registro de Produção</h2>
@@ -438,10 +538,9 @@
           </div>
         </div>
 
-        <!-- COMPOSIÇÃO DO ORÇAMENTO -->
         <div class="surface p-4 lg:col-span-5 flex flex-col justify-between space-y-3 text-xs">
           <div>
-            <h3 class="text-sm font-extrabold text-white border-b border-slate-800 pb-2 mb-2">Composição do Preço &amp; Rateio 50/50</h3>
+            <h3 class="text-sm font-extrabold text-white border-b border-slate-800 pb-2 mb-2">Composição do Preço &amp; Rateio Vinicius / Julia</h3>
             <div id="orcResumoBox" class="space-y-1.5"></div>
           </div>
           <div class="h-44 pt-2 border-t border-slate-800">
@@ -450,7 +549,6 @@
         </div>
       </div>
 
-      <!-- ESTOQUE DE FILAMENTOS/RESINAS + REGISTRO DE IMPRESSÕES & PEDIDOS COM TROCA DE STATUS -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
         <div class="surface p-4 lg:col-span-6 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
@@ -488,7 +586,7 @@
           <div class="flex items-center justify-between border-b border-slate-800 pb-2">
             <div>
               <h3 class="text-sm font-extrabold text-white">Registro de Impressões, Perdas &amp; Pedidos</h3>
-              <span class="text-[11px] text-slate-400">Altere o status diretamente na tabela (abate estoque automaticamente ao marcar OK/PERDIDO)</span>
+              <span class="text-[11px] text-slate-400">Ao marcar pedido como <strong>OK</strong>, você pode lançar a venda direto no Caixa 50/50</span>
             </div>
             <span id="lblTotalPerdasBRL" class="mono font-bold text-red-400">Perdas: R$ 0,00</span>
           </div>
@@ -499,8 +597,8 @@
                   <th class="py-1.5">Data</th>
                   <th class="py-1.5">Projeto / Material</th>
                   <th class="py-1.5 text-right">Peso</th>
-                  <th class="py-1.5 text-center">Status (Editável)</th>
-                  <th class="py-1.5 text-center">×</th>
+                  <th class="py-1.5 text-center">Status</th>
+                  <th class="py-1.5 text-center">Caixa</th>
                 </tr>
               </thead>
               <tbody id="tbodyRegistro3D" class="divide-y divide-slate-800/80"></tbody>
@@ -511,7 +609,7 @@
     </section>
 
     <!-- ================================================================== -->
-    <!-- SEÇÃO 3: FISCAL, CÓDIGOS DE EMISSÃO NFS-E & TETO MEI               -->
+    <!-- ABA 4: FISCAL, CÓDIGOS NFS-E & TETO MEI                            -->
     <!-- ================================================================== -->
     <section id="sec-fiscal" class="hidden space-y-5">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
@@ -538,19 +636,17 @@
         </div>
       </div>
 
-      <!-- COLA RÁPIDA DE CÓDIGOS DO EMISSOR NACIONAL NFS-e (CAMPOS QUE NINGUÉM DECORA) -->
       <div class="surface p-4 space-y-3 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
           <div>
             <h3 class="text-sm font-extrabold text-white">Cola Rápida para o Emissor Nacional NFS-e (Códigos, CNPJs &amp; Tributação)</h3>
-            <p class="text-[11px] text-slate-400">Clique em qualquer botão de cópia para colar direto no portal da NFS-e sem precisar decorar códigos</p>
+            <p class="text-[11px] text-slate-400">Clique em copiar para colar direto no portal da NFS-e sem decorar códigos</p>
           </div>
           <select id="selTemplateNF" onchange="applyTemplateNF()"></select>
         </div>
 
         <div id="nfCodesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
 
-        <!-- MONTADOR DE DESCRIÇÃO + REGISTRO -->
         <div class="pt-3 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-4 gap-2.5">
           <div>
             <label class="block text-slate-400 mb-1">Período / Competência</label>
@@ -597,11 +693,67 @@
 
   </main>
 
+  <!-- MODAL PÁGINA DO PROJETO (ESTILO NOTION) -->
+  <div id="modalNotionPage" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="surface max-w-2xl w-full p-5 space-y-4 text-xs max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
+        <div class="flex-1">
+          <span id="notionPageCatBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-info">Categoria</span>
+          <input id="notionPageTitleInp" type="text" class="w-full text-base font-extrabold mt-2" />
+        </div>
+        <button onclick="closeNotionModal()" class="btn-ghost px-2.5 py-1 rounded-lg font-bold">Fechar</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div>
+          <label class="block text-slate-400 mb-1">Etapa</label>
+          <select id="notionPageStatusSel" class="w-full">
+            <option value="Ideia / Backlog">Ideia / Backlog</option>
+            <option value="Modelagem / Arte">Modelagem / Arte</option>
+            <option value="Prototipagem / Pintura">Prototipagem / Pintura</option>
+            <option value="Pronto p/ Catálogo">Pronto p/ Catálogo</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Responsável</label>
+          <select id="notionPageRespSel" class="w-full">
+            <option value="Vinicius & Julia">Vinicius &amp; Julia</option>
+            <option value="Vinicius (3D / Impressão)">Vinicius (3D / Impressão)</option>
+            <option value="Julia (Pintura / Arte)">Julia (Pintura / Arte)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Prazo</label>
+          <input id="notionPagePrazoInp" type="date" class="w-full" />
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-slate-400 font-bold">Checklist de Execução</label>
+        <div class="flex gap-2">
+          <input id="notionNewCheckInp" type="text" placeholder="Nova etapa / tarefa..." class="flex-1" />
+          <button onclick="addNotionChecklistItem()" class="btn-ghost px-3 py-1.5 rounded-lg">+ Tarefa</button>
+        </div>
+        <div id="notionChecklistBox" class="space-y-1.5"></div>
+      </div>
+
+      <div class="space-y-1">
+        <label class="block text-slate-400 font-bold">Notas, Referências &amp; Especificações Técnicas</label>
+        <textarea id="notionPageNotesTa" rows="4" class="w-full"></textarea>
+      </div>
+
+      <div class="flex justify-between pt-2 border-t border-slate-800">
+        <button onclick="deleteActiveNotionProject()" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold">Excluir Projeto</button>
+        <button onclick="saveActiveNotionProject()" class="btn-emerald px-4 py-1.5 rounded-lg">Salvar Alterações</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL GEMINI IA -->
   <div id="modalGemini" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
     <div class="surface max-w-lg w-full p-5 space-y-3 text-xs">
       <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-        <h3 class="text-sm font-extrabold text-white">Consultor Financeiro &amp; MEI • Gemini Studio</h3>
+        <h3 class="text-sm font-extrabold text-white">Consultor Estratégico Dungeon Co. • Gemini Studio</h3>
         <button onclick="document.getElementById('modalGemini').classList.add('hidden')" class="btn-ghost px-2 py-0.5 rounded">×</button>
       </div>
       <div>
@@ -610,7 +762,7 @@
       </div>
       <div class="flex gap-2">
         <button onclick="saveGeminiKey()" class="btn-ghost px-3 py-1.5 rounded-lg">Salvar Key</button>
-        <button onclick="askGeminiConsultant()" class="btn-primary px-3.5 py-1.5 rounded-lg">Gerar Diagnóstico PJ &amp; MEI</button>
+        <button onclick="askGeminiConsultant()" class="btn-primary px-3.5 py-1.5 rounded-lg">Analisar Marca, Caixa &amp; MEI</button>
       </div>
       <div id="geminiResultBox" class="hidden surface-alt p-3 text-slate-200 whitespace-pre-line leading-relaxed max-h-60 overflow-y-auto"></div>
     </div>
@@ -634,7 +786,7 @@
   </div>
 
   <script>
-    const STATE_KEY = 'dungeon_mei_state_v2';
+    const STATE_KEY = 'dungeon_co_brand_os_v3';
     const THEME_KEY = 'dungeon_mei_theme_mode';
     const EXEC_URL_KEY = 'dungeon_mei_exec_url';
     const GEMINI_KEY_STORAGE = 'dungeon_mei_gemini_key';
@@ -661,12 +813,56 @@
     const DEFAULT_DATA = {
       interCC: 8.25,
       interCDB: 537.83,
-      baseViniCaixa: 546.08, // Todo o saldo inicial do Inter PJ pertence 100% ao Vinicius
+      baseViniCaixa: 546.08,
       pctInsumos: 30,
       pctEquip: 20,
       pctCaixa: 15,
+      notionView: 'KANBAN',
       lancamentos: [
-        { id: 'lx1', data: '2026-12-10', centro: 'VINI_100', tipo: 'ENTRADA', desc: 'Saldo Base Inter PJ (CC R$ 8,25 + CDB R$ 537,83 — 100% Vinicius)', valor: 546.08 }
+        { id: 'lx1', data: '2026-12-10', centro: 'VINI_100', canal: 'Saldo Base', tipo: 'ENTRADA', desc: 'Saldo Base Inter PJ (CC R$ 8,25 + CDB R$ 537,83 — 100% Vinicius)', valor: 546.08 }
+      ],
+      projetosNotion: [
+        {
+          id: 'p1',
+          titulo: 'Coleção Keycaps Diorama Fantasia (Lote 01)',
+          categoria: 'Keycap / Diorama',
+          responsavel: 'Vinicius & Julia',
+          status: 'Prototipagem / Pintura',
+          prazo: '2026-12-20',
+          notas: 'Base impressa na Mars 4 Ultra 9K em resina ABS-Like; pintura acrílica e verniz fosco pela Julia.',
+          checklist: [
+            { text: 'Escultura 3D e encaixe MX stem', done: true },
+            { text: 'Impressão piloto 9K e cura UV', done: true },
+            { text: 'Pintura detalhada e verniz protetor', done: false },
+            { text: 'Fotos de produto e anúncio', done: false }
+          ]
+        },
+        {
+          id: 'p2',
+          titulo: 'Identidade Visual Xilogravura & Embalagem Kraft',
+          categoria: 'Identidade & Embalagem',
+          responsavel: 'Julia (Pintura / Arte)',
+          status: 'Modelagem / Arte',
+          prazo: '2026-12-28',
+          notas: 'Carimbo monocromático estilo xilogravura para caixas de envio e cartão de agradecimento.',
+          checklist: [
+            { text: 'Definir arte do carimbo e tag', done: true },
+            { text: 'Cotar caixas kraft e espuma de proteção', done: false }
+          ]
+        },
+        {
+          id: 'p3',
+          titulo: 'Action Figure Personagem Original (Escala 1/10)',
+          categoria: 'Action Figure / Escultura',
+          responsavel: 'Vinicius (3D / Impressão)',
+          status: 'Ideia / Backlog',
+          prazo: '2027-01-15',
+          notas: 'Peça autoral de portfólio e edição limitada para divulgar processo completo no YouTube e cortes no Instagram.',
+          checklist: [
+            { text: 'Blocagem anatômica no ZBrush/Blender', done: false },
+            { text: 'Cortes com pinos de encaixe', done: false }
+          ]
+        }
       ],
       estoque3D: [
         { id: 'e1', nome: 'PETG Preto - MasterPrint', precoKg: 74.90, inicialKg: 1.0, usadoKg: 0.0 },
@@ -678,8 +874,8 @@
         { id: 'e7', nome: 'ABS Cinza - Cotrim', precoKg: 50.00, inicialKg: 1.0, usadoKg: 0.0 }
       ],
       registros3D: [
-        { id: 'r1', data: '2026-01-05', projeto: 'Projeto Teste (CR10S)', matIdx: 2, pesoG: 83, custoMat: 6.88, precoVenda: 0, status: 'OK', estoqueAbatido: true },
-        { id: 'r2', data: '2026-01-05', projeto: 'Projeto Teste (Mars 4 Ultra)', matIdx: 1, pesoG: 120, custoMat: 9.23, precoVenda: 0, status: 'PERDIDO', estoqueAbatido: true }
+        { id: 'r1', data: '2026-01-05', projeto: 'Projeto Teste (CR10S)', matIdx: 2, pesoG: 83, custoMat: 6.88, precoVenda: 0, status: 'OK', estoqueAbatido: true, lancadoCaixa: false },
+        { id: 'r2', data: '2026-01-05', projeto: 'Projeto Teste (Mars 4 Ultra)', matIdx: 1, pesoG: 120, custoMat: 9.23, precoVenda: 0, status: 'PERDIDO', estoqueAbatido: true, lancadoCaixa: false }
       ],
       tetoMEI: 81000.00,
       faturado2026: 46784.52,
@@ -693,7 +889,6 @@
           tomadorCep: '05.508-901',
           tomadorEndereco: 'PROFESSOR ALMEIDA PRADO, 532, EDIF PREDIO 5, BUTANTA - São Paulo/SP',
           codTribNacional: '08.02.01',
-          descTribNacional: 'Instrução, treinamento, orientação pedagógica e educacional, avaliação de conhecimentos de qualquer natureza.',
           codNBS: '1.2204.10.00',
           cnae: '8599-6/99 (Outras atividades de ensino não especificadas anteriormente)',
           issqn: 'Operação Tributável • Não Retido (MEI - DAS fixo)',
@@ -708,7 +903,6 @@
           tomadorCep: '05.508-901',
           tomadorEndereco: 'PROFESSOR ALMEIDA PRADO, 532, EDIF PREDIO 5, BUTANTA - São Paulo/SP',
           codTribNacional: '08.02.01',
-          descTribNacional: 'Instrução, treinamento, orientação pedagógica e educacional, avaliação de conhecimentos de qualquer natureza.',
           codNBS: '1.2204.10.00',
           cnae: '8599-6/99 (Outras atividades de ensino não especificadas anteriormente)',
           issqn: 'Operação Tributável • Não Retido (MEI - DAS fixo)',
@@ -719,11 +913,10 @@
           id: 'tpl-dungeon-3d',
           nome: 'Dungeon Co. — Modelagem / Fabricação Digital 3D',
           tomadorNome: 'Tomador Pessoa Física / Jurídica (informar CPF/CNPJ)',
-          tomadorCnpj: '56.199.991/0001-38 (Seu CNPJ Prestador)',
+          tomadorCnpj: '56.199.991/0001-38 (CNPJ Prestador MEI)',
           tomadorCep: '05363-200',
           tomadorEndereco: 'RUA RAMON BAYEU, 171, VILA NOVA ALBA - São Paulo/SP',
           codTribNacional: '14.01.01 / 23.01.01',
-          descTribNacional: 'Programação visual, design industrial, modelagem 3D e acabamento de peças sob encomenda.',
           codNBS: '1.1404.10.00',
           cnae: '7410-2/99 (Atividades de design não especificadas anteriormente)',
           issqn: 'Operação Tributável • Não Retido (MEI - DAS fixo)',
@@ -746,6 +939,7 @@
 
     let data = loadData();
     let charts = {};
+    let activeNotionProjectId = null;
 
     function loadData() {
       try {
@@ -753,15 +947,8 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           const merged = { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...parsed };
-          if (!Array.isArray(merged.estoque3D) || !merged.estoque3D.length) {
-            merged.estoque3D = JSON.parse(JSON.stringify(DEFAULT_DATA.estoque3D));
-          }
-          if (!Array.isArray(merged.registros3D)) {
-            merged.registros3D = JSON.parse(JSON.stringify(DEFAULT_DATA.registros3D));
-          }
-          if (!Array.isArray(merged.templatesNF) || !merged.templatesNF.length) {
-            merged.templatesNF = JSON.parse(JSON.stringify(DEFAULT_DATA.templatesNF));
-          }
+          if (!Array.isArray(merged.estoque3D) || !merged.estoque3D.length) merged.estoque3D = JSON.parse(JSON.stringify(DEFAULT_DATA.estoque3D));
+          if (!Array.isArray(merged.projetosNotion)) merged.projetosNotion = JSON.parse(JSON.stringify(DEFAULT_DATA.projetosNotion));
           return merged;
         }
       } catch (e) {}
@@ -785,7 +972,7 @@
     }
 
     function switchSection(sec) {
-      ['operacao', 'orcamento', 'fiscal'].forEach(id => {
+      ['dashboard', 'notion', 'orcamento', 'fiscal'].forEach(id => {
         document.getElementById('sec-' + id).classList.toggle('hidden', id !== sec);
         document.getElementById('pill-' + id).classList.toggle('active', id === sec);
       });
@@ -827,19 +1014,24 @@
       renderAll();
     }
 
-    function renderAll() {
-      hydrateInputs();
-
+    function calcFinancialMetrics() {
       const caixaTotal = (Number(data.interCC) || 0) + (Number(data.interCDB) || 0);
       const baseVini = Math.min(caixaTotal, Math.max(0, Number(data.baseViniCaixa) || 0));
 
-      // Saldo líquido gerado apenas pelas movimentações novas do centro DUNGEON_50_50
-      const saldoLiquidoDungeon = data.lancamentos
-        .filter(l => l.centro === 'DUNGEON_50_50')
-        .reduce((acc, l) => acc + (l.tipo === 'ENTRADA' ? Number(l.valor) : -Number(l.valor)), 0);
+      const dungeonItems = data.lancamentos.filter(l => l.centro === 'DUNGEON_50_50');
+      const receitasDungeon = dungeonItems
+        .filter(l => l.tipo === 'ENTRADA')
+        .reduce((s, l) => s + (Number(l.valor) || 0), 0);
+      const despesasDungeon = dungeonItems
+        .filter(l => l.tipo === 'SAIDA' && l.canal !== 'Repasse Julia')
+        .reduce((s, l) => s + (Number(l.valor) || 0), 0);
+      const repassesJulia = dungeonItems
+        .filter(l => l.tipo === 'SAIDA' && l.canal === 'Repasse Julia')
+        .reduce((s, l) => s + (Number(l.valor) || 0), 0);
 
-      // O valor partilhável nunca excede o saldo disponível acima do patrimônio base de Vinicius
-      const disponivelPartilha = Math.max(0, Math.min(caixaTotal - baseVini, saldoLiquidoDungeon));
+      const lucroLiquidoOperacional = receitasDungeon - despesasDungeon;
+      const saldoLiquidoConjunto = lucroLiquidoOperacional - repassesJulia;
+      const disponivelPartilha = Math.max(0, Math.min(caixaTotal - baseVini, saldoLiquidoConjunto));
 
       const pctIns = Number(data.pctInsumos) || 0;
       const pctEq = Number(data.pctEquip) || 0;
@@ -847,61 +1039,138 @@
       const pctLuc = Math.max(0, 100 - pctIns - pctEq - pctCx);
       const cotaPct = pctLuc * 0.5;
 
-      const cotaLucro50Cada = disponivelPartilha * (cotaPct / 100);
-      const totalVini = baseVini + cotaLucro50Cada;
-      const totalSocio2 = cotaLucro50Cada;
+      const cotaJuliaAReceber = disponivelPartilha * (cotaPct / 100);
+      const cotaViniLucro = disponivelPartilha * (cotaPct / 100);
+      const totalVini = baseVini + cotaViniLucro;
+
+      return {
+        caixaTotal, baseVini, receitasDungeon, despesasDungeon, repassesJulia,
+        lucroLiquidoOperacional, disponivelPartilha, pctIns, pctEq, pctCx, pctLuc,
+        cotaPct, cotaJuliaAReceber, cotaViniLucro, totalVini
+      };
+    }
+
+    function renderAll() {
+      hydrateInputs();
+      const fin = calcFinancialMetrics();
 
       let saldoEstBRL = 0;
       data.estoque3D.forEach(m => {
         const saldoKg = Math.max(0, (Number(m.inicialKg) || 0) - (Number(m.usadoKg) || 0));
         saldoEstBRL += saldoKg * (Number(m.precoKg) || 0);
       });
-      const perdasBRL = data.registros3D.filter(r => r.status === 'PERDIDO').reduce((a, r) => a + (Number(r.custoMat) || 0), 0);
+      const ativosProjCount = data.projetosNotion.filter(p => p.status !== 'Pronto p/ Catálogo').length;
 
-      document.getElementById('kpiCaixaTotal').textContent = fmtBRL(caixaTotal);
+      document.getElementById('kpiCaixaTotal').textContent = fmtBRL(fin.caixaTotal);
       document.getElementById('kpiCaixaDetalhe').textContent = `CC ${fmtBRL(data.interCC)} + CDB ${fmtBRL(data.interCDB)}`;
-      document.getElementById('kpiCotaVini').textContent = fmtBRL(totalVini);
-      document.getElementById('kpiCotaViniSub').textContent = `Base 100% Vini ${fmtBRL(baseVini)} + Cota 50/50 ${fmtBRL(cotaLucro50Cada)}`;
-      document.getElementById('kpiCotaSocio2').textContent = fmtBRL(totalSocio2);
-      document.getElementById('kpiCotaSocio2Sub').textContent = `Sobre ${fmtBRL(disponivelPartilha)} de resultado conjunto`;
-      document.getElementById('kpiEstoquePerdas').textContent = fmtBRL(saldoEstBRL);
-      document.getElementById('kpiPerdasSub').textContent = `Perdas: ${fmtBRL(perdasBRL)} • Máquinas 100% Vini`;
-      document.getElementById('lblLucroTotalPct').textContent = `${pctLuc}% Lucro (${cotaPct.toFixed(1)}% + ${cotaPct.toFixed(1)}%)`;
 
-      document.getElementById('rateioBreakdownText').innerHTML = `
-        <div class="flex justify-between"><span>Patrimônio Base Vinicius (100%):</span><strong class="mono text-white">${fmtBRL(baseVini)}</strong></div>
-        <div class="flex justify-between"><span>Resultado Conjunto Disponível:</span><strong class="mono text-white">${fmtBRL(disponivelPartilha)}</strong></div>
-        <div class="flex justify-between"><span>Reservas Insumos/Equip/Caixa (${pctIns + pctEq + pctCx}%):</span><strong class="mono">${fmtBRL(disponivelPartilha * (pctIns + pctEq + pctCx) / 100)}</strong></div>
-        <div class="flex justify-between text-emerald-400 font-bold pt-1 border-t border-slate-800"><span>Cota 50/50 de cada sócio (${cotaPct.toFixed(1)}%):</span><strong class="mono">${fmtBRL(cotaLucro50Cada)}</strong></div>
+      document.getElementById('kpiLucroLiquido').textContent = fmtBRL(fin.lucroLiquidoOperacional);
+      document.getElementById('kpiMargemReal').textContent = `Receitas ${fmtBRL(fin.receitasDungeon)} − Despesas ${fmtBRL(fin.despesasDungeon)}`;
+
+      document.getElementById('kpiCotaVini').textContent = fmtBRL(fin.totalVini);
+      document.getElementById('kpiCotaViniSub').textContent = `Base ${fmtBRL(fin.baseVini)} + Cota ${fmtBRL(fin.cotaViniLucro)}`;
+
+      document.getElementById('kpiCotaJulia').textContent = fmtBRL(fin.cotaJuliaAReceber);
+      document.getElementById('kpiCotaJuliaSub').textContent = `Repassado: ${fmtBRL(fin.repassesJulia)} • (${fin.cotaPct.toFixed(1)}%)`;
+
+      document.getElementById('kpiEstoqueProjetos').textContent = fmtBRL(saldoEstBRL);
+      document.getElementById('kpiProjetosSub').textContent = `${ativosProjCount} projeto(s) ativos no Notion`;
+      document.getElementById('lblLucroTotalPct').textContent = `${fin.pctLuc}% Lucro`;
+
+      document.getElementById('dreResumoBox').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-400">(+) Receita Bruta Dungeon Co.:</span><strong class="mono text-emerald-400">${fmtBRL(fin.receitasDungeon)}</strong></div>
+        <div class="flex justify-between"><span class="text-slate-400">(-) Despesas Operacionais Conjuntas:</span><strong class="mono text-rose-400">-${fmtBRL(fin.despesasDungeon)}</strong></div>
+        <div class="flex justify-between border-t border-slate-800 pt-1 font-bold"><span>(=) Lucro Líquido Operacional:</span><strong class="mono text-white">${fmtBRL(fin.lucroLiquidoOperacional)}</strong></div>
+        <div class="flex justify-between"><span class="text-slate-400">Reservas Retidas (${fin.pctIns + fin.pctEq + fin.pctCx}% p/ Insumos, Equip, MEI):</span><strong class="mono">${fmtBRL(fin.disponivelPartilha * (fin.pctIns + fin.pctEq + fin.pctCx) / 100)}</strong></div>
+        <div class="flex justify-between text-sky-400 font-bold pt-1 border-t border-slate-800"><span>Cota Julia a Receber (50% do lucro partilhável):</span><strong class="mono">${fmtBRL(fin.cotaJuliaAReceber)}</strong></div>
       `;
 
       renderCaixaTable();
+      renderNotionWorkspace();
       renderOrcamento3D();
       renderEstoqueEPerdas();
       renderFiscalSection();
       renderChartsOnly();
     }
 
+    function registrarRepasseJulia() {
+      const fin = calcFinancialMetrics();
+      if (fin.cotaJuliaAReceber <= 0) {
+        alert('Não há saldo de lucro pendente para repasse à Julia no momento.');
+        return;
+      }
+      const val = Number(fin.cotaJuliaAReceber.toFixed(2));
+      data.lancamentos.unshift({
+        id: 'lx-' + Date.now(),
+        data: new Date().toISOString().slice(0, 10),
+        centro: 'DUNGEON_50_50',
+        canal: 'Repasse Julia',
+        tipo: 'SAIDA',
+        desc: 'Repasse cota 50% lucro Dungeon Co. para Julia',
+        valor: val
+      });
+      data.interCC = Math.max(0, Number((Number(data.interCC) - val).toFixed(2)));
+      saveData();
+      renderAll();
+    }
+
     function renderChartsOnly() {
       const isLight = document.documentElement.classList.contains('light-theme');
       Chart.defaults.color = isLight ? '#475569' : '#94a3b8';
       Chart.defaults.borderColor = isLight ? 'rgba(15, 23, 42, 0.10)' : 'rgba(148, 163, 184, 0.12)';
+      const fin = calcFinancialMetrics();
 
-      const pctIns = Number(data.pctInsumos) || 0;
-      const pctEq = Number(data.pctEquip) || 0;
-      const pctCx = Number(data.pctCaixa) || 0;
-      const pctLuc = Math.max(0, 100 - pctIns - pctEq - pctCx);
+      const ctxF = document.getElementById('chartFluxoMensal');
+      if (ctxF && window.Chart) {
+        if (charts.fluxo) charts.fluxo.destroy();
+        const byMonth = {};
+        data.lancamentos.filter(l => l.centro === 'DUNGEON_50_50').forEach(l => {
+          const ym = (l.data || '2026-12').slice(0, 7);
+          if (!byMonth[ym]) byMonth[ym] = { in: 0, out: 0 };
+          if (l.tipo === 'ENTRADA') byMonth[ym].in += Number(l.valor) || 0;
+          else byMonth[ym].out += Number(l.valor) || 0;
+        });
+        const months = Object.keys(byMonth).sort();
+        const labels = months.length ? months : ['2026-12'];
+        const ins = labels.map(m => Number((byMonth[m]?.in || 0).toFixed(2)));
+        const outs = labels.map(m => Number((byMonth[m]?.out || 0).toFixed(2)));
+        const profs = labels.map((m, i) => Number((ins[i] - outs[i]).toFixed(2)));
 
-      const ctxR = document.getElementById('chartRateioDungeon');
-      if (ctxR && window.Chart) {
-        if (charts.rateio) charts.rateio.destroy();
-        charts.rateio = new Chart(ctxR, {
+        charts.fluxo = new Chart(ctxF, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Entradas (R$)', data: ins, backgroundColor: '#10b981', borderRadius: 4 },
+              { label: 'Saídas (R$)', data: outs, backgroundColor: '#f43f5e', borderRadius: 4 },
+              { label: 'Lucro Líquido (R$)', data: profs, backgroundColor: '#38bdf8', borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
+          }
+        });
+      }
+
+      const ctxC = document.getElementById('chartCanaisMarca');
+      if (ctxC && window.Chart) {
+        if (charts.canais) charts.canais.destroy();
+        const byCanal = {};
+        data.lancamentos.filter(l => l.centro === 'DUNGEON_50_50' && l.tipo === 'ENTRADA').forEach(l => {
+          const c = l.canal || 'Venda Direta / Pix';
+          byCanal[c] = (byCanal[c] || 0) + (Number(l.valor) || 0);
+        });
+        const cLabels = Object.keys(byCanal).length ? Object.keys(byCanal) : ['Sem vendas conjuntas ainda'];
+        const cVals = Object.keys(byCanal).length ? Object.values(byCanal) : [1];
+        charts.canais = new Chart(ctxC, {
           type: 'doughnut',
           data: {
-            labels: ['Insumos (%)', 'Equipamentos (%)', 'Caixa/MEI (%)', 'Lucro 50/50 (%)'],
+            labels: cLabels,
             datasets: [{
-              data: [pctIns, pctEq, pctCx, pctLuc],
-              backgroundColor: ['#3b82f6', '#f59e0b', '#64748b', '#10b981'],
+              data: cVals,
+              backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#a855f7'],
               borderColor: isLight ? '#ffffff' : '#111827',
               borderWidth: 2
             }]
@@ -914,30 +1183,24 @@
         });
       }
 
-      const ctxE = document.getElementById('chartEstoqueMateriais');
-      if (ctxE && window.Chart) {
-        if (charts.estoque) charts.estoque.destroy();
-        const labels = data.estoque3D.map(m => m.nome.split(' - ')[0]);
-        const vals = data.estoque3D.map(m => {
-          const saldoKg = Math.max(0, (Number(m.inicialKg) || 0) - (Number(m.usadoKg) || 0));
-          return Number((saldoKg * (Number(m.precoKg) || 0)).toFixed(2));
-        });
-        charts.estoque = new Chart(ctxE, {
-          type: 'bar',
+      const ctxR = document.getElementById('chartRateioDungeon');
+      if (ctxR && window.Chart) {
+        if (charts.rateio) charts.rateio.destroy();
+        charts.rateio = new Chart(ctxR, {
+          type: 'doughnut',
           data: {
-            labels,
+            labels: ['Insumos', 'Equip.', 'Caixa/MEI', 'Vinicius (50%)', 'Julia (50%)'],
             datasets: [{
-              label: 'Saldo em Estoque (R$)',
-              data: vals,
-              backgroundColor: '#38bdf8',
-              borderRadius: 4
+              data: [fin.pctIns, fin.pctEq, fin.pctCx, fin.cotaPct, fin.cotaPct],
+              backgroundColor: ['#3b82f6', '#f59e0b', '#64748b', '#10b981', '#ec4899'],
+              borderColor: isLight ? '#ffffff' : '#111827',
+              borderWidth: 2
             }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { x: { ticks: { font: { size: 10 } } }, y: { ticks: { font: { size: 10 } } } }
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 9, font: { size: 10 } } } }
           }
         });
       }
@@ -947,18 +1210,18 @@
       const dt = document.getElementById('lancDataInp').value || new Date().toISOString().slice(0, 10);
       const centro = document.getElementById('lancCentroSel').value;
       const tipo = document.getElementById('lancTipoSel').value;
+      const canal = document.getElementById('lancCanalSel').value;
       const desc = document.getElementById('lancDescInp').value.trim();
       const val = parseFloat(document.getElementById('lancValorInp').value) || 0;
       if (!desc || val <= 0) return;
 
-      data.lancamentos.unshift({ id: 'lx-' + Date.now(), data: dt, centro, tipo, desc, valor: val });
+      data.lancamentos.unshift({ id: 'lx-' + Date.now(), data: dt, centro, canal, tipo, desc, valor: val });
       if (tipo === 'ENTRADA') {
         data.interCC = Number((Number(data.interCC) + val).toFixed(2));
-        if (centro === 'VINI_100') {
-          data.baseViniCaixa = Number((Number(data.baseViniCaixa) + val).toFixed(2));
-        }
+        if (centro === 'VINI_100') data.baseViniCaixa = Number((Number(data.baseViniCaixa) + val).toFixed(2));
       } else {
         data.interCC = Math.max(0, Number((Number(data.interCC) - val).toFixed(2)));
+        if (centro === 'VINI_100') data.baseViniCaixa = Math.max(0, Number((Number(data.baseViniCaixa) - val).toFixed(2)));
       }
 
       document.getElementById('lancDescInp').value = '';
@@ -974,16 +1237,181 @@
     }
 
     function renderCaixaTable() {
-      document.getElementById('tbodyCaixaPJ').innerHTML = data.lancamentos.map((l, idx) => `
+      const filtro = document.getElementById('filtroCentroCaixa').value;
+      const rows = data.lancamentos
+        .map((l, idx) => ({ ...l, origIdx: idx }))
+        .filter(l => filtro === 'ALL' || l.centro === filtro);
+
+      document.getElementById('tbodyCaixaPJ').innerHTML = rows.map(l => `
         <tr>
           <td class="py-1.5 mono text-[11px] text-slate-400">${l.data}</td>
           <td class="py-1.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${l.centro === 'DUNGEON_50_50' ? 'badge-ok' : 'badge-warn'}">${l.centro === 'DUNGEON_50_50' ? 'Dungeon 50/50' : '100% Vini'}</span></td>
-          <td class="py-1.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${l.tipo === 'ENTRADA' ? 'badge-ok' : 'badge-crit'}">${l.tipo}</span></td>
+          <td class="py-1.5 text-slate-300">${l.canal || 'Geral'}</td>
           <td class="py-1.5 text-slate-200">${l.desc}</td>
           <td class="py-1.5 text-right mono font-bold ${l.tipo === 'ENTRADA' ? 'text-emerald-400' : 'text-rose-400'}">${l.tipo === 'ENTRADA' ? '+' : '-'}${fmtBRL(l.valor)}</td>
-          <td class="py-1.5 text-center"><button onclick="removeCaixaLancamento(${idx})" class="text-slate-400 hover:text-rose-400 font-bold">×</button></td>
+          <td class="py-1.5 text-center"><button onclick="removeCaixaLancamento(${l.origIdx})" class="text-slate-400 hover:text-rose-400 font-bold">×</button></td>
         </tr>
       `).join('');
+    }
+
+    function setNotionView(v) {
+      data.notionView = v;
+      document.getElementById('btnNotionKanban').classList.toggle('active', v === 'KANBAN');
+      document.getElementById('btnNotionTable').classList.toggle('active', v === 'TABLE');
+      document.getElementById('notionKanbanView').classList.toggle('hidden', v !== 'KANBAN');
+      document.getElementById('notionTableView').classList.toggle('hidden', v !== 'TABLE');
+      saveData();
+    }
+
+    function addNotionProject() {
+      const titulo = document.getElementById('projTituloInp').value.trim();
+      if (!titulo) return;
+      const notas = document.getElementById('projNotasInp').value.trim();
+      data.projetosNotion.unshift({
+        id: 'p-' + Date.now(),
+        titulo,
+        categoria: document.getElementById('projCategoriaSel').value,
+        responsavel: document.getElementById('projRespSel').value,
+        status: document.getElementById('projStatusSel').value,
+        prazo: document.getElementById('projPrazoInp').value || '',
+        notas,
+        checklist: notas ? [{ text: notas, done: false }] : []
+      });
+      document.getElementById('projTituloInp').value = '';
+      document.getElementById('projNotasInp').value = '';
+      saveData();
+      renderAll();
+    }
+
+    function renderNotionWorkspace() {
+      const cols = ['Ideia / Backlog', 'Modelagem / Arte', 'Prototipagem / Pintura', 'Pronto p/ Catálogo'];
+      document.getElementById('notionKanbanView').innerHTML = cols.map(col => {
+        const items = data.projetosNotion.filter(p => p.status === col);
+        return `
+          <div class="surface p-3 space-y-2.5">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+              <span class="font-extrabold text-white">${col}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-info">${items.length}</span>
+            </div>
+            <div class="space-y-2">
+              ${items.map(p => {
+                const doneCount = (p.checklist || []).filter(c => c.done).length;
+                const totalCount = (p.checklist || []).length;
+                return `
+                  <div onclick="openNotionModal('${p.id}')" class="surface-alt p-3 cursor-pointer hover:border-sky-400 transition space-y-1.5">
+                    <div class="flex justify-between items-start gap-1">
+                      <span class="text-[10px] font-bold text-sky-400">${p.categoria}</span>
+                      ${p.prazo ? `<span class="mono text-[10px] text-slate-400">${p.prazo}</span>` : ''}
+                    </div>
+                    <div class="font-bold text-white leading-snug">${p.titulo}</div>
+                    <div class="flex items-center justify-between text-[10px] text-slate-400 pt-1">
+                      <span>${p.responsavel}</span>
+                      <span class="mono">${doneCount}/${totalCount} tarefas</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('tbodyNotionProjects').innerHTML = data.projetosNotion.map(p => {
+        const doneCount = (p.checklist || []).filter(c => c.done).length;
+        const totalCount = (p.checklist || []).length;
+        return `
+          <tr class="hover:bg-slate-900/40 cursor-pointer" onclick="openNotionModal('${p.id}')">
+            <td class="py-2 font-bold text-white">${p.titulo}</td>
+            <td class="py-2 text-slate-300">${p.categoria}</td>
+            <td class="py-2 text-slate-300">${p.responsavel}</td>
+            <td class="py-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold badge-info">${p.status}</span></td>
+            <td class="py-2 mono text-[11px] text-slate-400">${p.prazo || '—'}</td>
+            <td class="py-2 mono text-[11px]">${doneCount}/${totalCount}</td>
+            <td class="py-2 text-right"><button class="btn-ghost px-2 py-0.5 rounded text-[10px]">Abrir Página</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openNotionModal(id) {
+      const p = data.projetosNotion.find(x => x.id === id);
+      if (!p) return;
+      activeNotionProjectId = id;
+      document.getElementById('notionPageCatBadge').textContent = p.categoria;
+      document.getElementById('notionPageTitleInp').value = p.titulo;
+      document.getElementById('notionPageStatusSel').value = p.status;
+      document.getElementById('notionPageRespSel').value = p.responsavel;
+      document.getElementById('notionPagePrazoInp').value = p.prazo || '';
+      document.getElementById('notionPageNotesTa').value = p.notas || '';
+      renderNotionChecklist(p);
+      document.getElementById('modalNotionPage').classList.remove('hidden');
+    }
+
+    function renderNotionChecklist(p) {
+      document.getElementById('notionChecklistBox').innerHTML = (p.checklist || []).map((item, idx) => `
+        <div class="flex items-center justify-between surface-alt px-2.5 py-1.5">
+          <label class="flex items-center gap-2 cursor-pointer flex-1">
+            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleNotionCheckItem(${idx}, this.checked)" />
+            <span class="${item.done ? 'line-through text-slate-500' : 'text-slate-200'}">${item.text}</span>
+          </label>
+          <button onclick="removeNotionCheckItem(${idx})" class="text-slate-400 hover:text-rose-400 font-bold ml-2">×</button>
+        </div>
+      `).join('');
+    }
+
+    function addNotionChecklistItem() {
+      const p = data.projetosNotion.find(x => x.id === activeNotionProjectId);
+      const txt = document.getElementById('notionNewCheckInp').value.trim();
+      if (!p || !txt) return;
+      p.checklist = p.checklist || [];
+      p.checklist.push({ text: txt, done: false });
+      document.getElementById('notionNewCheckInp').value = '';
+      saveData();
+      renderNotionChecklist(p);
+      renderNotionWorkspace();
+    }
+
+    function toggleNotionCheckItem(idx, done) {
+      const p = data.projetosNotion.find(x => x.id === activeNotionProjectId);
+      if (!p || !p.checklist[idx]) return;
+      p.checklist[idx].done = done;
+      saveData();
+      renderNotionChecklist(p);
+      renderNotionWorkspace();
+    }
+
+    function removeNotionCheckItem(idx) {
+      const p = data.projetosNotion.find(x => x.id === activeNotionProjectId);
+      if (!p) return;
+      p.checklist.splice(idx, 1);
+      saveData();
+      renderNotionChecklist(p);
+      renderNotionWorkspace();
+    }
+
+    function saveActiveNotionProject() {
+      const p = data.projetosNotion.find(x => x.id === activeNotionProjectId);
+      if (!p) return;
+      p.titulo = document.getElementById('notionPageTitleInp').value.trim() || p.titulo;
+      p.status = document.getElementById('notionPageStatusSel').value;
+      p.responsavel = document.getElementById('notionPageRespSel').value;
+      p.prazo = document.getElementById('notionPagePrazoInp').value;
+      p.notas = document.getElementById('notionPageNotesTa').value;
+      saveData();
+      closeNotionModal();
+      renderAll();
+    }
+
+    function deleteActiveNotionProject() {
+      data.projetosNotion = data.projetosNotion.filter(x => x.id !== activeNotionProjectId);
+      saveData();
+      closeNotionModal();
+      renderAll();
+    }
+
+    function closeNotionModal() {
+      document.getElementById('modalNotionPage').classList.add('hidden');
+      activeNotionProjectId = null;
     }
 
     function calcOrcamento3D() {
@@ -1020,7 +1448,7 @@
         <div class="flex justify-between"><span class="text-slate-400">Margem de Falha (${falhaPct}%):</span><span class="mono">${fmtBRL(custoFalha)}</span></div>
         <div class="flex justify-between"><span class="text-slate-400">Mão de Obra Técnica + Frete:</span><span class="mono">${fmtBRL(custoMaoObra + frete)}</span></div>
         <div class="flex justify-between border-t border-slate-800 pt-1.5 font-bold"><span>Custo Base:</span><span class="mono">${fmtBRL(custoBase)}</span></div>
-        <div class="flex justify-between text-emerald-400 font-bold"><span>Margem (${margemPct}%) • 50/50 cada sócio:</span><span class="mono">${fmtBRL(lucroBruto)} (${fmtBRL(lucroCadaSocio)})</span></div>
+        <div class="flex justify-between text-emerald-400 font-bold"><span>Margem (${margemPct}%) • Vinicius &amp; Julia (50/50):</span><span class="mono">${fmtBRL(lucroBruto)} (${fmtBRL(lucroCadaSocio)} cada)</span></div>
         <div class="flex justify-between border-t border-slate-800 pt-2 text-base font-extrabold text-white"><span>PREÇO SUGERIDO:</span><span class="mono text-emerald-400">${fmtBRL(precoFinal)}</span></div>
       `;
 
@@ -1070,7 +1498,8 @@
         custoMat: Number(calc.custoMat.toFixed(2)),
         precoVenda: Number(calc.precoFinal.toFixed(2)),
         status,
-        estoqueAbatido: true
+        estoqueAbatido: true,
+        lancadoCaixa: false
       });
       saveData();
       renderAll();
@@ -1083,17 +1512,18 @@
       data.registros3D.unshift({
         id: 'r-' + Date.now(),
         data: new Date().toISOString().slice(0, 10),
-        projeto: `${peca} (${calc.maq} • ${fmtBRL(calc.precoFinal)})`,
+        projeto: `${peca} (${calc.maq})`,
         matIdx: calc.matIdx,
         pesoG: calc.pesoG,
         custoMat: Number(calc.custoMat.toFixed(2)),
         precoVenda: Number(calc.precoFinal.toFixed(2)),
         status: 'PEDIDO',
-        estoqueAbatido: false
+        estoqueAbatido: false,
+        lancadoCaixa: false
       });
       saveData();
       renderAll();
-      showOrcFeedback(`Pedido "${peca}" adicionado à lista.`);
+      showOrcFeedback(`Pedido "${peca}" (${fmtBRL(calc.precoFinal)}) adicionado.`);
     }
 
     function changeRegistroStatus(idx, novoStatus) {
@@ -1102,7 +1532,6 @@
       const mat = data.estoque3D[item.matIdx];
       const kg = (Number(item.pesoG) || 0) / 1000;
 
-      // Abate estoque automaticamente ao sair de PEDIDO/EM_PRODUCAO para OK ou PERDIDO
       if (mat && !item.estoqueAbatido && (novoStatus === 'OK' || novoStatus === 'PERDIDO')) {
         mat.usadoKg = Number(((Number(mat.usadoKg) || 0) + kg).toFixed(3));
         item.estoqueAbatido = true;
@@ -1114,13 +1543,30 @@
       item.status = novoStatus;
       saveData();
       renderAll();
-      showOrcFeedback(`Status alterado para ${novoStatus}.`);
     }
 
-    function removeRegistro3D(idx) {
-      data.registros3D.splice(idx, 1);
+    function lancarPedidoNoCaixa(idx) {
+      const item = data.registros3D[idx];
+      if (!item || item.lancadoCaixa) return;
+      const val = Number(item.precoVenda) || 0;
+      if (val <= 0) {
+        alert('Este registro não possui valor de venda associado.');
+        return;
+      }
+      data.lancamentos.unshift({
+        id: 'lx-' + Date.now(),
+        data: new Date().toISOString().slice(0, 10),
+        centro: 'DUNGEON_50_50',
+        canal: 'Venda Direta / Pix',
+        tipo: 'ENTRADA',
+        desc: `Venda Pedido: ${item.projeto}`,
+        valor: val
+      });
+      data.interCC = Number((Number(data.interCC) + val).toFixed(2));
+      item.lancadoCaixa = true;
       saveData();
       renderAll();
+      showOrcFeedback(`Venda de ${fmtBRL(val)} lançada no Caixa Dungeon Co. (50/50)!`);
     }
 
     function adicionarMaterialEstoque() {
@@ -1164,11 +1610,14 @@
 
       document.getElementById('tbodyRegistro3D').innerHTML = data.registros3D.map((r, idx) => {
         const matNome = data.estoque3D[r.matIdx]?.nome?.split(' - ')[0] || '';
+        const btnCaixa = (r.status === 'OK' && r.precoVenda > 0 && !r.lancadoCaixa)
+          ? `<button onclick="lancarPedidoNoCaixa(${idx})" class="btn-emerald px-2 py-0.5 rounded text-[10px]">+ Caixa</button>`
+          : (r.lancadoCaixa ? `<span class="text-[10px] text-emerald-400 font-bold">No Caixa</span>` : `<span class="text-[10px] text-slate-500">—</span>`);
         return `
           <tr>
             <td class="py-1.5 mono text-[11px] text-slate-400">${r.data}</td>
             <td class="py-1.5 text-slate-200">
-              <div class="font-semibold">${r.projeto}</div>
+              <div class="font-semibold">${r.projeto} ${r.precoVenda > 0 ? `<span class="mono text-emerald-400">(${fmtBRL(r.precoVenda)})</span>` : ''}</div>
               <div class="text-[10px] text-slate-400">${matNome}</div>
             </td>
             <td class="py-1.5 text-right mono">${r.pesoG}g</td>
@@ -1180,7 +1629,7 @@
                 <option value="PERDIDO" ${r.status === 'PERDIDO' ? 'selected' : ''}>PERDIDO</option>
               </select>
             </td>
-            <td class="py-1.5 text-center"><button onclick="removeRegistro3D(${idx})" class="text-slate-400 hover:text-rose-400 font-bold">×</button></td>
+            <td class="py-1.5 text-center">${btnCaixa}</td>
           </tr>
         `;
       }).join('');
@@ -1200,9 +1649,7 @@
       const tpl = data.templatesNF[idx] || data.templatesNF[0];
       const per = document.getElementById('nfPeriodoInp').value.trim() || '[PERÍODO]';
       const srv = document.getElementById('nfServicoInp').value.trim() || tpl.servico;
-      const texto = tpl.modeloTexto
-        .replace(/\{PERIODO\}/g, per)
-        .replace(/\{SERVICO\}/g, srv);
+      const texto = tpl.modeloTexto.replace(/\{PERIODO\}/g, per).replace(/\{SERVICO\}/g, srv);
       document.getElementById('nfDescTextarea').value = texto;
 
       const fields = [
@@ -1231,13 +1678,7 @@
       const srv = document.getElementById('nfServicoInp').value.trim() || 'Serviço Recorrente';
       const txt = document.getElementById('nfDescTextarea').value.trim();
       if (!txt) return;
-      data.templatesNF.push({
-        ...baseTpl,
-        id: 'tpl-' + Date.now(),
-        nome: `Recorrente — ${srv}`,
-        servico: srv,
-        modeloTexto: txt
-      });
+      data.templatesNF.push({ ...baseTpl, id: 'tpl-' + Date.now(), nome: `Recorrente — ${srv}`, servico: srv, modeloTexto: txt });
       saveData();
       hydrateInputs();
       document.getElementById('selTemplateNF').value = String(data.templatesNF.length - 1);
@@ -1312,7 +1753,8 @@
       box.classList.remove('hidden');
       box.textContent = 'Consultando Gemini Studio...';
       try {
-        const prompt = `Analise em português, de forma direta e técnica, a operação da Dungeon Co. (sociedade 50/50 apenas sobre novas vendas conjuntas; patrimônio atual de máquinas, materiais e saldo base R$ ${data.baseViniCaixa} pertencem 100% ao Vinicius; rateio ${data.pctInsumos}% insumos, ${data.pctEquip}% equipamentos, ${data.pctCaixa}% caixa) e o enquadramento MEI (teto R$ 81.000/ano, 2026 acumulado ${fmtBRL(data.faturado2026)}, projeção 2027 base ${fmtBRL(data.projecao2027Base)} antes da virada para CLT em 2028).`;
+        const fin = calcFinancialMetrics();
+        const prompt = `Analise em português, de forma direta e técnica, a operação da Dungeon Co. (sociedade 50/50 entre Vinicius e Julia sobre novas vendas conjuntas; ativos atuais e base R$ ${fin.baseVini} pertencem 100% ao Vinicius). Receitas conjuntas: ${fmtBRL(fin.receitasDungeon)}, despesas conjuntas: ${fmtBRL(fin.despesasDungeon)}, lucro operacional: ${fmtBRL(fin.lucroLiquidoOperacional)}, cota Julia a receber: ${fmtBRL(fin.cotaJuliaAReceber)}. Projetos no Notion: ${data.projetosNotion.length}. Teto MEI: R$ 81.000/ano (2026 acumulado ${fmtBRL(data.faturado2026)}, projeção 2027 base ${fmtBRL(data.projecao2027Base)} antes da CLT em 2028).`;
         const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1342,7 +1784,7 @@
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `dungeon_mei_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `dungeon_co_vinicius_julia_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
     }
 
@@ -1356,6 +1798,7 @@
     }
 
     applyThemeMode(localStorage.getItem(THEME_KEY) || 'dark');
+    setNotionView(data.notionView || 'KANBAN');
     renderAll();
   </script>
 </body>
