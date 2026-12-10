@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Central OS • Hub Google SSO + Drive/Sheets + IA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .nav-btn.active { background-color: #0f172a; color: #ffffff; box-shadow: 0 2px 6px rgba(15,23,42,0.16); }
+    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.9rem; box-shadow: 0 1px 3px rgba(15,23,42,0.04); }
+    input[type="text"], input[type="number"], input[type="email"], input[type="password"], input[type="date"], select, textarea {
+      border: 1px solid #cbd5e1; border-radius: 0.5rem; padding: 0.35rem 0.55rem; font-size: 0.82rem; background: #ffffff;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #0f172a; box-shadow: 0 0 0 2px rgba(15,23,42,0.12); }
+    .badge-green { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .badge-red { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .badge-amber { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .badge-neutral { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- GATE DE LOGIN GOOGLE SSO + MODO LOCAL / DEMO -->
+  <div id="loginGate" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-extrabold text-sm">OS</div>
+          <div>
+            <h1 class="text-base font-extrabold text-slate-900">Central OS • Acesso Restrito via SSO</h1>
+            <p class="text-xs text-slate-500">Casca GitHub Pages + Backend Google Apps Script (Sheets &amp; Drive)</p>
+          </div>
+        </div>
+        <span class="text-[10px] font-bold px-2.5 py-1 rounded-full badge-neutral">v2026.12</span>
+      </div>
+
+      <div id="authAlertBox" class="hidden text-xs p-3 rounded-xl border"></div>
+
+      <!-- Botão Oficial Google Identity Services -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center space-y-2">
+        <div class="text-xs font-semibold text-slate-700">Autenticação Corporativa / Pessoal (Somente E-mails Registrados)</div>
+        <div id="gsiButtonContainer" class="flex justify-center min-h-[40px]"></div>
+        <div id="gsiMissingHint" class="text-[11px] text-slate-500">
+          Configure o <strong>OAuth 2.0 Client ID</strong> abaixo para ativar o botão nativo do Google, ou entre em <strong>Modo Local / Demo</strong> para testar.
+        </div>
+      </div>
+
+      <!-- Configuração Recolhível do Apps Script (/exec) e OAuth Client ID -->
+      <div class="border border-slate-200 rounded-xl overflow-hidden">
+        <button type="button" onclick="toggleGateConfig()" class="w-full px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200/70 flex items-center justify-between text-xs font-bold text-slate-800">
+          <span>Configurar Google Apps Script (/exec) &amp; OAuth Client ID</span>
+          <span id="gateConfigArrow">▼</span>
+        </button>
+        <div id="gateConfigBody" class="p-3.5 space-y-2.5 text-xs bg-white">
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">URL do Web App Google Apps Script (.../exec)</label>
+            <input id="cfgExecUrl" type="text" placeholder="https://script.google.com/macros/s/SEU_ID/exec" class="w-full mono" />
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Google OAuth 2.0 Client ID</label>
+            <input id="cfgOauthClientId" type="text" placeholder="1234567890-xxxx.apps.googleusercontent.com" class="w-full mono" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="button" onclick="testExecConnection()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold">
+              Testar Conexão (/exec)
+            </button>
+            <button type="button" onclick="saveGateConnectionConfig()" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 font-semibold text-slate-800">
+              Salvar Configuração
+            </button>
+            <span id="execTestBadge" class="text-[11px] font-semibold text-slate-500"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modo Local / Demo -->
+      <div class="pt-1 flex flex-col sm:flex-row gap-2">
+        <button type="button" onclick="enterDemoMode('ADMIN')" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+          Entrar em Modo Local / Demo (ADMIN)
+        </button>
+        <button type="button" onclick="enterDemoMode('SOCIO_PJ')" class="py-2.5 px-4 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold">
+          Testar Visão Sócio PJ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GEMINI STUDIO API KEY -->
+  <div id="geminiModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 class="text-sm font-extrabold text-slate-900">Chave Gemini Studio (Análise Sob Demanda)</h3>
+        <button onclick="closeGeminiModal()" class="text-slate-400 hover:text-slate-800 font-bold">×</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Salva <strong>apenas</strong> no <code class="mono">localStorage</code> do seu navegador (nunca vai para o código no GitHub). Usada apenas quando você clica em analisar no <strong>Corpo &amp; Treino</strong> ou <strong>Consultor PJ</strong>.
+      </p>
+      <input id="inpGeminiKeyModal" type="password" placeholder="AIzaSy..." class="w-full mono" />
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeGeminiModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold">Cancelar</button>
+        <button onclick="saveGeminiKeyFromModal()" class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">Salvar Chave</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX IMAGEM BIOIMPEDÂNCIA -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4" onclick="closeLightbox()">
+    <div class="max-w-2xl w-full bg-white rounded-2xl p-3 space-y-2" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-center px-2">
+        <span id="lightboxTitle" class="text-xs font-bold text-slate-800">Comprovante de Bioimpedância</span>
+        <button onclick="closeLightbox()" class="text-xs font-bold px-2.5 py-1 rounded bg-slate-900 text-white">Fechar</button>
+      </div>
+      <img id="lightboxImg" src="" alt="Bioimpedância" class="w-full max-h-[75vh] object-contain rounded-xl bg-slate-100" />
+    </div>
+  </div>
+
+  <!-- CABEÇALHO FIXO -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-extrabold text-xs">OS</div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-sm font-extrabold text-slate-900">Central OS</span>
+            <span id="sessionUserBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full badge-neutral">viniomatsu@gmail.com • ADMIN</span>
+            <span id="backendModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-amber">Modo Local / Demo</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <div id="demoRoleSwitcher" class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px]">
+          <button id="btnRoleAdmin" onclick="setDemoRole('ADMIN')" class="px-2 py-1 rounded-md font-bold bg-slate-900 text-white">Admin</button>
+          <button id="btnRoleSocio" onclick="setDemoRole('SOCIO_PJ')" class="px-2 py-1 rounded-md font-semibold text-slate-600">Sócio PJ</button>
+        </div>
+        <button id="btnTopGemini" onclick="openGeminiModal()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-800">
+          Chave Gemini IA
+        </button>
+        <button onclick="openGateConfigFromHeader()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-800">
+          Apps Script / SSO
+        </button>
+        <button onclick="signOutToGate()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">
+          Sair
+        </button>
+      </div>
+    </div>
+
+    <!-- NAVEGAÇÃO PRINCIPAL (8 ABAS COM RBAC) -->
+    <nav class="max-w-7xl mx-auto px-4 pb-2 flex gap-1 overflow-x-auto">
+      <button class="nav-btn active px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap" data-tab="tab-hub" onclick="switchTab('tab-hub')">1. Hub Central</button>
+      <button class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap" data-tab="tab-aulas" data-admin-only="true" onclick="switchTab('tab-aulas')">2. Aulas • Hub Inteli</button>
+      <button class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap" data-tab="tab-financas" data-admin-only="true" onclick="switchTab('tab-financas')">3. Finanças &amp; Home Park</button>
+      <button class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap" data-tab="tab-dungeon" onclick="switchTab('tab-dungeon')">4. Dungeon Co. (50/50)</button>
+      <button class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap" data-tab="tab-fiscal" data-admin-only="true" onclick="switchTab('tab-fiscal')">5. Fiscal &amp; MEI</button>
+      <button class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap" data-tab="tab-corpo" data-admin-only="true" onclick="switchTab('tab-corpo')">6. Corpo &amp; Treino</button>
+      <button class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap" data-tab="tab-cofre" onclick="switchTab('tab-cofre')">7. Cofre Drive</button>
+      <button class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap" data-tab="tab-acessos" data-admin-only="true" onclick="switchTab('tab-acessos')">8. Acessos SSO</button>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto w-full px-4 py-5 flex-1 space-y-5">
+
+    <!-- BANNER DISCRETO DE ARQUITETURA GITHUB + GOOGLE -->
+    <div id="githubBanner" class="card p-3.5 bg-slate-900 text-white border-slate-800 flex flex-wrap items-center justify-between gap-3">
+      <div class="text-xs">
+        <span class="font-bold">Arquitetura Casca GitHub Pages + Backend Google:</span>
+        <span class="text-slate-300">Hospedado em <code class='mono'>https://hirocchin.github.io</code> • Google SSO pré-configurado • Dados em Google Sheets e arquivos no Google Drive via Apps Script.</span>
+      </div>
+      <button onclick="dismissGithubBanner()" class="text-[11px] px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">Dispensar</button>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- ABA 1: HUB CENTRAL                                        -->
+    <!-- ========================================================= -->
+    <section id="tab-hub" class="space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg font-extrabold text-slate-900">Hub Central • Visão Consolidada</h1>
+          <p class="text-xs text-slate-500">Acesso rápido aos módulos operacionais com isolamento por perfil e integração cruzada em segundo plano</p>
+        </div>
+        <div class="flex gap-2 flex-wrap" id="hubAdminActions">
+          <button onclick="triggerBackupNow()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+            Backup JSON Agora
+          </button>
+          <button onclick="generateAndCopyMarkdownDossier()" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-800">
+            Gerar &amp; Copiar Dossiê IA (.md)
+          </button>
+        </div>
+      </div>
+
+      <!-- DIAGRAMA INTERATIVO EM 3 ETAPAS -->
+      <div class="card p-4">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Fluxo de Segurança &amp; Persistência</div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <button onclick="switchTab('tab-acessos')" class="text-left p-3.5 rounded-xl border border-slate-200 hover:border-slate-900 transition bg-slate-50/60">
+            <div class="font-extrabold text-slate-900">1. GitHub Pages + Google SSO</div>
+            <p class="text-slate-600 text-[11px] mt-1">Interface estática servida com segurança; validação de token e whitelist em <code class="mono">Config_Usuarios</code> antes de liberar dados.</p>
+          </button>
+          <button onclick="switchTab('tab-cofre')" class="text-left p-3.5 rounded-xl border border-slate-200 hover:border-slate-900 transition bg-slate-50/60">
+            <div class="font-extrabold text-slate-900">2. Google Apps Script + Sheets + Drive</div>
+            <p class="text-slate-600 text-[11px] mt-1">Cada módulo salva em planilha privada e organiza PDFs, extratos, CSVs, backups JSON e materiais nas 8 subpastas do Drive.</p>
+          </button>
+          <button onclick="switchTab('tab-dungeon')" class="text-left p-3.5 rounded-xl border border-slate-200 hover:border-slate-900 transition bg-slate-50/60">
+            <div class="font-extrabold text-slate-900">3. Cruzamento em Background + IA</div>
+            <p class="text-slate-600 text-[11px] mt-1">Repasse 50/50 da Dungeon Co., teto MEI pré-CLT 2028, bioimpedância com imagem e Hevy Pro conectados sob demanda ao Gemini.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- CARDS DOS MÓDULOS -->
+      <div id="hubCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- ÁREA DO DOSSIÊ MARKDOWN GERADO -->
+      <div id="hubMarkdownBox" class="hidden card p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-slate-900">Dossiê Consolidado em Markdown (Copiado / Pronto para IA)</span>
+          <button onclick="document.getElementById('hubMarkdownBox').classList.add('hidden')" class="text-xs text-slate-500 hover:text-slate-900 font-semibold">Fechar</button>
+        </div>
+        <textarea id="hubMarkdownText" rows="9" readonly class="w-full mono text-[11px] bg-slate-950 text-slate-100 p-3 rounded-xl"></textarea>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ABA 2: AULAS • HUB INTELI (ÁREAS + CONTEÚDOS)              -->
+    <!-- ========================================================= -->
+    <section id="tab-aulas" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Aulas • Hub Inteli</h2>
+          <p class="text-xs text-slate-500">Organização por <strong>Áreas do Inteli</strong> e <strong>Conteúdos &amp; Materiais</strong> (graduação, UX, IoT, AI4B e workshops)</p>
+        </div>
+        <div class="flex gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs">
+          <button id="aulasViewHub" onclick="setAulasView('HUB')" class="px-3 py-1 rounded-lg font-bold bg-slate-900 text-white">Visão Geral (Hub)</button>
+          <button id="aulasViewAreas" onclick="setAulasView('AREAS')" class="px-3 py-1 rounded-lg font-semibold text-slate-700">Áreas</button>
+          <button id="aulasViewConteudos" onclick="setAulasView('CONTEUDOS')" class="px-3 py-1 rounded-lg font-semibold text-slate-700">Todos os Conteúdos</button>
+        </div>
+      </div>
+
+      <!-- KPIs DO HUB INTELI -->
+      <div id="aulasKpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <!-- SEÇÃO DE ÁREAS DO INTELI -->
+      <div id="aulasAreasSection" class="card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Áreas do Inteli</h3>
+            <p class="text-[11px] text-slate-500">Clique em uma área para filtrar os conteúdos abaixo</p>
+          </div>
+          <button onclick="clearAreaFilter()" class="text-xs font-semibold px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-50">Mostrar Todas as Áreas</button>
+        </div>
+
+        <div id="aulasAreasGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+        <!-- Form CRUD Área -->
+        <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-5 gap-2">
+          <input id="areaNomeInp" type="text" placeholder="Nome da área (ex: IA Generativa)" class="sm:col-span-2" />
+          <input id="areaDescInp" type="text" placeholder="Descrição / contexto" class="sm:col-span-2" />
+          <button onclick="saveAreaInteli()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">+ Salvar Área</button>
+        </div>
+      </div>
+
+      <!-- SEÇÃO DE CONTEÚDOS & MATERIAIS -->
+      <div id="aulasConteudosSection" class="card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Conteúdos &amp; Materiais</h3>
+            <p id="aulasFiltroAtivoLabel" class="text-[11px] text-slate-500">Exibindo todos os conteúdos cadastrados</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="filtroBuscaConteudo" type="text" placeholder="Buscar título ou tag..." class="w-44" oninput="renderAulasHub()" />
+            <select id="filtroAreaConteudo" onchange="renderAulasHub()"></select>
+            <select id="filtroTipoConteudo" onchange="renderAulasHub()">
+              <option value="ALL">Todos os Tipos</option>
+              <option value="Aula/Slide">Aula/Slide</option>
+              <option value="Roteiro/Guia">Roteiro/Guia</option>
+              <option value="Rubrica/Avaliação">Rubrica/Avaliação</option>
+              <option value="Link/Repo">Link/Repo</option>
+            </select>
+            <select id="filtroStatusConteudo" onchange="renderAulasHub()">
+              <option value="ALL">Todos os Status</option>
+              <option value="Rascunho">Rascunho</option>
+              <option value="Em Revisão">Em Revisão</option>
+              <option value="Pronto">Pronto</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Form CRUD Conteúdo -->
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-6 gap-2">
+          <input id="contTituloInp" type="text" placeholder="Título do conteúdo" class="sm:col-span-2" />
+          <select id="contAreaSel"></select>
+          <select id="contTipoSel">
+            <option value="Aula/Slide">Aula/Slide</option>
+            <option value="Roteiro/Guia">Roteiro/Guia</option>
+            <option value="Rubrica/Avaliação">Rubrica/Avaliação</option>
+            <option value="Link/Repo">Link/Repo</option>
+          </select>
+          <select id="contStatusSel">
+            <option value="Rascunho">Rascunho</option>
+            <option value="Em Revisão">Em Revisão</option>
+            <option value="Pronto">Pronto</option>
+          </select>
+          <button onclick="saveConteudoInteli()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">+ Adicionar</button>
+          <input id="contTagsInp" type="text" placeholder="Tags (separadas por vírgula)" class="sm:col-span-2" />
+          <input id="contLinkInp" type="text" placeholder="Link / referência Drive ou repo" class="sm:col-span-2" />
+          <input id="contNotasInp" type="text" placeholder="Notas rápidas" class="sm:col-span-2" />
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="border-b border-slate-200 text-[11px] text-slate-500">
+              <tr>
+                <th class="py-2">Título</th>
+                <th class="py-2">Área</th>
+                <th class="py-2">Tipo</th>
+                <th class="py-2">Status</th>
+                <th class="py-2">Tags</th>
+                <th class="py-2 text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyConteudosInteli" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ABA 3: FINANÇAS & HOME PARK                               -->
+    <!-- ========================================================= -->
+    <section id="tab-financas" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Finanças Pessoais &amp; Home Park</h2>
+          <p class="text-xs text-slate-500">Ritual mensal no Dia 26/27 • Fatura cartão dia 02 • Casaviva dia 15 • Caixa dia 25</p>
+        </div>
+        <button onclick="syncModule('pessoal')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">Salvar no Sheets</button>
+      </div>
+
+      <!-- SEMÁFOROS VERDE / VERMELHO -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div id="finCardReserva" class="card p-4 border-l-4 border-red-600">
+          <div class="flex justify-between items-center">
+            <span class="text-[11px] font-bold uppercase text-slate-500">Reserva de Emergência</span>
+            <span id="finBadgeReserva" class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-red">Abaixo</span>
+          </div>
+          <div id="finValReserva" class="text-xl font-extrabold mono mt-1">R$ 3.823,58</div>
+          <div id="finSubReserva" class="text-[11px] text-slate-600 mt-1">Meta: R$ 10.786,35</div>
+        </div>
+
+        <div id="finCardReforma" class="card p-4 border-l-4 border-red-600">
+          <div class="flex justify-between items-center">
+            <span class="text-[11px] font-bold uppercase text-slate-500">Fundo Líquido Reforma</span>
+            <span id="finBadgeReforma" class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-red">Pendente</span>
+          </div>
+          <div id="finValReforma" class="text-xl font-extrabold mono mt-1">R$ 0,00</div>
+          <div id="finSubReforma" class="text-[11px] text-slate-600 mt-1">Meta líquida: R$ 50.000,00 (após Reserva)</div>
+        </div>
+
+        <div class="card p-4 border-l-4 border-emerald-600">
+          <span class="text-[11px] font-bold uppercase text-slate-500">Envelope Contas Esparsas</span>
+          <div id="finValEsparsas" class="text-xl font-extrabold mono mt-1 text-slate-900">R$ 808,55</div>
+          <div id="finSubEsparsas" class="text-[11px] text-slate-600 mt-1">Terapia, Comgás, Remédios, MEI, Seguro</div>
+        </div>
+
+        <div class="card p-4 border-l-4 border-slate-900">
+          <span class="text-[11px] font-bold uppercase text-slate-500">Sobra Mensal Imóvel + DI</span>
+          <div id="finValSobra" class="text-xl font-extrabold mono mt-1 text-slate-900">R$ 3.338,89</div>
+          <div id="finSubSobra" class="text-[11px] text-slate-600 mt-1">Base renda R$ 6.000,00</div>
+        </div>
+      </div>
+
+      <!-- RITUAL 6 PASSOS + IMPORTADOR OFX/CSV -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="card p-4 lg:col-span-7 space-y-2.5">
+          <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+            <h3 class="text-sm font-extrabold text-slate-900">Sequência Mensal (Dia 26/27 • Dias 02, 15 e 25)</h3>
+            <button onclick="resetRitualSteps()" class="text-[11px] font-semibold text-slate-600 underline">Reiniciar passos</button>
+          </div>
+          <div id="ritualStepsList" class="space-y-1.5 text-xs"></div>
+        </div>
+
+        <div class="card p-4 lg:col-span-5 space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-900 border-b border-slate-100 pb-2">Importador Rápido .OFX / .CSV &amp; Contas Itaú</h3>
+          <label class="block cursor-pointer border-2 border-dashed border-slate-300 hover:border-slate-900 rounded-xl p-3 text-center text-xs bg-slate-50">
+            <span class="font-bold text-slate-800">Arraste ou clique para importar Extrato / Fatura (.OFX / .CSV)</span>
+            <input type="file" accept=".ofx,.csv,.txt" multiple class="hidden" onchange="importBankFile(this.files)" />
+          </label>
+          <div id="ofxImportFeedback" class="text-[11px] text-slate-600"></div>
+
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-xs">
+            <div>
+              <label class="block text-slate-500 text-[10px]">Itaú CC (R$)</label>
+              <input id="finItauCC" type="number" step="0.01" class="w-full mono" onchange="updateFinSaldo('itauCC', this.value)" />
+            </div>
+            <div>
+              <label class="block text-slate-500 text-[10px]">Privilège DI (R$)</label>
+              <input id="finItauDI" type="number" step="0.01" class="w-full mono" onchange="updateFinSaldo('itauDI', this.value)" />
+            </div>
+            <div>
+              <label class="block text-slate-500 text-[10px]">CDB-DI (R$)</label>
+              <input id="finItauCDB" type="number" step="0.01" class="w-full mono" onchange="updateFinSaldo('itauCDB', this.value)" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HOME PARK AUDITORIA + SIMULADOR TABELA PRICE -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="card p-4 lg:col-span-6 space-y-2 text-xs">
+          <h3 class="text-sm font-extrabold text-slate-900 border-b border-slate-100 pb-2">Home Park • Unidade 06 (36,54 m² • Chaves 30/06/2028)</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2.5 rounded-lg bg-slate-50"><strong>ITBI + Registro:</strong> R$ 0,00 (Compre &amp; Ganhe)</div>
+            <div class="p-2.5 rounded-lg bg-slate-50"><strong>Avaliação Caixa:</strong> R$ 368.000,00</div>
+            <div class="p-2.5 rounded-lg bg-slate-50"><strong>Contrato Caixa:</strong> R$ 201.284,91 (7,229% a.a. • 420m)</div>
+            <div class="p-2.5 rounded-lg bg-slate-50"><strong>Confissão RENE-2026-017:</strong> 13 parcelas (Jan/27–Jan/28)</div>
+          </div>
+        </div>
+
+        <div class="card p-4 lg:col-span-6 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h3 class="text-sm font-extrabold text-slate-900">Simulador Tabela Price Acelerada</h3>
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-500">Extra/mês:</span>
+              <input id="priceExtraInp" type="number" step="100" value="2000" class="w-24 mono" oninput="recalcAll()" />
+            </div>
+          </div>
+          <div id="priceSimOutput" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ABA 4: DUNGEON CO. (50/50) + CONSULTOR FINANCEIRO PJ (IA) -->
+    <!-- ========================================================= -->
+    <section id="tab-dungeon" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Dungeon Co. (50/50) &amp; Operação PJ</h2>
+          <p class="text-xs text-slate-500">Separa receitas <code class="mono">INTELI_100</code> (100% Vinicius, oculto para Sócio PJ) das vendas <code class="mono">DUNGEON_50_50</code></p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="runPjConsultantAI()" data-admin-only="true" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+            Consultor Financeiro PJ (Gemini)
+          </button>
+          <button onclick="syncModule('dungeon')" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold">Salvar no Sheets</button>
+        </div>
+      </div>
+
+      <!-- RESPOSTA DO CONSULTOR FINANCEIRO PJ (GEMINI) -->
+      <div id="pjConsultantBox" class="hidden card p-4 bg-slate-900 text-white space-y-2">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Parecer do Consultor Financeiro PJ (Gemini)</span>
+          <button onclick="document.getElementById('pjConsultantBox').classList.add('hidden')" class="text-xs text-slate-300">Fechar</button>
+        </div>
+        <div id="pjConsultantContent" class="text-xs leading-relaxed whitespace-pre-line text-slate-100"></div>
+      </div>
+
+      <!-- KPIs + GRÁFICO DE RATEIO -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 grid grid-cols-2 gap-3">
+          <div class="card p-4">
+            <span class="text-[10px] font-bold uppercase text-slate-500">Caixa Inter PJ Total</span>
+            <div id="pjValCaixa" class="text-xl font-extrabold mono mt-1">R$ 546,08</div>
+            <div class="grid grid-cols-2 gap-1.5 mt-2 text-[11px]">
+              <div><span class="text-slate-400">CC:</span> <input id="pjCCInp" type="number" step="0.01" class="w-20 mono" onchange="updatePjSaldos()" /></div>
+              <div><span class="text-slate-400">CDB:</span> <input id="pjCDBInp" type="number" step="0.01" class="w-20 mono" onchange="updatePjSaldos()" /></div>
+            </div>
+          </div>
+          <div class="card p-4">
+            <span class="text-[10px] font-bold uppercase text-slate-500">Vendas Dungeon Co.</span>
+            <div id="pjValVendas" class="text-xl font-extrabold mono mt-1">R$ 0,00</div>
+            <div id="pjSubLucro50" class="text-[11px] text-emerald-700 font-semibold mt-1">Lucro 50/50: R$ 0,00 cada sócio</div>
+          </div>
+          <div class="card p-4">
+            <span class="text-[10px] font-bold uppercase text-slate-500">Rateio (%) • Insumos / Equip / Caixa</span>
+            <div class="flex gap-1.5 mt-1.5 text-xs">
+              <input id="pjPctIns" type="number" class="w-14 mono" onchange="updatePjPcts()" />
+              <input id="pjPctEq" type="number" class="w-14 mono" onchange="updatePjPcts()" />
+              <input id="pjPctCx" type="number" class="w-14 mono" onchange="updatePjPcts()" />
+              <span id="pjPctLucLabel" class="mono font-bold self-center text-slate-700">35% Lucro</span>
+            </div>
+          </div>
+          <div class="card p-4" data-admin-only="true">
+            <span class="text-[10px] font-bold uppercase text-slate-500">Receitas Inteli / EXEC (100% Vini)</span>
+            <div id="pjValInteli" class="text-xl font-extrabold mono mt-1 text-slate-900">R$ 0,00</div>
+            <div class="text-[11px] text-slate-500 mt-1">Isolado da sociedade 50/50</div>
+          </div>
+        </div>
+
+        <div class="card p-4 lg:col-span-5 h-52">
+          <canvas id="chartPjSplit"></canvas>
+        </div>
+      </div>
+
+      <!-- LANÇAMENTOS PJ + MINI KANBAN -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="card p-4 lg:col-span-7 space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-900">Lançamentos PJ</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+            <select id="pjOrigSel">
+              <option value="DUNGEON_50_50">DUNGEON_50_50</option>
+              <option value="INTELI_100" data-admin-only="true">INTELI_100 (100% Vini)</option>
+            </select>
+            <input id="pjDescInp" type="text" placeholder="Descrição" class="sm:col-span-2" />
+            <input id="pjValInp" type="number" step="0.01" placeholder="Valor R$" />
+            <button onclick="addPjLancamento()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">+ Lançar</button>
+          </div>
+          <div class="overflow-x-auto max-h-48">
+            <table class="w-full text-xs text-left">
+              <thead class="border-b border-slate-200 text-[11px] text-slate-500">
+                <tr><th class="py-1.5">Data</th><th class="py-1.5">Centro</th><th class="py-1.5">Descrição</th><th class="py-1.5 text-right">Valor</th></tr>
+              </thead>
+              <tbody id="tbodyPjLanc" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card p-4 lg:col-span-5 space-y-3">
+          <div class="flex justify-between items-center">
+            <h3 class="text-sm font-extrabold text-slate-900">Kanban Encomendas 3D</h3>
+            <div class="flex gap-1">
+              <input id="kanbanTitleInp" type="text" placeholder="Nova peça..." class="w-32 text-xs" />
+              <button onclick="addKanbanCard()" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">+</button>
+            </div>
+          </div>
+          <div id="kanbanColumns" class="grid grid-cols-3 gap-2 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ABA 5: FISCAL & MEI                                       -->
+    <!-- ========================================================= -->
+    <section id="tab-fiscal" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Fiscal &amp; MEI (Teto Anual R$ 81.000,00)</h2>
+          <p class="text-xs text-slate-500">Monitoramento 2026 vs. 2027 (pré-CLT 2028) e templates recorrentes de NFS-e</p>
+        </div>
+        <button onclick="syncModule('fiscal')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">Salvar no Sheets</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="card p-4 space-y-2">
+          <div class="flex justify-between text-xs font-bold">
+            <span>Termômetro 2026 (9 notas válidas encontradas)</span>
+            <span id="mei2026Val" class="mono">R$ 46.784,52 / R$ 81.000,00</span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div id="mei2026Bar" class="h-full bg-emerald-600" style="width: 57.8%"></div>
+          </div>
+          <p id="mei2026Msg" class="text-[11px] text-slate-600"></p>
+        </div>
+
+        <div class="card p-4 space-y-2 border-amber-300">
+          <div class="flex justify-between text-xs font-bold">
+            <span>Projeção 2027 (Pré-CLT em 2028)</span>
+            <span id="mei2027Val" class="mono text-amber-800">R$ 72.000,00+ / R$ 81.000,00</span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div id="mei2027Bar" class="h-full bg-amber-500" style="width: 88.9%"></div>
+          </div>
+          <p class="text-[11px] text-amber-900">Alerta: 12 meses de R$ 6.000 já ocupam 88,9% do teto MEI. Evite virar ME antes da CLT de 2028 salvo se ultrapassar com folga.</p>
+        </div>
+      </div>
+
+      <div class="card p-4 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+          <h3 class="text-sm font-extrabold text-slate-900">Pré-Emissão &amp; Templates Recorrentes</h3>
+          <select id="nfTemplateSel" onchange="applyNfTemplate()">
+            <option value="inteli_mensal">Template: Inteli Mensal (100% Vini)</option>
+            <option value="inteli_exec">Template: Inteli EXEC Workshop (100% Vini)</option>
+            <option value="dungeon_serv">Template: Dungeon Co. Serviço 3D (50/50)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <input id="nfPeriodoInp" type="text" placeholder="Período (ex: Novembro/2026)" />
+          <input id="nfServicoInp" type="text" placeholder="Nome do serviço" />
+          <input id="nfValorInp" type="number" step="0.01" placeholder="Valor R$" class="mono" />
+          <button onclick="emitirNotaPreview()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold">Registrar Nota Emitida</button>
+        </div>
+        <textarea id="nfDescricaoPreview" rows="2" class="w-full mono text-[11px]"></textarea>
+        <div class="overflow-x-auto max-h-44">
+          <table class="w-full text-xs text-left">
+            <thead class="border-b border-slate-200 text-[11px] text-slate-500">
+              <tr><th class="py-1">Nº</th><th class="py-1">Data</th><th class="py-1">Tipo</th><th class="py-1">Descrição</th><th class="py-1 text-right">Valor</th></tr>
+            </thead>
+            <tbody id="tbodyNotasFiscais" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ABA 6: CORPO & TREINO (BIOIMPEDÂNCIA + IMAGEM + HEVY + IA) -->
+    <!-- ========================================================= -->
+    <section id="tab-corpo" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Corpo &amp; Treino • Bioimpedância + Hevy Pro</h2>
+          <p class="text-xs text-slate-500">Registro obrigatório com foto da balança, Overall (0–100), histórico, Hevy Pro e análise com Gemini Studio</p>
+        </div>
+        <div class="flex gap-2 flex-wrap">
+          <button onclick="analyzeBodyWithGemini()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+            Analisar com Gemini Studio
+          </button>
+          <button onclick="syncHevyAction()" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-bold">
+            Sincronizar Hevy Pro
+          </button>
+          <button onclick="syncModule('corpo')" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-bold">
+            Salvar no Sheets
+          </button>
+        </div>
+      </div>
+
+      <!-- PAINEL DE RESPOSTA DO GEMINI STUDIO -->
+      <div id="bodyGeminiBox" class="hidden card p-4 bg-slate-900 text-white space-y-2">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Análise Corporal &amp; Treino (Gemini Studio)</span>
+          <button onclick="document.getElementById('bodyGeminiBox').classList.add('hidden')" class="text-xs text-slate-300">Fechar</button>
+        </div>
+        <div id="bodyGeminiContent" class="text-xs leading-relaxed whitespace-pre-line text-slate-100"></div>
+      </div>
+
+      <!-- KPIs CORPORAIS -->
+      <div id="corpoKpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <!-- FORMULÁRIO COM IMAGEM OBRIGATÓRIA + GRÁFICOS -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="card p-4 lg:col-span-6 space-y-2.5 text-xs">
+          <h3 class="text-sm font-extrabold text-slate-900 border-b border-slate-100 pb-2">Nova Avaliação de Bioimpedância (Imagem Obrigatória)</h3>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+            <label class="block font-bold text-slate-800 mb-1">Foto da Balança de Bioimpedância (Obrigatória)</label>
+            <input id="bioImgInput" type="file" accept="image/*" class="w-full text-xs" onchange="handleBioImagePick(this.files)" />
+            <div id="bioImgPreviewWrap" class="hidden mt-2 flex items-center gap-3">
+              <img id="bioImgThumb" src="" alt="Preview" class="w-14 h-14 object-cover rounded-lg border border-slate-300 cursor-pointer" onclick="openLightbox(this.src, 'Prévia Nova Bioimpedância')" />
+              <span id="bioImgMeta" class="text-[11px] text-emerald-700 font-semibold"></span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div><label class="block text-slate-500">Data/Hora</label><input id="bioDataHora" type="text" value="2026-12-10 07:30" class="w-full mono" /></div>
+            <div><label class="block text-slate-500">Peso (kg)</label><input id="bioPeso" type="number" step="0.05" value="73.20" class="w-full mono" /></div>
+            <div><label class="block text-slate-500">Gordura (%)</label><input id="bioGordura" type="number" step="0.1" value="20.4" class="w-full mono" /></div>
+            <div><label class="block text-slate-500">MME (%)</label><input id="bioMme" type="number" step="0.1" value="42.2" class="w-full mono" /></div>
+            <div><label class="block text-slate-500">Visceral</label><input id="bioVisceral" type="number" step="0.5" value="7.5" class="w-full mono" /></div>
+            <div><label class="block text-slate-500">Água (%)</label><input id="bioAgua" type="number" step="0.1" value="55.5" class="w-full mono" /></div>
+            <div><label class="block text-slate-500">Proteína (%)</label><input id="bioProteina" type="number" step="0.1" value="20.5" class="w-full mono" /></div>
+            <div><label class="block text-slate-500">Idade Met.</label><input id="bioIdadeMet" type="number" step="1" value="27" class="w-full mono" /></div>
+            <div><label class="block text-slate-500">Padronização</label>
+              <select id="bioJejumSel" class="w-full">
+                <option value="Jejum Matinal">Jejum Matinal</option>
+                <option value="Fora do Jejum">Fora do Jejum</option>
+              </select>
+            </div>
+          </div>
+          <input id="bioObsInp" type="text" placeholder="Observações (ex: pós-sono, hidratação, treino anterior)" class="w-full" />
+          <div id="bioFormError" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 p-2 rounded-lg"></div>
+          <button onclick="addBioEntryWithImage()" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold">
+            Salvar Avaliação com Foto no Histórico
+          </button>
+        </div>
+
+        <div class="card p-4 lg:col-span-6 flex flex-col justify-between space-y-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900 border-b border-slate-100 pb-2">Dashboard de Evolução (Peso, Gordura % &amp; Overall)</h3>
+            <div class="h-52 mt-2"><canvas id="chartBioEvolution"></canvas></div>
+          </div>
+          <div id="bioSuggestionsBox" class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs space-y-1"></div>
+        </div>
+      </div>
+
+      <!-- HISTÓRICO DE BIOIMPEDÂNCIA COM MINIATURA CLICÁVEL -->
+      <div class="card p-4 space-y-2.5">
+        <h3 class="text-sm font-extrabold text-slate-900">Histórico de Bioimpedância</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="border-b border-slate-200 text-[11px] text-slate-500">
+              <tr>
+                <th class="py-1.5">Foto</th>
+                <th class="py-1.5">Data/Hora</th>
+                <th class="py-1.5 text-right">Peso</th>
+                <th class="py-1.5 text-right">Gordura</th>
+                <th class="py-1.5 text-right">MME</th>
+                <th class="py-1.5 text-right">Visceral</th>
+                <th class="py-1.5 text-right">Overall</th>
+                <th class="py-1.5">Status / Obs</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyBioHistory" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ABA 7: COFRE DRIVE                                        -->
+    <!-- ========================================================= -->
+    <section id="tab-cofre" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Cofre Drive • Arquivos &amp; Documentos</h2>
+          <p class="text-xs text-slate-500">Upload em Base64 até 15 MB por subpasta no Google Drive (com fallback local no modo demo)</p>
+        </div>
+        <button onclick="refreshDriveFiles()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold">Atualizar Lista</button>
+      </div>
+
+      <div class="card p-4 space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <select id="cofreFolderSel"></select>
+          <input id="cofreFileInp" type="file" class="w-full" />
+          <button onclick="uploadCofreFile()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold">Enviar para Subpasta</button>
+        </div>
+        <div id="cofreFeedback" class="text-[11px] text-slate-600"></div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="border-b border-slate-200 text-[11px] text-slate-500">
+              <tr><th class="py-1.5">Subpasta</th><th class="py-1.5">Arquivo</th><th class="py-1.5">Tamanho</th><th class="py-1.5 text-right">Ação</th></tr>
+            </thead>
+            <tbody id="tbodyCofreFiles" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ABA 8: ACESSOS SSO & AUDITORIA                            -->
+    <!-- ========================================================= -->
+    <section id="tab-acessos" class="hidden space-y-5">
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900">Acessos SSO &amp; Log de Auditoria</h2>
+        <p class="text-xs text-slate-500">Gerencia <code class="mono">Config_Usuarios</code> (com trava anti-autobloqueio do Admin) e <code class="mono">Auditoria_Acesso</code></p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="card p-4 lg:col-span-5 space-y-3 text-xs">
+          <h3 class="text-sm font-extrabold text-slate-900 border-b border-slate-100 pb-2">E-mails Autorizados</h3>
+          <div class="flex gap-1.5">
+            <input id="newUserEmailInp" type="email" placeholder="socio@email.com" class="flex-1" />
+            <select id="newUserRoleSel">
+              <option value="SOCIO_PJ">SOCIO_PJ</option>
+              <option value="ADMIN">ADMIN</option>
+            </select>
+            <button onclick="addAuthorizedUser()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold">+</button>
+          </div>
+          <div id="usersListBox" class="space-y-1.5"></div>
+          <button onclick="saveUsersWhitelist()" class="w-full py-2 rounded-lg bg-slate-900 text-white font-bold">Salvar Whitelist</button>
+        </div>
+
+        <div class="card p-4 lg:col-span-7 space-y-2.5 text-xs">
+          <h3 class="text-sm font-extrabold text-slate-900 border-b border-slate-100 pb-2">Auditoria de Acesso &amp; Alterações</h3>
+          <div class="overflow-x-auto max-h-64">
+            <table class="w-full text-xs text-left">
+              <thead class="border-b border-slate-200 text-[11px] text-slate-500">
+                <tr><th class="py-1.5">Data/Hora</th><th class="py-1.5">Usuário</th><th class="py-1.5">Ação</th><th class="py-1.5">Detalhe</th></tr>
+              </thead>
+              <tbody id="tbodyAuditLog" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const ADMIN_DEFAULT_EMAIL = 'viniomatsu@gmail.com';
+    const DEFAULT_OAUTH_CLIENT_ID = '876884915802-b49n80stnjui4htie3k4jpt44fjr6k6b.apps.googleusercontent.com';
+    const DEFAULT_GEMINI_API_KEY = 'AIzaSyDAq6r2J1FhGiXGY_rVcZo7ntI6vzE1eAo';
+    const GITHUB_PAGES_URL = 'https://hirocchin.github.io';
+    const STORAGE_STATE_KEY = 'central_os_state_v2026_12';
+    const STORAGE_CFG_KEY = 'central_os_conn_cfg';
+    const STORAGE_GEMINI_KEY = 'central_os_gemini_api_key';
+
+    const DEFAULT_STATE = {
+      session: {
+        email: ADMIN_DEFAULT_EMAIL,
+        role: 'ADMIN',
+        mode: 'DEMO', // 'DEMO' | 'SSO_LIVE'
+        idToken: '',
+        githubBannerDismissed: false
+      },
+      aulas: {
+        viewMode: 'HUB',
+        selectedAreaId: 'ALL',
+        areas: [
+          { id: 'area-grad', nome: 'Graduação Computação & UX', desc: 'Módulos de graduação, rubricas, apoio técnico e orientação de artefatos.' },
+          { id: 'area-exec', nome: 'Inteli EXEC • AI for Business', desc: 'Workshops executivos, hackathons (HC01.26 / HC02.26) e labs práticos.' },
+          { id: 'area-iot', nome: 'Sistemas Embarcados & IoT', desc: 'ESP32, Raspberry Pi 5, MQTT, sensores e prototipagem física.' },
+          { id: 'area-ia-arte', nome: 'IA Generativa & Arte Computacional', desc: 'Espaço latente, difusão, visão computacional e análise cultural.' },
+          { id: 'area-docencia', nome: 'Planejamento & Avaliação Docente', desc: 'Cronogramas, devolutivas de pares, critérios e trilhas de aprendizagem.' }
+        ],
+        conteudos: [
+          { id: 'c-1', titulo: 'Rubrica de Avaliação de Artefatos UX/UI', areaId: 'area-grad', tipo: 'Rubrica/Avaliação', status: 'Pronto', tags: 'rubrica, ux, avaliacao', link: 'Drive/08_Aulas_Inteli/rubrica-ux', notas: 'Critérios de clareza, teste com usuário e documentação.' },
+          { id: 'c-2', titulo: 'Lab Prático: Prompts e Agentes para Negócios', areaId: 'area-exec', tipo: 'Roteiro/Guia', status: 'Pronto', tags: 'exec, ai4b, workshop', link: 'Drive/08_Aulas_Inteli/lab-ai4b', notas: 'Roteiro cronometrado para dinâmica em mesas.' },
+          { id: 'c-3', titulo: 'Broker MQTT em Raspberry Pi 5 com ESP32', areaId: 'area-iot', tipo: 'Aula/Slide', status: 'Em Revisão', tags: 'mqtt, esp32, rpi5', link: 'Drive/08_Aulas_Inteli/mqtt-bench', notas: 'Atualizar métricas de latência e carga simultânea.' },
+          { id: 'c-4', titulo: 'Latent Space & Diffusion: Estudo de Caso', areaId: 'area-ia-arte', tipo: 'Aula/Slide', status: 'Pronto', tags: 'sdxl, latente, ppgav', link: 'Drive/08_Aulas_Inteli/latent-space', notas: 'Exemplos visuais e discussão crítica de curadoria.' },
+          { id: 'c-5', titulo: 'Checklist de Preparação Pré-Aula (20h Semanais)', areaId: 'area-docencia', tipo: 'Roteiro/Guia', status: 'Pronto', tags: 'rotina, docencia, checklist', link: 'Drive/08_Aulas_Inteli/checklist-aula', notas: 'Revisão de slides, links e ambiente de teste.' },
+          { id: 'c-6', titulo: 'Repositório de Scripts e Notebooks de Apoio', areaId: 'area-iot', tipo: 'Link/Repo', status: 'Rascunho', tags: 'python, colab, repo', link: 'https://github.com', notas: 'Consolidar exemplos comentados para alunos.' }
+        ]
+      },
+      pessoal: {
+        rendaPF: 6000.00,
+        metaReserva: 10786.35,
+        metaReforma: 50000.00,
+        livreComidaLazer: 1000.00,
+        gastosEsparsos: 808.55,
+        gastosEsparsosTeto: 899.00,
+        cartaoRecorrente: 760.89,
+        provisaoAnualDI: 91.67,
+        itauCC: 25.00,
+        itauDI: 3823.58,
+        itauCDB: 2.06,
+        priceSaldo: 201284.91,
+        priceTaxaAA: 7.229,
+        pricePrazoM: 420,
+        ritualSteps: [
+          { id: 'r1', label: 'Dia 26/27: Separar no Inter PJ 100% Inteli/EXEC + 50% lucro Dungeon Co. para o Itaú', done: false },
+          { id: 'r2', label: 'Dia 26/27: Importar .OFX/.CSV da CC e fatura fechada do cartão (anti-duplicidade)', done: false },
+          { id: 'r3', label: 'Dia 26/27: Travar na CC fatura do dia 02 + Seguro (R$ 25) + Envelope Esparso (teto R$ 899)', done: false },
+          { id: 'r4', label: 'Dia 26/27: Aportar 100% da sobra no Itaú Privilège DI (cobrirá dias 15 e 25 + reforma)', done: false },
+          { id: 'r5', label: 'Dias 02, 15 e 25: Conferir débito cartão (02), Casaviva (15) e Caixa (25)', done: false },
+          { id: 'r6', label: 'Ao longo do mês: Abater Terapia, Comgás, Remédios e MEI do Envelope Esparso', done: false }
+        ]
+      },
+      dungeon: {
+        interCC: 8.25,
+        interCDB: 537.83,
+        pctInsumos: 30,
+        pctEquip: 20,
+        pctCaixa: 15,
+        lancamentos: [
+          { id: 'd1', data: '2026-11-28', origem: 'DUNGEON_50_50', desc: 'Encomenda Diorama & Keycaps', valor: 420.00 },
+          { id: 'd2', data: '2026-11-26', origem: 'INTELI_100', desc: 'Assistência de Docência (100% Vinicius)', valor: 6000.00 }
+        ],
+        kanban: [
+          { id: 'k1', titulo: 'Keycap Diorama Floresta', coluna: 'Orçamento', prazo: '18/12' },
+          { id: 'k2', titulo: 'Peças RPG Resina ABS-Like', coluna: 'Produção', prazo: '15/12' },
+          { id: 'k3', titulo: 'Suporte Mesa PLA Branco', coluna: 'Finalizado/Enviado', prazo: '05/12' }
+        ]
+      },
+      fiscal: {
+        tetoAnual: 81000.00,
+        faturado2026: 46784.52,
+        projecao2027Base: 72000.00,
+        notas: [
+          { numero: '12', emissao: '26/05/2026', tipo: 'INTELI_100', desc: 'Assistência de Docência (prop. maio)', valor: 4064.52 },
+          { numero: '13', emissao: '17/06/2026', tipo: 'INTELI_100', desc: 'Assistência de Docência (junho)', valor: 6000.00 },
+          { numero: '14', emissao: '13/07/2026', tipo: 'INTELI_100', desc: 'Assistência de Docência (julho)', valor: 6000.00 },
+          { numero: '15', emissao: '13/08/2026', tipo: 'INTELI_100', desc: 'Assistência de Docência (agosto/ref.)', valor: 6000.00 },
+          { numero: '16', emissao: '14/09/2026', tipo: 'INTELI_100', desc: 'Assistência de Docência (setembro)', valor: 6000.00 },
+          { numero: '17', emissao: '14/09/2026', tipo: 'INTELI_100', desc: 'HC01.26 - Hackathon BTG', valor: 4200.00 },
+          { numero: '18', emissao: '14/10/2026', tipo: 'INTELI_100', desc: 'Assistência de Docência (outubro)', valor: 6000.00 },
+          { numero: '20', emissao: '13/11/2026', tipo: 'INTELI_100', desc: 'HC02.26 - Hackathon Auren (subst. 19)', valor: 2520.00 },
+          { numero: '21', emissao: '16/11/2026', tipo: 'INTELI_100', desc: 'Assistência de Docência (novembro/ref.)', valor: 6000.00 }
+        ]
+      },
+      corpo: {
+        sexo: 'M',
+        idade: 26,
+        alturaCm: 174,
+        metaGorduraPct: 18.0,
+        metaMmePct: 42.5,
+        metaVisceral: 6.0,
+        hevyApiKey: '',
+        hevyProxyUrl: '',
+        avaliacoes: [
+          {
+            id: 'bio-baseline',
+            dataHora: '2026-11-25 22:19',
+            pesoKg: 73.65,
+            gorduraPct: 20.9,
+            mmePct: 42.0,
+            visceral: 8.0,
+            aguaPct: 55.1,
+            proteinaPct: 20.4,
+            idadeMet: 28,
+            jejum: 'Fora do Jejum',
+            obs: 'Comparado a 25/01/2026 (-4,1 kg). IMC 24,3 • TMB 1.675,5 kcal • LBM 58,27 kg.',
+            imgDataUrl: '',
+            overall: 82
+          }
+        ]
+      },
+      cofre: {
+        subfolders: [
+          '01_Financas_Pessoais', '02_Dungeon_Co', '03_Home_Park', '04_Fiscal_MEI',
+          '05_Corpo_Treino', '06_Hevy_Exports', '07_Backups_JSON', '08_Aulas_Inteli'
+        ],
+        files: [
+          { id: 'f-1', folder: '04_Fiscal_MEI', name: 'DANFSE_20_Hackathon_Auren.pdf', size: 148200, url: '' },
+          { id: 'f-2', folder: '02_Dungeon_Co', name: 'tabela_custos_3d_v1.csv', size: 18400, url: '' }
+        ]
+      },
+      users: [
+        { email: ADMIN_DEFAULT_EMAIL, nome: 'Vinicius Omatsu', role: 'ADMIN', ativo: true },
+        { email: 'socio.dungeon@exemplo.com', nome: 'Sócio(a) Dungeon Co.', role: 'SOCIO_PJ', ativo: true }
+      ],
+      audit: [
+        { ts: '2026-12-10 16:40', email: ADMIN_DEFAULT_EMAIL, role: 'ADMIN', action: 'init', detail: 'Workspace inicializado com todos os módulos', valor: 0 }
+      ]
+    };
+
+    let state = loadInitialState();
+    let pendingBioImgDataUrl = '';
+    let chartPjInstance = null;
+    let chartBioInstance = null;
+
+    function loadInitialState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_STATE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return deepMerge(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function deepMerge(target, source) {
+      if (!source || typeof source !== 'object') return target;
+      Object.keys(source).forEach(k => {
+        if (Array.isArray(source[k])) {
+          target[k] = source[k];
+        } else if (source[k] && typeof source[k] === 'object' && target[k] && typeof target[k] === 'object') {
+          deepMerge(target[k], source[k]);
+        } else {
+          target[k] = source[k];
+        }
+      });
+      return target;
+    }
+
+    function persistLocal() {
+      localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(state));
+    }
+
+    function fmtBRL(n) {
+      return (Number(n) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function addAudit(action, detail, valor = 0) {
+      state.audit.unshift({
+        ts: new Date().toLocaleString('pt-BR'),
+        email: state.session.email,
+        role: state.session.role,
+        action,
+        detail,
+        valor: Number(valor) || 0
+      });
+      if (state.audit.length > 200) state.audit.pop();
+    }
+
+    // GATE & SSO
+    function loadConnConfig() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_CFG_KEY) || '{}');
+      } catch (e) { return {}; }
+    }
+
+    function toggleGateConfig(forceOpen = null) {
+      const body = document.getElementById('gateConfigBody');
+      const arrow = document.getElementById('gateConfigArrow');
+      const shouldOpen = forceOpen !== null ? forceOpen : body.classList.contains('hidden');
+      body.classList.toggle('hidden', !shouldOpen);
+      arrow.textContent = shouldOpen ? '▲' : '▼';
+    }
+
+    function openGateConfigFromHeader() {
+      document.getElementById('loginGate').classList.remove('hidden');
+      toggleGateConfig(true);
+    }
+
+    function saveGateConnectionConfig() {
+      const cfg = {
+        execUrl: document.getElementById('cfgExecUrl').value.trim(),
+        oauthClientId: document.getElementById('cfgOauthClientId').value.trim()
+      };
+      localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(cfg));
+      initGoogleIdentityServices(cfg.oauthClientId);
+      showGateAlert('Configuração de conexão salva localmente.', 'success');
+    }
+
+    async function testExecConnection() {
+      const url = document.getElementById('cfgExecUrl').value.trim();
+      const badge = document.getElementById('execTestBadge');
+      if (!url) {
+        badge.textContent = 'Informe a URL /exec';
+        badge.className = 'text-[11px] font-bold text-red-600';
+        return;
+      }
+      badge.textContent = 'Testando...';
+      badge.className = 'text-[11px] font-semibold text-slate-600';
+      try {
+        const res = await fetch(url, { method: 'GET' });
+        const data = await res.json();
+        if (data && data.ok) {
+          badge.textContent = 'Online (/exec OK)';
+          badge.className = 'text-[11px] font-bold text-emerald-700';
+        } else {
+          badge.textContent = 'Resposta inesperada';
+          badge.className = 'text-[11px] font-bold text-amber-700';
+        }
+      } catch (e) {
+        badge.textContent = 'Erro de rede / CORS';
+        badge.className = 'text-[11px] font-bold text-red-600';
+      }
+    }
+
+    function showGateAlert(msg, kind = 'error') {
+      const box = document.getElementById('authAlertBox');
+      box.classList.remove('hidden');
+      box.className = kind === 'success'
+        ? 'text-xs p-3 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-900 font-semibold'
+        : 'text-xs p-3 rounded-xl border bg-red-50 border-red-200 text-red-900 font-semibold';
+      box.textContent = msg;
+    }
+
+    function initGoogleIdentityServices(clientId) {
+      if (!clientId || !window.google || !google.accounts || !google.accounts.id) return;
+      document.getElementById('gsiMissingHint').classList.add('hidden');
+      google.accounts.id.initialize({
+        client_id: clientId,
+        callback: handleGoogleCredentialResponse
+      });
+      google.accounts.id.renderButton(document.getElementById('gsiButtonContainer'), {
+        theme: 'outline',
+        size: 'large',
+        text: 'signin_with',
+        shape: 'pill'
+      });
+    }
+
+    async function handleGoogleCredentialResponse(response) {
+      const cfg = loadConnConfig();
+      if (!cfg.execUrl) {
+        showGateAlert('Configure a URL do Google Apps Script (/exec) antes do login SSO.', 'error');
+        return;
+      }
+      try {
+        const res = await callAppsScript('authCheck', {}, response.credential);
+        if (!res.ok) {
+          showGateAlert(res.error || 'Acesso negado (401/403).', 'error');
+          return;
+        }
+        state.session.email = res.user.email;
+        state.session.role = res.user.role;
+        state.session.mode = 'SSO_LIVE';
+        state.session.idToken = response.credential;
+        await fetchLiveWorkspace();
+        document.getElementById('loginGate').classList.add('hidden');
+        applyRoleAndRenderAll();
+      } catch (e) {
+        showGateAlert('Falha ao validar token SSO com o Apps Script.', 'error');
+      }
+    }
+
+    async function callAppsScript(action, payload = {}, overrideToken = null) {
+      const cfg = loadConnConfig();
+      if (!cfg.execUrl) throw new Error('URL /exec não configurada.');
+      const token = overrideToken || state.session.idToken || '';
+      const resp = await fetch(cfg.execUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ idToken: token, action, payload })
+      });
+      return await resp.json();
+    }
+
+    async function fetchLiveWorkspace() {
+      const data = await callAppsScript('getWorkspace', {});
+      if (!data.ok) throw new Error(data.error || 'Erro ao carregar workspace');
+      if (data.modules) {
+        if (data.modules.aulas) state.aulas = data.modules.aulas;
+        if (data.modules.pessoal) state.pessoal = data.modules.pessoal;
+        if (data.modules.dungeon) state.dungeon = data.modules.dungeon;
+        if (data.modules.fiscal) state.fiscal = data.modules.fiscal;
+        if (data.modules.corpo) state.corpo = data.modules.corpo;
+      }
+      if (Array.isArray(data.users) && data.users.length) state.users = data.users;
+      if (Array.isArray(data.audit) && data.audit.length) state.audit = data.audit;
+      persistLocal();
+    }
+
+    function enterDemoMode(role) {
+      state.session.mode = 'DEMO';
+      state.session.role = role;
+      state.session.email = role === 'ADMIN' ? ADMIN_DEFAULT_EMAIL : 'socio.dungeon@exemplo.com';
+      addAudit('loginDemo', `Entrou em Modo Local / Demo como ${role}`, 0);
+      persistLocal();
+      document.getElementById('loginGate').classList.add('hidden');
+      if (role !== 'ADMIN' && ['tab-aulas', 'tab-financas', 'tab-fiscal', 'tab-corpo', 'tab-acessos'].includes(getActiveTab())) {
+        switchTab('tab-hub');
+      }
+      applyRoleAndRenderAll();
+    }
+
+    function setDemoRole(role) {
+      if (state.session.mode !== 'DEMO') return;
+      enterDemoMode(role);
+    }
+
+    function signOutToGate() {
+      state.session.idToken = '';
+      persistLocal();
+      document.getElementById('loginGate').classList.remove('hidden');
+    }
+
+    function dismissGithubBanner() {
+      state.session.githubBannerDismissed = true;
+      persistLocal();
+      applyRoleAndRenderAll();
+    }
+
+    // GEMINI API KEY MODAL
+    function openGeminiModal() {
+      document.getElementById('inpGeminiKeyModal').value = getGeminiKey();
+      document.getElementById('geminiModal').classList.remove('hidden');
+    }
+
+    function closeGeminiModal() {
+      document.getElementById('geminiModal').classList.add('hidden');
+    }
+
+    function saveGeminiKeyFromModal() {
+      const k = document.getElementById('inpGeminiKeyModal').value.trim();
+      localStorage.setItem(STORAGE_GEMINI_KEY, k);
+      closeGeminiModal();
+      alert('Chave Gemini Studio salva localmente no navegador.');
+    }
+
+    function getGeminiKey() {
+      return (localStorage.getItem(STORAGE_GEMINI_KEY) || DEFAULT_GEMINI_API_KEY || '').trim();
+    }
+
+    async function invokeGemini(promptText) {
+      const apiKey = getGeminiKey();
+      if (!apiKey) {
+        openGeminiModal();
+        return null;
+      }
+      if (state.session.mode === 'SSO_LIVE') {
+        const res = await callAppsScript('askGemini', { apiKey, prompt: promptText });
+        if (!res.ok) throw new Error(res.error);
+        return res.text;
+      }
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+      });
+      const json = await resp.json();
+      if (!resp.ok) throw new Error(json.error?.message || 'Erro na chamada ao Gemini Studio');
+      return json.candidates?.[0]?.content?.parts?.[0]?.text || 'Sem resposta do Gemini.';
+    }
+
+    // RBAC & TABS
+    function getActiveTab() {
+      const active = document.querySelector('main > section:not(.hidden)');
+      return active ? active.id : 'tab-hub';
+    }
+
+    function switchTab(tabId) {
+      const el = document.getElementById(tabId);
+      if (!el) return;
+      if (state.session.role !== 'ADMIN' && el.dataset.adminOnly === 'true') {
+        tabId = 'tab-hub';
+      }
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+      document.querySelectorAll('header nav .nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabId);
+        if (b.dataset.tab !== tabId) b.classList.add('text-slate-600');
+        else b.classList.remove('text-slate-600');
+      });
+      if (tabId === 'tab-dungeon') renderPjChart();
+      if (tabId === 'tab-corpo') renderBioChart();
+    }
+
+    function applyRoleAndRenderAll() {
+      const isAdmin = state.session.role === 'ADMIN';
+      document.getElementById('sessionUserBadge').textContent = `${state.session.email} • ${state.session.role}`;
+      const modeBadge = document.getElementById('backendModeBadge');
+      modeBadge.textContent = state.session.mode === 'SSO_LIVE' ? 'Google SSO Live' : 'Modo Local / Demo';
+      modeBadge.className = state.session.mode === 'SSO_LIVE'
+        ? 'text-[10px] font-bold px-2 py-0.5 rounded-full badge-green'
+        : 'text-[10px] font-bold px-2 py-0.5 rounded-full badge-amber';
+
+      document.getElementById('btnRoleAdmin').className = isAdmin
+        ? 'px-2 py-1 rounded-md font-bold bg-slate-900 text-white'
+        : 'px-2 py-1 rounded-md font-semibold text-slate-600';
+      document.getElementById('btnRoleSocio').className = !isAdmin
+        ? 'px-2 py-1 rounded-md font-bold bg-slate-900 text-white'
+        : 'px-2 py-1 rounded-md font-semibold text-slate-600';
+
+      document.querySelectorAll('[data-admin-only="true"]').forEach(el => {
+        el.classList.toggle('hidden', !isAdmin);
+      });
+
+      document.getElementById('githubBanner').classList.toggle('hidden', !!state.session.githubBannerDismissed);
+
+      recalcAll();
+      renderHubCards();
+      renderAulasHub();
+      renderFinancas();
+      renderDungeon();
+      renderFiscal();
+      renderCorpo();
+      renderCofre();
+      renderAcessos();
+    }
+
+    // CÁLCULOS CENTRAIS
+    function calcOverallScore(entry) {
+      const gord = Number(entry.gorduraPct) || 20.9;
+      const mme = Number(entry.mmePct) || 42.0;
+      const visc = Number(entry.visceral) || 8.0;
+      const agua = Number(entry.aguaPct) || 55.1;
+      const prot = Number(entry.proteinaPct) || 20.4;
+      const idadeMet = Number(entry.idadeMet) || 28;
+      const idadeReal = Number(state.corpo.idade) || 26;
+      const altM = (Number(state.corpo.alturaCm) || 174) / 100;
+      const imc = Number(entry.pesoKg) / (altM * altM);
+
+      let ptsGord = 18;
+      if (gord <= 18) ptsGord = 28;
+      else if (gord <= 22) ptsGord = Math.round(18 + ((22 - gord) / 3.9) * 7);
+      else if (gord <= 26) ptsGord = Math.round(10 + ((26 - gord) / 3.9) * 7);
+      else ptsGord = 6;
+
+      let ptsMme = mme >= 40 ? 24 : (mme >= 36 ? 19 : 14);
+      let ptsVisc = visc <= 5 ? 10 : (visc <= 8 ? 7 : (visc <= 12 ? 5 : 2));
+      const diffIdade = idadeMet - idadeReal;
+      let ptsIdade = diffIdade <= 0 ? 10 : (diffIdade <= 3 ? 8 : (diffIdade <= 7 ? 5 : 2));
+      let ptsAgua = agua >= 55 ? 7 : 5;
+      let ptsProt = prot >= 16 ? 7 : 4;
+      let ptsImc = (imc >= 18.5 && imc <= 24.9) ? 9 : 6;
+
+      return Math.min(100, Math.max(0, ptsGord + ptsMme + ptsVisc + ptsIdade + ptsAgua + ptsProt + ptsImc));
+    }
+
+    function recalcAll() {
+      const p = state.pessoal;
+      const reserva = Number(p.itauDI) || 0;
+      const reformaLiq = Math.max(0, reserva - Number(p.metaReserva));
+      const sobraMensal = Number(p.rendaPF) - (Number(p.gastosEsparsos) + Number(p.cartaoRecorrente) + Number(p.provisaoAnualDI) + Number(p.livreComidaLazer));
+      p.lastSobraMensal = sobraMensal;
+      p.lastReformaLiq = reformaLiq;
+      persistLocal();
+    }
+
+    // ABA 1: HUB CARDS & DOSSIÊ
+    function renderHubCards() {
+      const isAdmin = state.session.role === 'ADMIN';
+      const p = state.pessoal;
+      const d = state.dungeon;
+      const f = state.fiscal;
+      const c = state.corpo;
+      const latestBio = c.avaliacoes[0] || { overall: 82, pesoKg: 73.65, gorduraPct: 20.9 };
+      const vendasDungeon = d.lancamentos.filter(x => x.origem === 'DUNGEON_50_50').reduce((s, x) => s + Number(x.valor), 0);
+      const pctLucro = Math.max(0, 100 - d.pctInsumos - d.pctEquip - d.pctCaixa);
+      const cadaSocio = (vendasDungeon * (pctLucro / 100)) * 0.5;
+
+      const cards = [];
+      if (isAdmin) {
+        cards.push({
+          tab: 'tab-aulas',
+          tag: 'Acadêmico / Inteli',
+          title: 'Aulas • Hub Inteli',
+          metric: `${state.aulas.areas.length} áreas • ${state.aulas.conteudos.length} conteúdos`,
+          sub: 'Rubricas, labs EXEC, IoT e materiais prontos para aula',
+          ok: true
+        });
+        cards.push({
+          tab: 'tab-financas',
+          tag: 'Pessoal & Imóvel',
+          title: 'Finanças & Home Park',
+          metric: `DI ${fmtBRL(p.itauDI)} • Reforma Líq. ${fmtBRL(Math.max(0, p.itauDI - p.metaReserva))}`,
+          sub: p.itauDI >= p.metaReserva ? 'Reserva de emergência batida' : `Faltam ${fmtBRL(p.metaReserva - p.itauDI)} p/ Reserva`,
+          ok: p.itauDI >= p.metaReserva
+        });
+      }
+      cards.push({
+        tab: 'tab-dungeon',
+        tag: 'Sociedade 50/50',
+        title: 'Dungeon Co. (PJ)',
+        metric: `Caixa ${fmtBRL(Number(d.interCC) + Number(d.interCDB))}`,
+        sub: `Cota 50% por sócio: ${fmtBRL(cadaSocio)}`,
+        ok: true
+      });
+      if (isAdmin) {
+        const pct26 = Math.min(100, (f.faturado2026 / f.tetoAnual) * 100).toFixed(1);
+        cards.push({
+          tab: 'tab-fiscal',
+          tag: 'MEI & NFS-e',
+          title: 'Fiscal & MEI',
+          metric: `${fmtBRL(f.faturado2026)} (${pct26}% em 2026)`,
+          sub: '2027 pré-CLT 2028 exige atenção ao teto de R$ 81k',
+          ok: f.faturado2026 < f.tetoAnual
+        });
+        cards.push({
+          tab: 'tab-corpo',
+          tag: 'Saúde & Performance',
+          title: 'Corpo & Treino',
+          metric: `Overall ${latestBio.overall}/100 • ${latestBio.pesoKg} kg`,
+          sub: `Gordura ${latestBio.gorduraPct}% • Hevy Pro + Gemini`,
+          ok: latestBio.overall >= 80
+        });
+      }
+      cards.push({
+        tab: 'tab-cofre',
+        tag: 'Drive & Arquivos',
+        title: 'Cofre Drive',
+        metric: `${state.cofre.files.length} arquivos indexados`,
+        sub: isAdmin ? '8 subpastas no Drive' : 'Pasta 02_Dungeon_Co',
+        ok: true
+      });
+
+      document.getElementById('hubCardsGrid').innerHTML = cards.map(cd => `
+        <div onclick="switchTab('${cd.tab}')" class="card p-4 cursor-pointer hover:border-slate-900 transition flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${cd.tag}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${cd.ok ? 'badge-green' : 'badge-red'}">${cd.ok ? 'Ativo' : 'Atenção'}</span>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">${cd.title}</h3>
+            <div class="text-base font-extrabold mono text-slate-900 mt-1">${cd.metric}</div>
+            <p class="text-xs text-slate-500 mt-0.5">${cd.sub}</p>
+          </div>
+          <div class="text-[11px] font-bold text-slate-700">Abrir módulo →</div>
+        </div>
+      `).join('');
+    }
+
+    function generateAndCopyMarkdownDossier() {
+      const p = state.pessoal;
+      const d = state.dungeon;
+      const f = state.fiscal;
+      const b = state.corpo.avaliacoes[0] || {};
+      const md = [
+        '# Dossiê Consolidado — Central OS (Vinicius Omatsu)',
+        `- Perfil ativo: ${state.session.email} (${state.session.role})`,
+        `- Finanças PF: Itaú CC ${fmtBRL(p.itauCC)} | Privilège DI ${fmtBRL(p.itauDI)} | CDB ${fmtBRL(p.itauCDB)} | Meta Reserva ${fmtBRL(p.metaReserva)} | Meta Reforma Líquida ${fmtBRL(p.metaReforma)}`,
+        `- Home Park: Unidade 06 (36,54 m²), chaves 30/06/2028, ITBI/Registro R$ 0,00, saldo Caixa ${fmtBRL(p.priceSaldo)} (${p.priceTaxaAA}% a.a.)`,
+        `- Dungeon Co. (50/50): Inter CC ${fmtBRL(d.interCC)} + CDB ${fmtBRL(d.interCDB)} | Rateio ${d.pctInsumos}% Insumos / ${d.pctEquip}% Equip / ${d.pctCaixa}% Caixa`,
+        `- Fiscal MEI: 2026 acumulado ${fmtBRL(f.faturado2026)} / ${fmtBRL(f.tetoAnual)} | Projeção 2027 base ${fmtBRL(f.projecao2027Base)} (pré-CLT 2028)`,
+        `- Corpo & Treino: Última medição ${b.dataHora} — ${b.pesoKg} kg, Gordura ${b.gorduraPct}%, MME ${b.mmePct}%, Visceral ${b.visceral}, Overall ${b.overall}/100`
+      ].join('\n');
+
+      const box = document.getElementById('hubMarkdownBox');
+      const ta = document.getElementById('hubMarkdownText');
+      ta.value = md;
+      box.classList.remove('hidden');
+      navigator.clipboard?.writeText(md).catch(() => {});
+      addAudit('exportDossier', 'Gerou dossiê consolidado em Markdown', 0);
+      persistLocal();
+    }
+
+    // ABA 2: AULAS • HUB INTELI
+    function setAulasView(mode) {
+      state.aulas.viewMode = mode;
+      document.getElementById('aulasViewHub').className = mode === 'HUB' ? 'px-3 py-1 rounded-lg font-bold bg-slate-900 text-white' : 'px-3 py-1 rounded-lg font-semibold text-slate-700';
+      document.getElementById('aulasViewAreas').className = mode === 'AREAS' ? 'px-3 py-1 rounded-lg font-bold bg-slate-900 text-white' : 'px-3 py-1 rounded-lg font-semibold text-slate-700';
+      document.getElementById('aulasViewConteudos').className = mode === 'CONTEUDOS' ? 'px-3 py-1 rounded-lg font-bold bg-slate-900 text-white' : 'px-3 py-1 rounded-lg font-semibold text-slate-700';
+      persistLocal();
+      renderAulasHub();
+    }
+
+    function selectAreaFilter(areaId) {
+      state.aulas.selectedAreaId = areaId;
+      document.getElementById('filtroAreaConteudo').value = areaId;
+      persistLocal();
+      renderAulasHub();
+    }
+
+    function clearAreaFilter() {
+      selectAreaFilter('ALL');
+    }
+
+    function renderAulasHub() {
+      const a = state.aulas;
+      document.getElementById('aulasAreasSection').classList.toggle('hidden', a.viewMode === 'CONTEUDOS');
+      document.getElementById('aulasConteudosSection').classList.toggle('hidden', a.viewMode === 'AREAS');
+
+      const prontos = a.conteudos.filter(c => c.status === 'Pronto').length;
+      const revisao = a.conteudos.filter(c => c.status === 'Em Revisão').length;
+      document.getElementById('aulasKpiGrid').innerHTML = `
+        <div class="card p-3.5"><span class="text-[10px] font-bold uppercase text-slate-400">Áreas do Inteli</span><div class="text-xl font-extrabold mono mt-0.5">${a.areas.length}</div></div>
+        <div class="card p-3.5"><span class="text-[10px] font-bold uppercase text-slate-400">Conteúdos Totais</span><div class="text-xl font-extrabold mono mt-0.5">${a.conteudos.length}</div></div>
+        <div class="card p-3.5"><span class="text-[10px] font-bold uppercase text-slate-400">Prontos p/ Aula</span><div class="text-xl font-extrabold mono mt-0.5 text-emerald-700">${prontos}</div></div>
+        <div class="card p-3.5"><span class="text-[10px] font-bold uppercase text-slate-400">Em Revisão</span><div class="text-xl font-extrabold mono mt-0.5 text-amber-700">${revisao}</div></div>
+      `;
+
+      document.getElementById('aulasAreasGrid').innerHTML = a.areas.map(ar => {
+        const count = a.conteudos.filter(c => c.areaId === ar.id).length;
+        const active = a.selectedAreaId === ar.id;
+        return `
+          <div onclick="selectAreaFilter('${ar.id}')" class="p-3 rounded-xl border cursor-pointer transition ${active ? 'border-slate-900 bg-slate-50' : 'border-slate-200 hover:border-slate-400'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="font-bold text-xs text-slate-900">${ar.nome}</div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-neutral">${count} itens</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">${ar.desc}</p>
+            <div class="mt-2 flex justify-end">
+              <button onclick="event.stopPropagation(); deleteAreaInteli('${ar.id}')" class="text-[10px] text-red-600 hover:underline font-semibold">Remover</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const areaOpts = `<option value="ALL">Todas as Áreas</option>` + a.areas.map(ar => `<option value="${ar.id}">${ar.nome}</option>`).join('');
+      const selFiltro = document.getElementById('filtroAreaConteudo');
+      selFiltro.innerHTML = areaOpts;
+      selFiltro.value = a.selectedAreaId;
+
+      const selForm = document.getElementById('contAreaSel');
+      selForm.innerHTML = a.areas.map(ar => `<option value="${ar.id}">${ar.nome}</option>`).join('');
+
+      const busca = (document.getElementById('filtroBuscaConteudo').value || '').toLowerCase().trim();
+      const tipoF = document.getElementById('filtroTipoConteudo').value;
+      const statF = document.getElementById('filtroStatusConteudo').value;
+      const areaF = selFiltro.value;
+
+      const areaObj = a.areas.find(x => x.id === areaF);
+      document.getElementById('aulasFiltroAtivoLabel').textContent = areaObj ? `Filtrando por área: ${areaObj.nome}` : 'Exibindo todos os conteúdos cadastrados';
+
+      const filtered = a.conteudos.filter(c => {
+        if (areaF !== 'ALL' && c.areaId !== areaF) return false;
+        if (tipoF !== 'ALL' && c.tipo !== tipoF) return false;
+        if (statF !== 'ALL' && c.status !== statF) return false;
+        if (busca && !`${c.titulo} ${c.tags} ${c.notas}`.toLowerCase().includes(busca)) return false;
+        return true;
+      });
+
+      document.getElementById('tbodyConteudosInteli').innerHTML = filtered.map(c => {
+        const arName = (a.areas.find(x => x.id === c.areaId) || { nome: 'Geral' }).nome;
+        const stBadge = c.status === 'Pronto' ? 'badge-green' : (c.status === 'Em Revisão' ? 'badge-amber' : 'badge-neutral');
+        return `
+          <tr>
+            <td class="py-2 font-bold text-slate-900">${c.titulo}<div class="text-[10px] font-normal text-slate-500">${c.notas || ''}</div></td>
+            <td class="py-2 text-slate-700">${arName}</td>
+            <td class="py-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold badge-neutral">${c.tipo}</span></td>
+            <td class="py-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${stBadge}">${c.status}</span></td>
+            <td class="py-2 text-[11px] text-slate-500 mono">${c.tags || '-'}</td>
+            <td class="py-2 text-right whitespace-nowrap space-x-1.5">
+              <button onclick="duplicateConteudoInteli('${c.id}')" class="px-2 py-0.5 rounded border border-slate-300 text-[10px] font-bold">Duplicar</button>
+              <button onclick="cycleStatusConteudo('${c.id}')" class="px-2 py-0.5 rounded border border-slate-300 text-[10px] font-bold">Status</button>
+              <button onclick="deleteConteudoInteli('${c.id}')" class="px-2 py-0.5 rounded text-red-600 text-[10px] font-bold">×</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function saveAreaInteli() {
+      const nome = document.getElementById('areaNomeInp').value.trim();
+      const desc = document.getElementById('areaDescInp').value.trim();
+      if (!nome) return;
+      state.aulas.areas.push({ id: 'area-' + Date.now(), nome, desc: desc || 'Área do Inteli' });
+      document.getElementById('areaNomeInp').value = '';
+      document.getElementById('areaDescInp').value = '';
+      addAudit('aulasAddArea', `Criou área Inteli: ${nome}`, 0);
+      persistLocal();
+      renderAulasHub();
+      renderHubCards();
+    }
+
+    function deleteAreaInteli(id) {
+      state.aulas.areas = state.aulas.areas.filter(x => x.id !== id);
+      if (state.aulas.selectedAreaId === id) state.aulas.selectedAreaId = 'ALL';
+      persistLocal();
+      renderAulasHub();
+      renderHubCards();
+    }
+
+    function saveConteudoInteli() {
+      const titulo = document.getElementById('contTituloInp').value.trim();
+      if (!titulo) return;
+      state.aulas.conteudos.unshift({
+        id: 'c-' + Date.now(),
+        titulo,
+        areaId: document.getElementById('contAreaSel').value,
+        tipo: document.getElementById('contTipoSel').value,
+        status: document.getElementById('contStatusSel').value,
+        tags: document.getElementById('contTagsInp').value.trim(),
+        link: document.getElementById('contLinkInp').value.trim(),
+        notas: document.getElementById('contNotasInp').value.trim()
+      });
+      document.getElementById('contTituloInp').value = '';
+      document.getElementById('contTagsInp').value = '';
+      document.getElementById('contLinkInp').value = '';
+      document.getElementById('contNotasInp').value = '';
+      addAudit('aulasAddConteudo', `Adicionou conteúdo: ${titulo}`, 0);
+      persistLocal();
+      renderAulasHub();
+      renderHubCards();
+    }
+
+    function duplicateConteudoInteli(id) {
+      const orig = state.aulas.conteudos.find(x => x.id === id);
+      if (!orig) return;
+      state.aulas.conteudos.unshift({ ...orig, id: 'c-' + Date.now(), titulo: orig.titulo + ' (Cópia)' });
+      persistLocal();
+      renderAulasHub();
+    }
+
+    function cycleStatusConteudo(id) {
+      const order = ['Rascunho', 'Em Revisão', 'Pronto'];
+      const item = state.aulas.conteudos.find(x => x.id === id);
+      if (!item) return;
+      item.status = order[(order.indexOf(item.status) + 1) % order.length];
+      persistLocal();
+      renderAulasHub();
+    }
+
+    function deleteConteudoInteli(id) {
+      state.aulas.conteudos = state.aulas.conteudos.filter(x => x.id !== id);
+      persistLocal();
+      renderAulasHub();
+      renderHubCards();
+    }
+
+    // ABA 3: FINANÇAS & HOME PARK
+    function renderFinancas() {
+      const p = state.pessoal;
+      document.getElementById('finItauCC').value = p.itauCC;
+      document.getElementById('finItauDI').value = p.itauDI;
+      document.getElementById('finItauCDB').value = p.itauCDB;
+
+      const resOk = p.itauDI >= p.metaReserva;
+      const refLiq = Math.max(0, p.itauDI - p.metaReserva);
+      const refOk = refLiq >= p.metaReforma;
+
+      document.getElementById('finCardReserva').className = `card p-4 border-l-4 ${resOk ? 'border-emerald-600' : 'border-red-600'}`;
+      document.getElementById('finBadgeReserva').className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${resOk ? 'badge-green' : 'badge-red'}`;
+      document.getElementById('finBadgeReserva').textContent = resOk ? 'Meta Batida' : 'Abaixo da Meta';
+      document.getElementById('finValReserva').textContent = fmtBRL(p.itauDI);
+      document.getElementById('finSubReserva').textContent = resOk ? `Excedente: +${fmtBRL(p.itauDI - p.metaReserva)}` : `Faltam ${fmtBRL(p.metaReserva - p.itauDI)} p/ ${fmtBRL(p.metaReserva)}`;
+
+      document.getElementById('finCardReforma').className = `card p-4 border-l-4 ${refOk ? 'border-emerald-600' : 'border-red-600'}`;
+      document.getElementById('finBadgeReforma').className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${refOk ? 'badge-green' : 'badge-red'}`;
+      document.getElementById('finBadgeReforma').textContent = refOk ? 'Coberta' : 'Em Formação';
+      document.getElementById('finValReforma').textContent = fmtBRL(refLiq);
+      document.getElementById('finSubReforma').textContent = `Faltam ${fmtBRL(Math.max(0, p.metaReforma - refLiq))} (Bruto alvo: ${fmtBRL(p.metaReserva + p.metaReforma)})`;
+
+      document.getElementById('finValEsparsas').textContent = fmtBRL(p.gastosEsparsos);
+      document.getElementById('finSubEsparsas').textContent = `Teto Dia 26 na CC: ${fmtBRL(p.gastosEsparsosTeto)}`;
+      document.getElementById('finValSobra').textContent = fmtBRL(p.lastSobraMensal || 0);
+
+      document.getElementById('ritualStepsList').innerHTML = p.ritualSteps.map(st => `
+        <label class="flex items-start gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" ${st.done ? 'checked' : ''} onchange="toggleRitualStep('${st.id}', this.checked)" class="mt-0.5" />
+          <span class="${st.done ? 'line-through text-slate-400' : 'text-slate-800'}">${st.label}</span>
+        </label>
+      `).join('');
+
+      // Tabela Price
+      const extraM = Number(document.getElementById('priceExtraInp').value) || 0;
+      const mRate = Math.pow(1 + (Number(p.priceTaxaAA) || 7.229) / 100, 1 / 12) - 1;
+      const pv = Number(p.priceSaldo) || 201284.91;
+      const n = Number(p.pricePrazoM) || 420;
+      const pmt = pv * (mRate * Math.pow(1 + mRate, n)) / (Math.pow(1 + mRate, n) - 1);
+
+      let bal = pv, months = 0, totInt = 0;
+      while (bal > 0.01 && months < n) {
+        months++;
+        const j = bal * mRate;
+        const amort = pmt - j + (months > 6 ? extraM : 0);
+        totInt += j;
+        bal = Math.max(0, bal - amort);
+      }
+      document.getElementById('priceSimOutput').innerHTML = `
+        <div class="flex justify-between"><span>Parcela base (A+J):</span><strong class="mono">${fmtBRL(pmt)}</strong></div>
+        <div class="flex justify-between"><span>Prazo estimado (com carência 6m + extra):</span><strong class="mono text-emerald-700">${months} meses (${(months/12).toFixed(1)} anos)</strong></div>
+        <div class="flex justify-between"><span>Juros totais estimados:</span><strong class="mono">${fmtBRL(totInt)}</strong></div>
+      `;
+    }
+
+    function updateFinSaldo(key, val) {
+      state.pessoal[key] = Number(val) || 0;
+      addAudit('updateFinSaldo', `Atualizou ${key}`, state.pessoal[key]);
+      persistLocal();
+      recalcAll();
+      renderFinancas();
+      renderHubCards();
+    }
+
+    function toggleRitualStep(id, done) {
+      const s = state.pessoal.ritualSteps.find(x => x.id === id);
+      if (s) s.done = done;
+      persistLocal();
+      renderFinancas();
+    }
+
+    function resetRitualSteps() {
+      state.pessoal.ritualSteps.forEach(s => s.done = false);
+      persistLocal();
+      renderFinancas();
+    }
+
+    async function importBankFile(fileList) {
+      if (!fileList || !fileList.length) return;
+      let count = 0, skippedCardPay = 0;
+      for (const f of fileList) {
+        const txt = await f.text();
+        const matches = txt.match(/<TRNAMT>([-0-9.,]+)/g) || [];
+        matches.forEach(m => {
+          const val = parseFloat(m.replace('<TRNAMT>', '').replace(',', '.'));
+          if (!isNaN(val)) count++;
+        });
+        if (txt.toUpperCase().includes('PAGAMENTO FATURA')) skippedCardPay++;
+      }
+      document.getElementById('ofxImportFeedback').textContent = `Lidos ${count} lançamentos em ${fileList.length} arquivo(s). Pagamentos consolidados de fatura ignorados: ${skippedCardPay}.`;
+      addAudit('importOfxCsv', `Importou ${fileList.length} arquivo(s) bancário(s)`, count);
+      persistLocal();
+    }
+
+    // ABA 4: DUNGEON CO. (50/50)
+    function renderDungeon() {
+      const d = state.dungeon;
+      const isAdmin = state.session.role === 'ADMIN';
+      document.getElementById('pjCCInp').value = d.interCC;
+      document.getElementById('pjCDBInp').value = d.interCDB;
+      document.getElementById('pjPctIns').value = d.pctInsumos;
+      document.getElementById('pjPctEq').value = d.pctEquip;
+      document.getElementById('pjPctCx').value = d.pctCaixa;
+
+      const pctLuc = Math.max(0, 100 - Number(d.pctInsumos) - Number(d.pctEquip) - Number(d.pctCaixa));
+      document.getElementById('pjPctLucLabel').textContent = `${pctLuc}% Lucro`;
+
+      const vendas = d.lancamentos.filter(x => x.origem === 'DUNGEON_50_50').reduce((s, x) => s + Number(x.valor), 0);
+      const inteli = d.lancamentos.filter(x => x.origem === 'INTELI_100').reduce((s, x) => s + Number(x.valor), 0);
+      const cadaSocio = (vendas * (pctLuc / 100)) * 0.5;
+
+      document.getElementById('pjValCaixa').textContent = fmtBRL(Number(d.interCC) + Number(d.interCDB));
+      document.getElementById('pjValVendas').textContent = fmtBRL(vendas);
+      document.getElementById('pjSubLucro50').textContent = `50% cada sócio: ${fmtBRL(cadaSocio)}`;
+      if (isAdmin) document.getElementById('pjValInteli').textContent = fmtBRL(inteli);
+
+      const visibleLanc = isAdmin ? d.lancamentos : d.lancamentos.filter(x => x.origem !== 'INTELI_100');
+      document.getElementById('tbodyPjLanc').innerHTML = visibleLanc.map(l => `
+        <tr>
+          <td class="py-1.5 mono text-[11px]">${l.data}</td>
+          <td class="py-1.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold badge-neutral">${l.origem}</span></td>
+          <td class="py-1.5">${l.desc}</td>
+          <td class="py-1.5 text-right mono font-bold">${fmtBRL(l.valor)}</td>
+        </tr>
+      `).join('');
+
+      const cols = ['Orçamento', 'Produção', 'Finalizado/Enviado'];
+      document.getElementById('kanbanColumns').innerHTML = cols.map(col => {
+        const items = d.kanban.filter(k => k.coluna === col);
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 space-y-1.5">
+            <div class="font-bold text-[11px] text-slate-700">${col} (${items.length})</div>
+            ${items.map(it => `
+              <div class="bg-white p-2 rounded-lg border border-slate-200 space-y-1">
+                <div class="font-semibold text-[11px] text-slate-900">${it.titulo}</div>
+                <div class="flex justify-between items-center text-[10px] text-slate-500">
+                  <span>Prazo ${it.prazo}</span>
+                  <button onclick="advanceKanban('${it.id}')" class="font-bold text-slate-900 underline">Avançar</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }).join('');
+
+      renderPjChart();
+    }
+
+    function renderPjChart() {
+      const ctx = document.getElementById('chartPjSplit');
+      if (!ctx || !window.Chart) return;
+      if (chartPjInstance) chartPjInstance.destroy();
+      const d = state.dungeon;
+      const pctLuc = Math.max(0, 100 - Number(d.pctInsumos) - Number(d.pctEquip) - Number(d.pctCaixa));
+      chartPjInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Insumos (%)', 'Equipamentos (%)', 'Caixa (%)', 'Lucro 50/50 (%)'],
+          datasets: [{
+            data: [d.pctInsumos, d.pctEquip, d.pctCaixa, pctLuc],
+            backgroundColor: ['#0f172a', '#475569', '#94a3b8', '#059669']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 11 } } } } }
+      });
+    }
+
+    function updatePjSaldos() {
+      state.dungeon.interCC = Number(document.getElementById('pjCCInp').value) || 0;
+      state.dungeon.interCDB = Number(document.getElementById('pjCDBInp').value) || 0;
+      persistLocal();
+      renderDungeon();
+      renderHubCards();
+    }
+
+    function updatePjPcts() {
+      state.dungeon.pctInsumos = Number(document.getElementById('pjPctIns').value) || 0;
+      state.dungeon.pctEquip = Number(document.getElementById('pjPctEq').value) || 0;
+      state.dungeon.pctCaixa = Number(document.getElementById('pjPctCx').value) || 0;
+      persistLocal();
+      renderDungeon();
+    }
+
+    function addPjLancamento() {
+      const origem = document.getElementById('pjOrigSel').value;
+      const desc = document.getElementById('pjDescInp').value.trim();
+      const valor = parseFloat(document.getElementById('pjValInp').value) || 0;
+      if (!desc || valor <= 0) return;
+      state.dungeon.lancamentos.unshift({
+        id: 'd-' + Date.now(),
+        data: new Date().toISOString().slice(0, 10),
+        origem,
+        desc,
+        valor
+      });
+      state.dungeon.interCC = Number((Number(state.dungeon.interCC) + valor).toFixed(2));
+      document.getElementById('pjDescInp').value = '';
+      document.getElementById('pjValInp').value = '';
+      addAudit('addPjLancamento', `${origem}: ${desc}`, valor);
+      persistLocal();
+      renderDungeon();
+      renderHubCards();
+    }
+
+    function addKanbanCard() {
+      const titulo = document.getElementById('kanbanTitleInp').value.trim();
+      if (!titulo) return;
+      state.dungeon.kanban.push({ id: 'k-' + Date.now(), titulo, coluna: 'Orçamento', prazo: '20/12' });
+      document.getElementById('kanbanTitleInp').value = '';
+      persistLocal();
+      renderDungeon();
+    }
+
+    function advanceKanban(id) {
+      const order = ['Orçamento', 'Produção', 'Finalizado/Enviado'];
+      const item = state.dungeon.kanban.find(x => x.id === id);
+      if (!item) return;
+      item.coluna = order[(order.indexOf(item.coluna) + 1) % order.length];
+      persistLocal();
+      renderDungeon();
+    }
+
+    async function runPjConsultantAI() {
+      const box = document.getElementById('pjConsultantBox');
+      const out = document.getElementById('pjConsultantContent');
+      box.classList.remove('hidden');
+      out.textContent = 'Consultando Gemini Studio...';
+      try {
+        const d = state.dungeon;
+        const f = state.fiscal;
+        const prompt = `Você é um consultor financeiro de PME/MEI no Brasil. Analise a Dungeon Co. (sociedade 50/50) e o enquadramento MEI (teto R$ 81.000/ano, 2026 acumulado R$ ${f.faturado2026}, projeção 2027 base R$ ${f.projecao2027Base} antes da virada para CLT em 2028). Caixa Inter PJ: CC R$ ${d.interCC} + CDB R$ ${d.interCDB}. Rateio atual: ${d.pctInsumos}% insumos, ${d.pctEquip}% equipamentos, ${d.pctCaixa}% caixa. Dê 4 recomendações objetivas e diretas em português.`;
+        const txt = await invokeGemini(prompt);
+        if (txt) out.textContent = txt;
+      } catch (e) {
+        out.textContent = 'Erro ao consultar Gemini: ' + e.message;
+      }
+    }
+
+    // ABA 5: FISCAL & MEI
+    function renderFiscal() {
+      const f = state.fiscal;
+      const pct26 = Math.min(100, (f.faturado2026 / f.tetoAnual) * 100);
+      document.getElementById('mei2026Val').textContent = `${fmtBRL(f.faturado2026)} / ${fmtBRL(f.tetoAnual)}`;
+      document.getElementById('mei2026Bar').style.width = `${pct26.toFixed(1)}%`;
+      document.getElementById('mei2026Msg').textContent = `Margem restante em 2026: ${fmtBRL(Math.max(0, f.tetoAnual - f.faturado2026))} (${pct26.toFixed(1)}% utilizado).`;
+
+      const pct27 = Math.min(100, (f.projecao2027Base / f.tetoAnual) * 100);
+      document.getElementById('mei2027Bar').style.width = `${pct27.toFixed(1)}%`;
+
+      document.getElementById('tbodyNotasFiscais').innerHTML = f.notas.map(n => `
+        <tr>
+          <td class="py-1 mono font-bold">${n.numero}</td>
+          <td class="py-1 mono">${n.emissao}</td>
+          <td class="py-1"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold badge-neutral">${n.tipo}</span></td>
+          <td class="py-1">${n.desc}</td>
+          <td class="py-1 text-right mono font-bold">${fmtBRL(n.valor)}</td>
+        </tr>
+      `).join('');
+      applyNfTemplate();
+    }
+
+    function applyNfTemplate() {
+      const tpl = document.getElementById('nfTemplateSel').value;
+      const per = document.getElementById('nfPeriodoInp').value || '[PERÍODO]';
+      const srv = document.getElementById('nfServicoInp').value || '[SERVIÇO]';
+      let txt = '';
+      if (tpl === 'inteli_mensal') {
+        txt = `Prestação de serviços de Assistência de Docência referente ao período de ${per}, conforme contrato vigente com o Inteli (IBTCC).`;
+      } else if (tpl === 'inteli_exec') {
+        txt = `Prestação de serviços como professor assistente no programa Inteli EXEC (${srv}), referente a ${per}.`;
+      } else {
+        txt = `Prestação de serviços de modelagem/fabricação digital 3D (${srv}) — Dungeon Co., referente a ${per}.`;
+      }
+      document.getElementById('nfDescricaoPreview').value = txt;
+    }
+
+    function emitirNotaPreview() {
+      const tpl = document.getElementById('nfTemplateSel').value;
+      const per = document.getElementById('nfPeriodoInp').value.trim() || 'Dezembro/2026';
+      const srv = document.getElementById('nfServicoInp').value.trim() || 'Serviço';
+      const val = parseFloat(document.getElementById('nfValorInp').value) || 0;
+      if (val <= 0) return;
+      const nextNum = String(Number(state.fiscal.notas[0]?.numero || 21) + 1);
+      const tipo = tpl === 'dungeon_serv' ? 'DUNGEON_50_50' : 'INTELI_100';
+      state.fiscal.notas.unshift({
+        numero: nextNum,
+        emissao: new Date().toLocaleDateString('pt-BR'),
+        tipo,
+        desc: `${srv} (${per})`,
+        valor: val
+      });
+      state.fiscal.faturado2026 = Number((Number(state.fiscal.faturado2026) + val).toFixed(2));
+      document.getElementById('nfValorInp').value = '';
+      addAudit('emitirNota', `Nota #${nextNum} (${tipo})`, val);
+      persistLocal();
+      renderFiscal();
+      renderHubCards();
+    }
+
+    // ABA 6: CORPO & TREINO + IMAGEM OBRIGATÓRIA + GEMINI
+    function handleBioImagePick(fileList) {
+      const file = fileList && fileList[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const maxW = 900;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          pendingBioImgDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          document.getElementById('bioImgThumb').src = pendingBioImgDataUrl;
+          document.getElementById('bioImgMeta').textContent = `Imagem pronta (${canvas.width}×${canvas.height}px)`;
+          document.getElementById('bioImgPreviewWrap').classList.remove('hidden');
+          document.getElementById('bioFormError').classList.add('hidden');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addBioEntryWithImage() {
+      const errBox = document.getElementById('bioFormError');
+      if (!pendingBioImgDataUrl) {
+        errBox.textContent = 'Anexe a foto da balança de bioimpedância antes de salvar.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      errBox.classList.add('hidden');
+
+      const entry = {
+        id: 'bio-' + Date.now(),
+        dataHora: document.getElementById('bioDataHora').value.trim() || new Date().toLocaleString('pt-BR'),
+        pesoKg: parseFloat(document.getElementById('bioPeso').value) || 73.65,
+        gorduraPct: parseFloat(document.getElementById('bioGordura').value) || 20.9,
+        mmePct: parseFloat(document.getElementById('bioMme').value) || 42.0,
+        visceral: parseFloat(document.getElementById('bioVisceral').value) || 8.0,
+        aguaPct: parseFloat(document.getElementById('bioAgua').value) || 55.1,
+        proteinaPct: parseFloat(document.getElementById('bioProteina').value) || 20.4,
+        idadeMet: parseInt(document.getElementById('bioIdadeMet').value, 10) || 28,
+        jejum: document.getElementById('bioJejumSel').value,
+        obs: document.getElementById('bioObsInp').value.trim(),
+        imgDataUrl: pendingBioImgDataUrl
+      };
+      entry.overall = calcOverallScore(entry);
+      state.corpo.avaliacoes.unshift(entry);
+      pendingBioImgDataUrl = '';
+      document.getElementById('bioImgInput').value = '';
+      document.getElementById('bioImgPreviewWrap').classList.add('hidden');
+      document.getElementById('bioObsInp').value = '';
+
+      addAudit('addBioEntry', `Bioimpedância ${entry.dataHora} (${entry.pesoKg} kg, Overall ${entry.overall})`, entry.pesoKg);
+      persistLocal();
+      renderCorpo();
+      renderHubCards();
+    }
+
+    function renderCorpo() {
+      const list = state.corpo.avaliacoes;
+      const latest = list[0] || { overall: 82, pesoKg: 73.65, gorduraPct: 20.9, mmePct: 42.0, visceral: 8.0 };
+      const prev = list[1];
+      const deltaPeso = prev ? (latest.pesoKg - prev.pesoKg) : -4.1;
+
+      document.getElementById('corpoKpiGrid').innerHTML = `
+        <div class="card p-3.5"><span class="text-[10px] font-bold uppercase text-slate-400">Overall (0–100)</span><div class="text-xl font-extrabold mono mt-0.5">${latest.overall}/100</div><div class="text-[11px] text-slate-500">MME ${latest.mmePct}% • Gordura ${latest.gorduraPct}%</div></div>
+        <div class="card p-3.5"><span class="text-[10px] font-bold uppercase text-slate-400">Peso Atual</span><div class="text-xl font-extrabold mono mt-0.5">${latest.pesoKg.toFixed(2)} kg</div><div class="text-[11px] ${deltaPeso <= 0 ? 'text-emerald-700' : 'text-amber-700'} font-semibold">Variação: ${deltaPeso >= 0 ? '+' : ''}${deltaPeso.toFixed(2)} kg</div></div>
+        <div class="card p-3.5"><span class="text-[10px] font-bold uppercase text-slate-400">Gordura Visceral</span><div class="text-xl font-extrabold mono mt-0.5">${latest.visceral}</div><div class="text-[11px] text-slate-500">Meta 30d: ≤ 7,0</div></div>
+        <div class="card p-3.5"><span class="text-[10px] font-bold uppercase text-slate-400">Avaliações Salvas</span><div class="text-xl font-extrabold mono mt-0.5">${list.length}</div><div class="text-[11px] text-slate-500">Com foto anexada</div></div>
+      `;
+
+      document.getElementById('bioSuggestionsBox').innerHTML = `
+        <div class="font-bold text-slate-900">Metas 30 Dias &amp; Sugestões Práticas:</div>
+        <div>• <strong>Gordura &amp; Visceral:</strong> Reduzir gordura de ${latest.gorduraPct}% para ~19,5% e visceral de ${latest.visceral} para ≤ 7,0 com déficit calórico leve (~300–350 kcal/dia) + cardio moderado 2–3×/sem.</div>
+        <div>• <strong>Proteína &amp; Água:</strong> Manter ~${Math.round(latest.pesoKg * 1.9)}g proteína/dia e ~${(latest.pesoKg * 0.038).toFixed(1)}L água/dia; padronize medições matinais em jejum.</div>
+      `;
+
+      document.getElementById('tbodyBioHistory').innerHTML = list.map(item => `
+        <tr>
+          <td class="py-1.5">
+            ${item.imgDataUrl
+              ? `<img src="${item.imgDataUrl}" alt="Bio" class="w-10 h-10 object-cover rounded-lg border border-slate-300 cursor-pointer" onclick="openLightbox('${item.imgDataUrl}', '${item.dataHora} • ${item.pesoKg} kg')" />`
+              : `<span class="text-[10px] px-2 py-0.5 rounded badge-neutral">Baseline</span>`}
+          </td>
+          <td class="py-1.5 mono text-[11px]">${item.dataHora}</td>
+          <td class="py-1.5 text-right mono font-bold">${Number(item.pesoKg).toFixed(2)} kg</td>
+          <td class="py-1.5 text-right mono">${Number(item.gorduraPct).toFixed(1)}%</td>
+          <td class="py-1.5 text-right mono text-emerald-700 font-semibold">${Number(item.mmePct).toFixed(1)}%</td>
+          <td class="py-1.5 text-right mono">${Number(item.visceral).toFixed(1)}</td>
+          <td class="py-1.5 text-right mono font-extrabold">${item.overall}/100</td>
+          <td class="py-1.5 text-[11px] text-slate-600"><span class="font-semibold">${item.jejum}</span> • ${item.obs || ''}</td>
+        </tr>
+      `).join('');
+
+      renderBioChart();
+    }
+
+    function renderBioChart() {
+      const ctx = document.getElementById('chartBioEvolution');
+      if (!ctx || !window.Chart) return;
+      if (chartBioInstance) chartBioInstance.destroy();
+      const ordered = [...state.corpo.avaliacoes].reverse();
+      chartBioInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ordered.map(x => x.dataHora.slice(0, 10)),
+          datasets: [
+            { label: 'Peso (kg)', data: ordered.map(x => x.pesoKg), borderColor: '#0f172a', tension: 0.25 },
+            { label: 'Gordura (%)', data: ordered.map(x => x.gorduraPct), borderColor: '#dc2626', tension: 0.25 },
+            { label: 'Overall', data: ordered.map(x => x.overall), borderColor: '#059669', tension: 0.25 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { boxWidth: 10, font: { size: 11 } } } } }
+      });
+    }
+
+    async function analyzeBodyWithGemini() {
+      const box = document.getElementById('bodyGeminiBox');
+      const out = document.getElementById('bodyGeminiContent');
+      box.classList.remove('hidden');
+      out.textContent = 'Analisando composição corporal com Gemini Studio...';
+      try {
+        const latest = state.corpo.avaliacoes[0] || {};
+        const prompt = `Você é um coach técnico de composição corporal e treino de força. Avalie esta medição de bioimpedância: Data/Hora ${latest.dataHora}, Peso ${latest.pesoKg} kg, Gordura ${latest.gorduraPct}%, MME ${latest.mmePct}%, Visceral ${latest.visceral}, Água ${latest.aguaPct}%, Proteína ${latest.proteinaPct}%, Idade Metabólica ${latest.idadeMet} (real ${state.corpo.idade}), Overall ${latest.overall}/100, condição "${latest.jejum}". Responda com: 1) Diagnóstico objetivo, 2) Metas de 30 dias, 3) Ajustes práticos de treino 3x/semana + cardio e nutrição.`;
+        const txt = await invokeGemini(prompt);
+        if (txt) out.textContent = txt;
+      } catch (e) {
+        out.textContent = 'Erro ao analisar com Gemini: ' + e.message;
+      }
+    }
+
+    async function syncHevyAction() {
+      addAudit('syncHevy', 'Disparou sincronização Hevy Pro', 0);
+      persistLocal();
+      if (state.session.mode === 'SSO_LIVE') {
+        try {
+          const r = await callAppsScript('syncHevy', { hevyApiKey: state.corpo.hevyApiKey });
+          alert(r.ok ? `Hevy sincronizado: ${r.count} treinos.` : r.error);
+        } catch (e) { alert(e.message); }
+      } else {
+        alert('Modo Local / Demo: gatilho de sincronização Hevy Pro registrado na auditoria. Conecte o Apps Script (/exec) para puxar direto da API do Hevy.');
+      }
+      renderAcessos();
+    }
+
+    function openLightbox(src, title) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxTitle').textContent = title;
+      document.getElementById('lightboxModal').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxModal').classList.add('hidden');
+    }
+
+    // ABA 7: COFRE DRIVE
+    function renderCofre() {
+      const isAdmin = state.session.role === 'ADMIN';
+      const folders = isAdmin ? state.cofre.subfolders : ['02_Dungeon_Co'];
+      document.getElementById('cofreFolderSel').innerHTML = folders.map(f => `<option value="${f}">${f}</option>`).join('');
+
+      const visibleFiles = isAdmin ? state.cofre.files : state.cofre.files.filter(f => f.folder === '02_Dungeon_Co');
+      document.getElementById('tbodyCofreFiles').innerHTML = visibleFiles.map((f, idx) => `
+        <tr>
+          <td class="py-1.5 mono text-[11px]">${f.folder}</td>
+          <td class="py-1.5 font-semibold">${f.name}</td>
+          <td class="py-1.5 mono">${Math.round((f.size || 0) / 1024)} KB</td>
+          <td class="py-1.5 text-right">
+            ${f.url ? `<a href="${f.url}" target="_blank" class="underline font-bold mr-2">Abrir</a>` : ''}
+            <button onclick="deleteCofreFile(${idx})" class="text-red-600 font-bold text-xs">×</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function uploadCofreFile() {
+      const inp = document.getElementById('cofreFileInp');
+      const file = inp.files && inp.files[0];
+      if (!file) return;
+      if (file.size > 15 * 1024 * 1024) {
+        alert('Limite máximo de 15 MB por arquivo.');
+        return;
+      }
+      const folder = document.getElementById('cofreFolderSel').value;
+      const reader = new FileReader();
+      reader.onload = async function(ev) {
+        const b64 = String(ev.target.result).split(',')[1] || '';
+        let driveUrl = '';
+        if (state.session.mode === 'SSO_LIVE') {
+          const res = await callAppsScript('uploadFile', {
+            folder, fileName: file.name, mimeType: file.type || 'application/octet-stream', base64Data: b64
+          });
+          if (!res.ok) return alert(res.error);
+          driveUrl = res.file?.url || '';
+        }
+        state.cofre.files.unshift({ id: 'f-' + Date.now(), folder, name: file.name, size: file.size, url: driveUrl });
+        inp.value = '';
+        document.getElementById('cofreFeedback').textContent = `Enviado "${file.name}" para ${folder}.`;
+        addAudit('uploadFile', `${folder}/${file.name}`, file.size);
+        persistLocal();
+        renderCofre();
+        renderHubCards();
+        renderAcessos();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function deleteCofreFile(idx) {
+      const removed = state.cofre.files.splice(idx, 1)[0];
+      if (removed) addAudit('deleteFile', `${removed.folder}/${removed.name}`, 0);
+      persistLocal();
+      renderCofre();
+      renderHubCards();
+    }
+
+    async function refreshDriveFiles() {
+      if (state.session.mode === 'SSO_LIVE') {
+        const res = await callAppsScript('listFiles', { folder: 'ALL' });
+        if (res.ok && Array.isArray(res.files)) {
+          state.cofre.files = res.files;
+          persistLocal();
+          renderCofre();
+        }
+      } else {
+        renderCofre();
+      }
+    }
+
+    // ABA 8: ACESSOS SSO & AUDITORIA
+    function renderAcessos() {
+      document.getElementById('usersListBox').innerHTML = state.users.map((u, i) => {
+        const isPrimaryAdmin = u.email.toLowerCase() === ADMIN_DEFAULT_EMAIL;
+        return `
+          <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200">
+            <div>
+              <div class="font-bold text-slate-900">${u.email}</div>
+              <div class="text-[10px] text-slate-500">${u.nome || ''} • <span class="mono font-bold">${u.role}</span></div>
+            </div>
+            ${isPrimaryAdmin
+              ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded badge-neutral">Protegido</span>`
+              : `<button onclick="removeUserAt(${i})" class="text-red-600 font-bold text-xs">Remover</button>`}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('tbodyAuditLog').innerHTML = state.audit.slice(0, 40).map(a => `
+        <tr>
+          <td class="py-1.5 mono text-[11px]">${a.ts}</td>
+          <td class="py-1.5">${a.email} <span class="text-[10px] text-slate-400">(${a.role})</span></td>
+          <td class="py-1.5 mono font-semibold">${a.action}</td>
+          <td class="py-1.5 text-slate-600">${a.detail}</td>
+        </tr>
+      `).join('');
+    }
+
+    function addAuthorizedUser() {
+      const email = document.getElementById('newUserEmailInp').value.trim().toLowerCase();
+      const role = document.getElementById('newUserRoleSel').value;
+      if (!email || email === ADMIN_DEFAULT_EMAIL) return;
+      state.users.push({ email, nome: email.split('@')[0], role, ativo: true });
+      document.getElementById('newUserEmailInp').value = '';
+      persistLocal();
+      renderAcessos();
+    }
+
+    function removeUserAt(i) {
+      const u = state.users[i];
+      if (!u || u.email.toLowerCase() === ADMIN_DEFAULT_EMAIL) return;
+      state.users.splice(i, 1);
+      persistLocal();
+      renderAcessos();
+    }
+
+    async function saveUsersWhitelist() {
+      addAudit('saveUsers', 'Salvou lista de usuários SSO', state.users.length);
+      persistLocal();
+      if (state.session.mode === 'SSO_LIVE') {
+        const res = await callAppsScript('saveUsers', { users: state.users });
+        if (!res.ok) return alert(res.error);
+      }
+      alert('Whitelist salva.');
+      renderAcessos();
+    }
+
+    async function syncModule(modKey) {
+      addAudit('saveModuleState', `Salvou módulo ${modKey}`, 0);
+      persistLocal();
+      if (state.session.mode === 'SSO_LIVE') {
+        const res = await callAppsScript('saveModuleState', { moduleKey: modKey, data: state[modKey] });
+        if (!res.ok) return alert(res.error);
+      }
+      alert(`Módulo "${modKey}" salvo.`);
+      renderAcessos();
+    }
+
+    async function triggerBackupNow() {
+      addAudit('backupNow', 'Gerou snapshot JSON', 0);
+      persistLocal();
+      if (state.session.mode === 'SSO_LIVE') {
+        const res = await callAppsScript('backupNow', { snapshot: state });
+        if (res.ok) alert(`Backup salvo no Drive: ${res.fileName}`);
+      } else {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `backup_central_os_${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+      }
+      renderAcessos();
+    }
+
+    // INIT
+    (function init() {
+      const cfg = loadConnConfig();
+      const activeClientId = (cfg.oauthClientId || DEFAULT_OAUTH_CLIENT_ID || '').trim();
+      if (cfg.execUrl) document.getElementById('cfgExecUrl').value = cfg.execUrl;
+      document.getElementById('cfgOauthClientId').value = activeClientId;
+      if (!localStorage.getItem(STORAGE_GEMINI_KEY) && DEFAULT_GEMINI_API_KEY) {
+        localStorage.setItem(STORAGE_GEMINI_KEY, DEFAULT_GEMINI_API_KEY);
+      }
+      if (activeClientId) {
+        const tryInitGsi = () => {
+          if (window.google && google.accounts && google.accounts.id) {
+            initGoogleIdentityServices(activeClientId);
+          } else {
+            setTimeout(tryInitGsi, 250);
+          }
+        };
+        if (document.readyState === 'complete') tryInitGsi();
+        else window.addEventListener('load', tryInitGsi);
+      }
+      applyRoleAndRenderAll();
+    })();
+  </script>
+</body>
+</html>
