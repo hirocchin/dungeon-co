@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dungeon Co. (50/50) &amp; Fiscal MEI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #090d16;
+      --bg-card: #111827;
+      --bg-card-alt: #0f172a;
+      --bg-header: rgba(2, 6, 23, 0.95);
+      --bg-input: #0b1120;
+      --border-subtle: #1f2937;
+      --border-input: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --btn-ghost-bg: #1e293b;
+      --btn-ghost-fg: #e2e8f0;
+      --btn-ghost-bd: #334155;
+      --btn-ghost-hover-bg: #334155;
+      --btn-ghost-hover-fg: #ffffff;
+      --pill-bg: #111827;
+      --pill-fg: #94a3b8;
+      --pill-hover-bg: #1e293b;
+      --pill-hover-fg: #f8fafc;
+      --pill-active-bg: #f8fafc;
+      --pill-active-fg: #090d16;
+    }
+    html.light-theme {
+      --bg-app: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-card-alt: #f1f5f9;
+      --bg-header: rgba(255, 255, 255, 0.95);
+      --bg-input: #ffffff;
+      --border-subtle: #e2e8f0;
+      --border-input: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --btn-ghost-bg: #f1f5f9;
+      --btn-ghost-fg: #1e293b;
+      --btn-ghost-bd: #cbd5e1;
+      --btn-ghost-hover-bg: #e2e8f0;
+      --btn-ghost-hover-fg: #0f172a;
+      --pill-bg: #ffffff;
+      --pill-fg: #475569;
+      --pill-hover-bg: #f1f5f9;
+      --pill-hover-fg: #0f172a;
+      --pill-active-bg: #0f172a;
+      --pill-active-fg: #ffffff;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .surface {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.85rem;
+    }
+    .surface-alt {
+      background-color: var(--bg-card-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.75rem;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="password"],
+    select,
+    textarea {
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border-input);
+      border-radius: 0.5rem;
+      padding: 0.35rem 0.55rem;
+      font-size: 0.82rem;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18);
+    }
+    /* Botões com contraste explícito tanto no estado normal quanto no hover */
+    .btn-primary {
+      background-color: #2563eb;
+      color: #ffffff;
+      font-weight: 700;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-primary:hover {
+      background-color: #1d4ed8;
+      color: #ffffff;
+    }
+    .btn-emerald {
+      background-color: #059669;
+      color: #ffffff;
+      font-weight: 700;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-emerald:hover {
+      background-color: #047857;
+      color: #ffffff;
+    }
+    .btn-ghost {
+      background-color: var(--btn-ghost-bg);
+      color: var(--btn-ghost-fg);
+      border: 1px solid var(--btn-ghost-bd);
+      font-weight: 600;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-ghost:hover {
+      background-color: var(--btn-ghost-hover-bg);
+      color: var(--btn-ghost-hover-fg);
+      border-color: var(--btn-ghost-bd);
+    }
+    .tab-pill {
+      background-color: var(--pill-bg);
+      color: var(--pill-fg);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.15s ease;
+    }
+    .tab-pill:hover {
+      background-color: var(--pill-hover-bg);
+      color: var(--pill-hover-fg);
+    }
+    .tab-pill.active {
+      background-color: var(--pill-active-bg);
+      color: var(--pill-active-fg);
+      border-color: var(--pill-active-bg);
+      font-weight: 800;
+    }
+    /* Adapta utilitários Tailwind hardcoded de escuro/claro quando em Light Mode */
+    html.light-theme header {
+      background-color: var(--bg-header);
+      border-color: var(--border-subtle);
+    }
+    html.light-theme .text-white { color: #0f172a !important; }
+    html.light-theme .btn-primary,
+    html.light-theme .btn-primary:hover,
+    html.light-theme .btn-emerald,
+    html.light-theme .btn-emerald:hover,
+    html.light-theme .tab-pill.active,
+    html.light-theme .bg-red-600 { color: #ffffff !important; }
+    html.light-theme .text-slate-200,
+    html.light-theme .text-slate-300 { color: #334155 !important; }
+    html.light-theme .text-slate-400 { color: #64748b !important; }
+    html.light-theme .bg-slate-950 { background-color: #f1f5f9 !important; }
+    html.light-theme .border-slate-800 { border-color: #e2e8f0 !important; }
+    html.light-theme .divide-slate-800\/80 > :not([hidden]) ~ :not([hidden]) { border-color: #e2e8f0 !important; }
+    html.light-theme .text-emerald-400 { color: #047857 !important; }
+    html.light-theme .text-sky-400,
+    html.light-theme .text-sky-300 { color: #0369a1 !important; }
+    html.light-theme .text-amber-300 { color: #b45309 !important; }
+    html.light-theme .text-rose-400,
+    html.light-theme .text-red-400 { color: #be123c !important; }
+    .badge-ok { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-warn { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-crit { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOPBAR LIMPA EM DARK MODE -->
+  <header class="sticky top-0 z-30 bg-slate-950/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center font-extrabold text-xs">DC</div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-base font-extrabold text-white">Dungeon Co. (50/50) &amp; Fiscal MEI</h1>
+            <span id="statusSyncBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-ok">Conexão Ativa • Local + Sheets</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Operação 50/50 (2 sócios) • Orçamento 3D • Estoque &amp; Perdas • Simulação Mensal • Teto MEI</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btnThemeToggle" onclick="toggleThemeMode()" class="btn-ghost px-3 py-1.5 rounded-lg text-xs">Modo Claro</button>
+        <button onclick="openGeminiModal()" class="btn-ghost px-3 py-1.5 rounded-lg text-xs">Gemini IA</button>
+        <button onclick="openSheetsConfigModal()" class="btn-ghost px-3 py-1.5 rounded-lg text-xs">Sheets (/exec)</button>
+        <button onclick="exportJsonSnapshot()" class="btn-ghost px-3 py-1.5 rounded-lg text-xs">Exportar JSON</button>
+        <label class="btn-ghost px-3 py-1.5 rounded-lg text-xs cursor-pointer">
+          Importar JSON
+          <input type="file" accept=".json" class="hidden" onchange="importJsonSnapshot(this.files)" />
+        </label>
+      </div>
+    </div>
+
+    <!-- NAVEGAÇÃO FOCADA APENAS EM DUNGEON CO. & FISCAL/MEI -->
+    <div class="max-w-7xl mx-auto px-4 pb-2.5 flex gap-2 overflow-x-auto">
+      <button id="pill-operacao" class="tab-pill active px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap" onclick="switchSection('operacao')">
+        1. Caixa 50/50 &amp; Simulação Mensal
+      </button>
+      <button id="pill-orcamento" class="tab-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap" onclick="switchSection('orcamento')">
+        2. Orçamento 3D, Pedidos &amp; Estoque
+      </button>
+      <button id="pill-fiscal" class="tab-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap" onclick="switchSection('fiscal')">
+        3. Fiscal, NFS-e &amp; Teto MEI
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto w-full px-4 py-5 flex-1 space-y-5">
+
+    <!-- ================================================================== -->
+    <!-- SEÇÃO 1: CAIXA 50/50, GRÁFICOS & SIMULAÇÃO MENSAL DE DECRÉSCIMO    -->
+    <!-- ================================================================== -->
+    <section id="sec-operacao" class="space-y-5">
+
+      <!-- 4 KPI CARDS LIMPOS -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="surface p-4 border-l-4 border-l-blue-500">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Caixa Inter PJ Total</div>
+          <div id="kpiCaixaTotal" class="text-2xl font-extrabold mono text-white mt-1">R$ 546,08</div>
+          <div id="kpiCaixaDetalhe" class="text-xs text-slate-400 mt-1">CC R$ 8,25 + CDB R$ 537,83</div>
+        </div>
+
+        <div class="surface p-4 border-l-4 border-l-emerald-500">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Cota Vinicius (50% Lucro)</div>
+          <div id="kpiCotaVini" class="text-2xl font-extrabold mono text-emerald-400 mt-1">R$ 0,00</div>
+          <div class="text-xs text-slate-400 mt-1">17,5% da receita Dungeon Co. (sobre 35% lucro)</div>
+        </div>
+
+        <div class="surface p-4 border-l-4 border-l-sky-400">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Cota Sócio 2 (50% Lucro)</div>
+          <div id="kpiCotaSocio2" class="text-2xl font-extrabold mono text-sky-400 mt-1">R$ 0,00</div>
+          <div class="text-xs text-slate-400 mt-1">17,5% da receita Dungeon Co. (sobre 35% lucro)</div>
+        </div>
+
+        <div class="surface p-4 border-l-4 border-l-amber-500">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Estoque 3D + Perdas</div>
+          <div id="kpiEstoquePerdas" class="text-2xl font-extrabold mono text-amber-300 mt-1">R$ 693,61</div>
+          <div id="kpiPerdasSub" class="text-xs text-slate-400 mt-1">Perdas acumuladas: R$ 9,23</div>
+        </div>
+      </div>
+
+      <!-- PARÂMETROS DE RATEIO + GRÁFICO DE RATEIO + GRÁFICO DE FLUXO/PERDAS -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="surface p-4 lg:col-span-4 space-y-3 text-xs">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h2 class="text-sm font-extrabold text-white">Rateio Societário (2 Sócios)</h2>
+            <span id="lblLucroTotalPct" class="mono font-bold text-emerald-400">35% Lucro (17,5% + 17,5%)</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-slate-400 mb-1">Inter CC PJ (R$)</label>
+              <input id="inpInterCC" type="number" step="0.01" class="w-full mono" onchange="updateInterSaldos()" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Inter CDB Limite (R$)</label>
+              <input id="inpInterCDB" type="number" step="0.01" class="w-full mono" onchange="updateInterSaldos()" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">% Matéria-Prima</label>
+              <input id="inpPctInsumos" type="number" step="1" class="w-full mono" onchange="updateRateioPcts()" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">% Equipamentos/Cursos</label>
+              <input id="inpPctEquip" type="number" step="1" class="w-full mono" onchange="updateRateioPcts()" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">% Caixa / Tributos</label>
+              <input id="inpPctCaixa" type="number" step="1" class="w-full mono" onchange="updateRateioPcts()" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Receita Mensal Simulada (R$)</label>
+              <input id="inpReceitaSimPJ" type="number" step="100" class="w-full mono" oninput="renderAll()" />
+            </div>
+          </div>
+
+          <div id="rateioBreakdownText" class="surface-alt p-3 space-y-1 text-[11px] text-slate-300"></div>
+        </div>
+
+        <div class="surface p-4 lg:col-span-4 flex flex-col">
+          <h3 class="text-sm font-extrabold text-white border-b border-slate-800 pb-2 mb-2">Distribuição do Rateio (%)</h3>
+          <div class="flex-1 min-h-[210px]">
+            <canvas id="chartRateioDungeon"></canvas>
+          </div>
+        </div>
+
+        <div class="surface p-4 lg:col-span-4 flex flex-col">
+          <h3 class="text-sm font-extrabold text-white border-b border-slate-800 pb-2 mb-2">Estoque por Material (R$ Saldo)</h3>
+          <div class="flex-1 min-h-[210px]">
+            <canvas id="chartEstoqueMateriais"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIMULAÇÃO MENSAL COMPLETA + TABELA MÊS A MÊS DE DECRÉSCIMO DE PARCELA -->
+      <div class="surface p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-white">Simulação Mensal &amp; Evolução Mês a Mês (Decréscimo de Parcela / Juros)</h2>
+            <p class="text-xs text-slate-400">Mostra mês a mês o valor da parcela, juros vs. amortização, decréscimo da parcela no SAC ou amortização extra no Price</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <select id="simSistemaSel" onchange="renderAll()">
+              <option value="SAC">Sistema SAC (Parcela Decrescente)</option>
+              <option value="PRICE_EXTRA">Tabela Price + Amortização Extra</option>
+            </select>
+            <div class="flex items-center gap-1">
+              <span class="text-slate-400">Principal (R$):</span>
+              <input id="simPrincipalInp" type="number" step="500" value="24000" class="w-24 mono" oninput="renderAll()" />
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="text-slate-400">Taxa (% a.m.):</span>
+              <input id="simTaxaMensalInp" type="number" step="0.05" value="0.83" class="w-20 mono" oninput="renderAll()" />
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="text-slate-400">Meses:</span>
+              <input id="simMesesInp" type="number" min="3" max="120" step="1" value="24" class="w-16 mono" oninput="renderAll()" />
+            </div>
+            <div id="simExtraWrap" class="hidden flex items-center gap-1">
+              <span class="text-slate-400">Extra/mês:</span>
+              <input id="simExtraMensalInp" type="number" step="100" value="500" class="w-24 mono" oninput="renderAll()" />
+            </div>
+          </div>
+        </div>
+
+        <div id="simResumoKpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 h-64">
+            <canvas id="chartSimulacaoParcelas"></canvas>
+          </div>
+
+          <div class="lg:col-span-7 overflow-x-auto max-h-64 border border-slate-800 rounded-xl">
+            <table class="w-full text-xs text-left">
+              <thead class="sticky top-0 bg-slate-950 text-slate-400 text-[11px] border-b border-slate-800">
+                <tr>
+                  <th class="py-2 px-2.5">Mês</th>
+                  <th class="py-2 px-2 text-right">Saldo Inicial</th>
+                  <th class="py-2 px-2 text-right">Juros</th>
+                  <th class="py-2 px-2 text-right">Amortização</th>
+                  <th class="py-2 px-2 text-right">Parcela Mês</th>
+                  <th class="py-2 px-2 text-right">Decréscimo</th>
+                  <th class="py-2 px-2.5 text-right">Saldo Final</th>
+                </tr>
+              </thead>
+              <tbody id="tbodySimulacaoMesAMes" class="divide-y divide-slate-800/80 text-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- LANÇAMENTOS DO CAIXA PJ -->
+      <div class="surface p-4 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+          <h3 class="text-sm font-extrabold text-white">Livro de Caixa • Dungeon Co. (50/50)</h3>
+          <div class="flex flex-wrap gap-2">
+            <input id="lancDataInp" type="date" />
+            <select id="lancTipoSel">
+              <option value="ENTRADA">Entrada (+)</option>
+              <option value="SAIDA">Saída (-)</option>
+            </select>
+            <input id="lancDescInp" type="text" placeholder="Descrição (ex: Encomenda diorama, filamento)" class="w-56" />
+            <input id="lancValorInp" type="number" step="0.01" placeholder="Valor R$" class="w-28 mono" />
+            <button onclick="addCaixaLancamento()" class="btn-emerald px-3.5 py-1.5 rounded-lg text-xs">Registrar</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-56">
+          <table class="w-full text-xs text-left">
+            <thead class="border-b border-slate-800 text-slate-400 text-[11px]">
+              <tr>
+                <th class="py-1.5">Data</th>
+                <th class="py-1.5">Tipo</th>
+                <th class="py-1.5">Descrição</th>
+                <th class="py-1.5 text-right">Valor</th>
+                <th class="py-1.5 text-center">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyCaixaPJ" class="divide-y divide-slate-800/80"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SEÇÃO 2: ORÇAMENTO 3D (FÓRMULAS DAS PLANILHAS), PEDIDOS & ESTOQUE -->
+    <!-- ================================================================== -->
+    <section id="sec-orcamento" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- CALCULADORA DE CUSTO DE PROJETOS 3D (REPLICANDO ABA "ORÇAMENTO" + "LISTA") -->
+        <div class="surface p-4 lg:col-span-7 space-y-3 text-xs">
+          <div class="border-b border-slate-800 pb-2">
+            <h2 class="text-sm font-extrabold text-white">Calculadora de Orçamento 3D &amp; Custos de Máquina</h2>
+            <p class="text-[11px] text-slate-400">Idealização R$ 80/h • Modelagem R$ 80/h • Acabamento R$ 50/h • Pintura R$ 80/h • Laser R$ 2/min • Frete R$ 15</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-slate-400 mb-1">Projeto / Peça</label>
+              <input id="orcPecaInp" type="text" value="Diorama Custom Keycap" class="w-full" oninput="calcOrcamento3D()" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Impressora / Processo</label>
+              <select id="orcMaquinaSel" class="w-full" onchange="calcOrcamento3D()">
+                <option value="CR10S">Creality CR-10S (350W • Setup R$ 20 + R$ 1,20/h)</option>
+                <option value="BambuA1">Bambu Lab A1 Combo (300W • Setup R$ 20 + R$ 1,50/h)</option>
+                <option value="Mars4Ultra">Elegoo Mars 4 Ultra 9K (80W • Setup R$ 30 + R$ 5,10/h)</option>
+                <option value="LaserMDF">Corte Laser Sesc / MDF (R$ 2,00/min)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Material do Estoque</label>
+              <select id="orcMaterialSel" class="w-full" onchange="calcOrcamento3D()"></select>
+            </div>
+
+            <div>
+              <label class="block text-slate-400 mb-1">Peso da Peça (gramas)</label>
+              <input id="orcPesoInp" type="number" step="1" value="83" class="w-full mono" oninput="calcOrcamento3D()" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Horas Impressão / Min Laser</label>
+              <input id="orcHorasImpInp" type="number" step="0.25" value="1.5" class="w-full mono" oninput="calcOrcamento3D()" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Taxa de Falha (%)</label>
+              <input id="orcFalhaInp" type="number" step="1" value="10" class="w-full mono" oninput="calcOrcamento3D()" />
+            </div>
+
+            <div>
+              <label class="block text-slate-400 mb-1">Idealização (h • R$ 80/h)</label>
+              <input id="orcIdealInp" type="number" step="0.25" value="1.0" class="w-full mono" oninput="calcOrcamento3D()" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Modelagem 3D (h • R$ 80/h)</label>
+              <input id="orcModelInp" type="number" step="0.25" value="1.0" class="w-full mono" oninput="calcOrcamento3D()" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Acabamento (h • R$ 50/h)</label>
+              <input id="orcAcabInp" type="number" step="0.25" value="1.0" class="w-full mono" oninput="calcOrcamento3D()" />
+            </div>
+
+            <div>
+              <label class="block text-slate-400 mb-1">Pintura (h • R$ 80/h)</label>
+              <input id="orcPintInp" type="number" step="0.25" value="1.0" class="w-full mono" oninput="calcOrcamento3D()" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Margem de Lucro (%)</label>
+              <input id="orcMargemInp" type="number" step="5" value="30" class="w-full mono" oninput="calcOrcamento3D()" />
+            </div>
+            <div class="flex items-end">
+              <label class="flex items-center gap-2 text-slate-300 pb-1.5 cursor-pointer">
+                <input id="orcFreteChk" type="checkbox" onchange="calcOrcamento3D()" />
+                <span>Incluir Envio Correios (+R$ 15)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800 flex flex-wrap gap-2 justify-end">
+            <button onclick="registrarImpressao3D('OK')" class="btn-emerald px-3 py-1.5 rounded-lg text-xs">
+              Registrar Impressão OK &amp; Abater Estoque
+            </button>
+            <button onclick="registrarImpressao3D('PERDIDO')" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs">
+              Registrar Perda / Falha
+            </button>
+            <button onclick="enviarOrcamentoParaPedidos()" class="btn-primary px-3 py-1.5 rounded-lg text-xs">
+              Adicionar aos Pedidos
+            </button>
+          </div>
+        </div>
+
+        <!-- PAINEL DE COMPOSIÇÃO DO ORÇAMENTO + GRÁFICO DE COMPOSIÇÃO -->
+        <div class="surface p-4 lg:col-span-5 flex flex-col justify-between space-y-3 text-xs">
+          <div>
+            <h3 class="text-sm font-extrabold text-white border-b border-slate-800 pb-2 mb-2">Composição do Preço &amp; Rateio 50/50</h3>
+            <div id="orcResumoBox" class="space-y-1.5"></div>
+          </div>
+          <div class="h-44 pt-2 border-t border-slate-800">
+            <canvas id="chartComposicaoOrcamento"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ESTOQUE DE FILAMENTOS/RESINAS + REGISTRO DE IMPRESSÕES/PERDAS -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+        <div class="surface p-4 lg:col-span-7 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h3 class="text-sm font-extrabold text-white">Estoque de Filamentos &amp; Resinas</h3>
+            <span id="lblTotalEstoqueBRL" class="mono font-bold text-emerald-400">R$ 0,00</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="border-b border-slate-800 text-slate-400 text-[11px]">
+                <tr>
+                  <th class="py-1.5">Material / Cor / Marca</th>
+                  <th class="py-1.5 text-right">R$/kg</th>
+                  <th class="py-1.5 text-right">Usado</th>
+                  <th class="py-1.5 text-right">Saldo (kg)</th>
+                  <th class="py-1.5 text-right">Valor</th>
+                  <th class="py-1.5 text-center">+1kg</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyEstoque3D" class="divide-y divide-slate-800/80"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="surface p-4 lg:col-span-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h3 class="text-sm font-extrabold text-white">Registro de Impressões, Perdas &amp; Pedidos</h3>
+            <span id="lblTotalPerdasBRL" class="mono font-bold text-red-400">Perdas: R$ 0,00</span>
+          </div>
+          <div class="overflow-x-auto max-h-64">
+            <table class="w-full text-xs text-left">
+              <thead class="border-b border-slate-800 text-slate-400 text-[11px]">
+                <tr>
+                  <th class="py-1.5">Data</th>
+                  <th class="py-1.5">Projeto / Máq</th>
+                  <th class="py-1.5 text-right">Peso</th>
+                  <th class="py-1.5 text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyRegistro3D" class="divide-y divide-slate-800/80"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SEÇÃO 3: FISCAL, NFS-E & TETO MEI (2026 vs. 2027 PRÉ-CLT 2028)     -->
+    <!-- ================================================================== -->
+    <section id="sec-fiscal" class="hidden space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="surface p-4 space-y-2">
+          <div class="flex justify-between font-bold">
+            <span class="text-white">Faturamento 2026 (9 NFS-e válidas)</span>
+            <span id="mei2026Texto" class="mono text-emerald-400">R$ 46.784,52 / R$ 81.000,00</span>
+          </div>
+          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+            <div id="mei2026Barra" class="h-full bg-emerald-500" style="width: 57.8%"></div>
+          </div>
+          <p id="mei2026Detalhe" class="text-slate-400"></p>
+        </div>
+
+        <div class="surface p-4 space-y-2 border-amber-500/40">
+          <div class="flex justify-between font-bold">
+            <span class="text-white">Projeção 2027 (Pré-CLT 2028)</span>
+            <span id="mei2027Texto" class="mono text-amber-300">R$ 72.000,00+ / R$ 81.000,00</span>
+          </div>
+          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+            <div id="mei2027Barra" class="h-full bg-amber-500" style="width: 88.9%"></div>
+          </div>
+          <p class="text-slate-400">12 meses de R$ 6.000 consomem 88,9% do teto MEI. Evite desenquadramento para ME antes da CLT de 2028 salvo se ultrapassar com margem.</p>
+        </div>
+      </div>
+
+      <div class="surface p-4 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+          <h3 class="text-sm font-extrabold text-white">Templates Recorrentes de Nota (Período, Serviço, Valor &amp; Descrição)</h3>
+          <div class="flex gap-2">
+            <select id="selTemplateNF" onchange="applyTemplateNF()"></select>
+            <button onclick="saveCurrentAsRecurringTemplate()" class="btn-ghost px-3 py-1 rounded-lg text-xs">
+              Salvar como Nota Recorrente
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="block text-slate-400 mb-1">Período / Competência</label>
+            <input id="nfPeriodoInp" type="text" placeholder="Ex: Dezembro/2026 ou 06/11/2026" class="w-full" oninput="applyTemplateNF()" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Nome do Serviço</label>
+            <input id="nfServicoInp" type="text" placeholder="Ex: Assistência de Docência" class="w-full" oninput="applyTemplateNF()" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Valor (R$)</label>
+            <input id="nfValorInp" type="number" step="0.01" placeholder="6000.00" class="w-full mono" />
+          </div>
+          <div class="flex items-end gap-1.5">
+            <button onclick="copyNfDescription()" class="btn-ghost px-3 py-1.5 rounded-lg text-xs flex-1">Copiar Texto</button>
+            <button onclick="registrarNotaEmitida()" class="btn-emerald px-3 py-1.5 rounded-lg text-xs flex-1">Marcar Emitida</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1">Descrição Montada para Emissão</label>
+          <textarea id="nfDescTextarea" rows="2" class="w-full mono text-xs"></textarea>
+        </div>
+
+        <div class="overflow-x-auto max-h-56">
+          <table class="w-full text-xs text-left">
+            <thead class="border-b border-slate-800 text-slate-400 text-[11px]">
+              <tr>
+                <th class="py-1.5">Nº</th>
+                <th class="py-1.5">Emissão</th>
+                <th class="py-1.5">Modelo</th>
+                <th class="py-1.5">Descrição</th>
+                <th class="py-1.5 text-right">Valor</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyNotasMEI" class="divide-y divide-slate-800/80"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL GEMINI IA -->
+  <div id="modalGemini" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="surface max-w-lg w-full p-5 space-y-3 text-xs">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+        <h3 class="text-sm font-extrabold text-white">Consultor Financeiro &amp; MEI • Gemini Studio</h3>
+        <button onclick="document.getElementById('modalGemini').classList.add('hidden')" class="btn-ghost px-2 py-0.5 rounded">×</button>
+      </div>
+      <div>
+        <label class="block text-slate-400 mb-1">Gemini API Key</label>
+        <input id="inpGeminiKey" type="password" class="w-full mono" />
+      </div>
+      <div class="flex gap-2">
+        <button onclick="saveGeminiKey()" class="btn-ghost px-3 py-1.5 rounded-lg">Salvar Key</button>
+        <button onclick="askGeminiConsultant()" class="btn-primary px-3.5 py-1.5 rounded-lg">Gerar Diagnóstico PJ &amp; MEI</button>
+      </div>
+      <div id="geminiResultBox" class="hidden surface-alt p-3 text-slate-200 whitespace-pre-line leading-relaxed max-h-60 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- MODAL CONEXÃO APPS SCRIPT (/exec) -->
+  <div id="modalSheets" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="surface max-w-md w-full p-5 space-y-3 text-xs">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+        <h3 class="text-sm font-extrabold text-white">Sincronização Google Sheets (/exec)</h3>
+        <button onclick="document.getElementById('modalSheets').classList.add('hidden')" class="btn-ghost px-2 py-0.5 rounded">×</button>
+      </div>
+      <div>
+        <label class="block text-slate-400 mb-1">URL do Web App (.../exec)</label>
+        <input id="inpExecUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" class="w-full mono" />
+      </div>
+      <div class="flex gap-2 justify-end">
+        <button onclick="saveExecUrl()" class="btn-primary px-3.5 py-1.5 rounded-lg">Salvar &amp; Sincronizar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STATE_KEY = 'dungeon_mei_dark_v1';
+    const THEME_KEY = 'dungeon_mei_theme_mode';
+    const EXEC_URL_KEY = 'dungeon_mei_exec_url';
+    const GEMINI_KEY_STORAGE = 'dungeon_mei_gemini_key';
+    const DEFAULT_GEMINI_KEY = 'AIzaSyDAq6r2J1FhGiXGY_rVcZo7ntI6vzE1eAo';
+
+    function applyThemeMode(mode) {
+      const isLight = mode === 'light';
+      document.documentElement.classList.toggle('light-theme', isLight);
+      const btn = document.getElementById('btnThemeToggle');
+      if (btn) btn.textContent = isLight ? 'Modo Escuro' : 'Modo Claro';
+      localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark');
+    }
+
+    function toggleThemeMode() {
+      const curr = localStorage.getItem(THEME_KEY) || 'dark';
+      applyThemeMode(curr === 'dark' ? 'light' : 'dark');
+      applyThemeMode(localStorage.getItem(THEME_KEY) || 'dark');
+    renderAll();
+    }
+
+    const DEFAULT_DATA = {
+      interCC: 8.25,
+      interCDB: 537.83,
+      pctInsumos: 30,
+      pctEquip: 20,
+      pctCaixa: 15,
+      receitaSimPJ: 2400.00,
+      lancamentos: [
+        { id: 'lx1', data: '2026-12-10', tipo: 'ENTRADA', desc: 'Saldo Inicial Consolidado Inter PJ (CC + CDB)', valor: 546.08 }
+      ],
+      estoque3D: [
+        { id: 'e1', nome: 'PETG Preto - MasterPrint', precoKg: 74.90, inicialKg: 1.0, usadoKg: 0.0 },
+        { id: 'e2', nome: 'PETG Branco - MasterPrint', precoKg: 76.90, inicialKg: 1.0, usadoKg: 0.120 },
+        { id: 'e3', nome: 'PETG Transparente - MasterPrint', precoKg: 82.90, inicialKg: 1.0, usadoKg: 0.083 },
+        { id: 'e4', nome: 'PLA Branco - Voolt3D', precoKg: 68.00, inicialKg: 1.0, usadoKg: 0.0 },
+        { id: 'e5', nome: 'Resina Water Washable Cinza - Elegoo', precoKg: 162.02, inicialKg: 1.0, usadoKg: 0.0 },
+        { id: 'e6', nome: 'Resina ABS-Like Cinza - Elegoo', precoKg: 195.00, inicialKg: 1.0, usadoKg: 0.0 },
+        { id: 'e7', nome: 'ABS Cinza - Cotrim', precoKg: 50.00, inicialKg: 1.0, usadoKg: 0.0 }
+      ],
+      registros3D: [
+        { id: 'r1', data: '2026-01-05', projeto: 'Projeto Teste (CR10S)', pesoG: 83, custoMat: 6.88, status: 'OK' },
+        { id: 'r2', data: '2026-01-05', projeto: 'Projeto Teste (Mars 4 Ultra)', pesoG: 120, custoMat: 9.23, status: 'PERDIDO' }
+      ],
+      tetoMEI: 81000.00,
+      faturado2026: 46784.52,
+      projecao2027Base: 72000.00,
+      templatesNF: [
+        {
+          id: 'tpl-inteli-mensal',
+          nome: 'Inteli — Assistência de Docência (Mensal)',
+          servico: 'Assistência de Docência',
+          modeloTexto: 'Prestação de serviços de Assistência de Docência referente a {PERIODO}, conforme contrato vigente com o Inteli (IBTCC).'
+        },
+        {
+          id: 'tpl-inteli-exec',
+          nome: 'Inteli EXEC — Workshop / Hackathon',
+          servico: 'Professor Assistente — {SERVICO}',
+          modeloTexto: 'Prestação de serviços como professor assistente referente a {SERVICO}, realizado em {PERIODO}.'
+        },
+        {
+          id: 'tpl-dungeon-3d',
+          nome: 'Dungeon Co. — Serviço 3D Recorrente',
+          servico: 'Modelagem e Impressão 3D',
+          modeloTexto: 'Prestação de serviços de {SERVICO} (Dungeon Co.) referente a {PERIODO}.'
+        }
+      ],
+      notas: [
+        { numero: '12', emissao: '26/05/2026', modelo: 'Inteli Mensal', desc: 'Assistência de Docência (21 dias prop. de maio)', valor: 4064.52 },
+        { numero: '13', emissao: '17/06/2026', modelo: 'Inteli Mensal', desc: 'Assistência de Docência (junho)', valor: 6000.00 },
+        { numero: '14', emissao: '13/07/2026', modelo: 'Inteli Mensal', desc: 'Assistência de Docência (julho)', valor: 6000.00 },
+        { numero: '15', emissao: '13/08/2026', modelo: 'Inteli Mensal', desc: 'Assistência de Docência (agosto)', valor: 6000.00 },
+        { numero: '16', emissao: '14/09/2026', modelo: 'Inteli Mensal', desc: 'Assistência de Docência (setembro)', valor: 6000.00 },
+        { numero: '17', emissao: '14/09/2026', modelo: 'Inteli EXEC', desc: 'HC01.26 - Hackathon BTG (21/08/2026)', valor: 4200.00 },
+        { numero: '18', emissao: '14/10/2026', modelo: 'Inteli Mensal', desc: 'Assistência de Docência (outubro)', valor: 6000.00 },
+        { numero: '20', emissao: '13/11/2026', modelo: 'Inteli EXEC', desc: 'HC02.26 - Hackathon Auren (06/11/2026)', valor: 2520.00 },
+        { numero: '21', emissao: '16/11/2026', modelo: 'Inteli Mensal', desc: 'Assistência de Docência (novembro)', valor: 6000.00 }
+      ]
+    };
+
+    let data = loadData();
+    let charts = {};
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STATE_KEY);
+        if (raw) return { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...JSON.parse(raw) };
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveData() {
+      localStorage.setItem(STATE_KEY, JSON.stringify(data));
+      const execUrl = localStorage.getItem(EXEC_URL_KEY);
+      if (execUrl) {
+        fetch(execUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveModuleState', payload: { moduleKey: 'dungeon_mei', data } })
+        }).catch(() => {});
+      }
+    }
+
+    function fmtBRL(v) {
+      return (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function switchSection(sec) {
+      ['operacao', 'orcamento', 'fiscal'].forEach(id => {
+        document.getElementById('sec-' + id).classList.toggle('hidden', id !== sec);
+        document.getElementById('pill-' + id).classList.toggle('active', id === sec);
+      });
+      applyThemeMode(localStorage.getItem(THEME_KEY) || 'dark');
+    renderAll();
+    }
+
+    function hydrateInputs() {
+      document.getElementById('inpInterCC').value = data.interCC;
+      document.getElementById('inpInterCDB').value = data.interCDB;
+      document.getElementById('inpPctInsumos').value = data.pctInsumos;
+      document.getElementById('inpPctEquip').value = data.pctEquip;
+      document.getElementById('inpPctCaixa').value = data.pctCaixa;
+      document.getElementById('inpReceitaSimPJ').value = data.receitaSimPJ;
+
+      const selMat = document.getElementById('orcMaterialSel');
+      const prevMat = selMat.value;
+      selMat.innerHTML = data.estoque3D.map((m, idx) => `<option value="${idx}">${m.nome} (${fmtBRL(m.precoKg)}/kg)</option>`).join('');
+      if (prevMat) selMat.value = prevMat;
+
+      const selTpl = document.getElementById('selTemplateNF');
+      const prevTpl = selTpl.value;
+      selTpl.innerHTML = data.templatesNF.map((t, idx) => `<option value="${idx}">${t.nome}</option>`).join('');
+      if (prevTpl) selTpl.value = prevTpl;
+    }
+
+    function updateInterSaldos() {
+      data.interCC = parseFloat(document.getElementById('inpInterCC').value) || 0;
+      data.interCDB = parseFloat(document.getElementById('inpInterCDB').value) || 0;
+      saveData();
+      applyThemeMode(localStorage.getItem(THEME_KEY) || 'dark');
+    renderAll();
+    }
+
+    function updateRateioPcts() {
+      data.pctInsumos = parseFloat(document.getElementById('inpPctInsumos').value) || 0;
+      data.pctEquip = parseFloat(document.getElementById('inpPctEquip').value) || 0;
+      data.pctCaixa = parseFloat(document.getElementById('inpPctCaixa').value) || 0;
+      saveData();
+      applyThemeMode(localStorage.getItem(THEME_KEY) || 'dark');
+    renderAll();
+    }
+
+    function renderAll() {
+      hydrateInputs();
+
+      const caixaTotal = (Number(data.interCC) || 0) + (Number(data.interCDB) || 0);
+      const pctIns = Number(data.pctInsumos) || 0;
+      const pctEq = Number(data.pctEquip) || 0;
+      const pctCx = Number(data.pctCaixa) || 0;
+      const pctLuc = Math.max(0, 100 - pctIns - pctEq - pctCx);
+      const cotaPct = pctLuc * 0.5;
+
+      const recSim = Number(document.getElementById('inpReceitaSimPJ').value) || 0;
+      const cotaSimCada = recSim * (cotaPct / 100);
+
+      let saldoEstBRL = 0;
+      data.estoque3D.forEach(m => {
+        const saldoKg = Math.max(0, (Number(m.inicialKg) || 0) - (Number(m.usadoKg) || 0));
+        saldoEstBRL += saldoKg * (Number(m.precoKg) || 0);
+      });
+      const perdasBRL = data.registros3D.filter(r => r.status === 'PERDIDO').reduce((a, r) => a + (Number(r.custoMat) || 0), 0);
+
+      document.getElementById('kpiCaixaTotal').textContent = fmtBRL(caixaTotal);
+      document.getElementById('kpiCaixaDetalhe').textContent = `CC ${fmtBRL(data.interCC)} + CDB ${fmtBRL(data.interCDB)}`;
+      document.getElementById('kpiCotaVini').textContent = fmtBRL(cotaSimCada);
+      document.getElementById('kpiCotaSocio2').textContent = fmtBRL(cotaSimCada);
+      document.getElementById('kpiEstoquePerdas').textContent = fmtBRL(saldoEstBRL);
+      document.getElementById('kpiPerdasSub').textContent = `Perdas acumuladas: ${fmtBRL(perdasBRL)}`;
+      document.getElementById('lblLucroTotalPct').textContent = `${pctLuc}% Lucro (${cotaPct.toFixed(1)}% + ${cotaPct.toFixed(1)}%)`;
+
+      document.getElementById('rateioBreakdownText').innerHTML = `
+        <div class="flex justify-between"><span>Insumos (${pctIns}%):</span><strong class="mono">${fmtBRL(recSim * pctIns / 100)}</strong></div>
+        <div class="flex justify-between"><span>Equipamentos (${pctEq}%):</span><strong class="mono">${fmtBRL(recSim * pctEq / 100)}</strong></div>
+        <div class="flex justify-between"><span>Caixa / Tributos (${pctCx}%):</span><strong class="mono">${fmtBRL(recSim * pctCx / 100)}</strong></div>
+        <div class="flex justify-between text-emerald-400 font-bold pt-1 border-t border-slate-800"><span>Lucro 50/50 cada sócio (${cotaPct.toFixed(1)}%):</span><strong class="mono">${fmtBRL(cotaSimCada)}</strong></div>
+      `;
+
+      renderSimulacaoMesAMes();
+      renderCharts(pctIns, pctEq, pctCx, pctLuc);
+      renderCaixaTable();
+      renderOrcamento3D();
+      renderEstoqueEPerdas();
+      renderFiscalSection();
+    }
+
+    function renderSimulacaoMesAMes() {
+      const sist = document.getElementById('simSistemaSel').value;
+      document.getElementById('simExtraWrap').classList.toggle('hidden', sist !== 'PRICE_EXTRA');
+
+      const pv = Math.max(100, parseFloat(document.getElementById('simPrincipalInp').value) || 24000);
+      const taxaM = Math.max(0, (parseFloat(document.getElementById('simTaxaMensalInp').value) || 0) / 100);
+      const meses = Math.max(2, Math.min(120, parseInt(document.getElementById('simMesesInp').value, 10) || 24));
+      const extraM = Math.max(0, parseFloat(document.getElementById('simExtraMensalInp').value) || 0);
+
+      let saldo = pv;
+      const rows = [];
+      let parcelaAnterior = null;
+      let totalJuros = 0;
+      let totalPago = 0;
+
+      const amortConstanteSAC = pv / meses;
+      const pmtPriceBase = taxaM > 0
+        ? pv * (taxaM * Math.pow(1 + taxaM, meses)) / (Math.pow(1 + taxaM, meses) - 1)
+        : pv / meses;
+
+      for (let m = 1; m <= meses; m++) {
+        if (saldo <= 0.01) break;
+        const saldoIni = saldo;
+        const juros = saldoIni * taxaM;
+        let amort = 0;
+        let parcela = 0;
+
+        if (sist === 'SAC') {
+          amort = Math.min(saldoIni, amortConstanteSAC);
+          parcela = amort + juros;
+        } else {
+          const amortReg = Math.min(saldoIni, pmtPriceBase - juros);
+          const extraEfetivo = Math.min(Math.max(0, saldoIni - amortReg), extraM);
+          amort = amortReg + extraEfetivo;
+          parcela = amort + juros;
+        }
+
+        const decrescimo = parcelaAnterior === null ? 0 : (parcela - parcelaAnterior);
+        parcelaAnterior = parcela;
+        saldo = Math.max(0, saldoIni - amort);
+        totalJuros += juros;
+        totalPago += parcela;
+
+        rows.push({
+          mes: m,
+          saldoIni,
+          juros,
+          amort,
+          parcela,
+          decrescimo,
+          saldoFim: saldo
+        });
+      }
+
+      const primeiraParcela = rows[0]?.parcela || 0;
+      const ultimaParcela = rows[rows.length - 1]?.parcela || 0;
+      const reducaoTotalParcela = primeiraParcela - ultimaParcela;
+
+      document.getElementById('simResumoKpis').innerHTML = `
+        <div class="surface-alt p-3">
+          <div class="text-slate-400">1ª Parcela → Última Parcela</div>
+          <div class="text-sm font-extrabold mono text-white mt-0.5">${fmtBRL(primeiraParcela)} → ${fmtBRL(ultimaParcela)}</div>
+        </div>
+        <div class="surface-alt p-3">
+          <div class="text-slate-400">Decréscimo Acumulado na Parcela</div>
+          <div class="text-sm font-extrabold mono text-emerald-400 mt-0.5">${reducaoTotalParcela >= 0 ? '-' : '+'}${fmtBRL(Math.abs(reducaoTotalParcela))}</div>
+        </div>
+        <div class="surface-alt p-3">
+          <div class="text-slate-400">Juros Totais no Período</div>
+          <div class="text-sm font-extrabold mono text-amber-300 mt-0.5">${fmtBRL(totalJuros)}</div>
+        </div>
+        <div class="surface-alt p-3">
+          <div class="text-slate-400">Total Desembolsado / Saldo Final</div>
+          <div class="text-sm font-extrabold mono text-white mt-0.5">${fmtBRL(totalPago)} (${fmtBRL(saldo)})</div>
+        </div>
+      `;
+
+      document.getElementById('tbodySimulacaoMesAMes').innerHTML = rows.map(r => `
+        <tr>
+          <td class="py-1.5 px-2.5 mono font-bold">Mês ${r.mes}</td>
+          <td class="py-1.5 px-2 text-right mono text-slate-400">${fmtBRL(r.saldoIni)}</td>
+          <td class="py-1.5 px-2 text-right mono text-amber-300">${fmtBRL(r.juros)}</td>
+          <td class="py-1.5 px-2 text-right mono text-sky-300">${fmtBRL(r.amort)}</td>
+          <td class="py-1.5 px-2 text-right mono font-bold text-white">${fmtBRL(r.parcela)}</td>
+          <td class="py-1.5 px-2 text-right mono font-semibold ${r.decrescimo <= 0 ? 'text-emerald-400' : 'text-rose-400'}">${r.mes === 1 ? '—' : (r.decrescimo <= 0 ? fmtBRL(r.decrescimo) : '+' + fmtBRL(r.decrescimo))}</td>
+          <td class="py-1.5 px-2.5 text-right mono">${fmtBRL(r.saldoFim)}</td>
+        </tr>
+      `).join('');
+
+      renderSimChart(rows);
+    }
+
+    function renderCharts(pctIns, pctEq, pctCx, pctLuc) {
+      const isLight = document.documentElement.classList.contains('light-theme');
+      Chart.defaults.color = isLight ? '#475569' : '#94a3b8';
+      Chart.defaults.borderColor = isLight ? 'rgba(15, 23, 42, 0.10)' : 'rgba(148, 163, 184, 0.12)';
+
+      const ctxR = document.getElementById('chartRateioDungeon');
+      if (ctxR && window.Chart) {
+        if (charts.rateio) charts.rateio.destroy();
+        charts.rateio = new Chart(ctxR, {
+          type: 'doughnut',
+          data: {
+            labels: ['Insumos (%)', 'Equipamentos (%)', 'Caixa (%)', 'Lucro 50/50 (%)'],
+            datasets: [{
+              data: [pctIns, pctEq, pctCx, pctLuc],
+              backgroundColor: ['#3b82f6', '#f59e0b', '#64748b', '#10b981'],
+              borderColor: document.documentElement.classList.contains('light-theme') ? '#ffffff' : '#111827',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
+          }
+        });
+      }
+
+      const ctxE = document.getElementById('chartEstoqueMateriais');
+      if (ctxE && window.Chart) {
+        if (charts.estoque) charts.estoque.destroy();
+        const labels = data.estoque3D.map(m => m.nome.split(' - ')[0]);
+        const vals = data.estoque3D.map(m => {
+          const saldoKg = Math.max(0, (Number(m.inicialKg) || 0) - (Number(m.usadoKg) || 0));
+          return Number((saldoKg * (Number(m.precoKg) || 0)).toFixed(2));
+        });
+        charts.estoque = new Chart(ctxE, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Saldo em Estoque (R$)',
+              data: vals,
+              backgroundColor: '#38bdf8',
+              borderRadius: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { x: { ticks: { font: { size: 10 } } }, y: { ticks: { font: { size: 10 } } } }
+          }
+        });
+      }
+    }
+
+    function renderSimChart(rows) {
+      const ctxS = document.getElementById('chartSimulacaoParcelas');
+      if (!ctxS || !window.Chart) return;
+      if (charts.sim) charts.sim.destroy();
+      charts.sim = new Chart(ctxS, {
+        type: 'line',
+        data: {
+          labels: rows.map(r => `M${r.mes}`),
+          datasets: [
+            { label: 'Parcela Mensal (R$)', data: rows.map(r => Number(r.parcela.toFixed(2))), borderColor: '#34d399', tension: 0.25 },
+            { label: 'Juros do Mês (R$)', data: rows.map(r => Number(r.juros.toFixed(2))), borderColor: '#fbbf24', tension: 0.25 },
+            { label: 'Amortização (R$)', data: rows.map(r => Number(r.amort.toFixed(2))), borderColor: '#60a5fa', tension: 0.25 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
+        }
+      });
+    }
+
+    function addCaixaLancamento() {
+      const dt = document.getElementById('lancDataInp').value || new Date().toISOString().slice(0, 10);
+      const tipo = document.getElementById('lancTipoSel').value;
+      const desc = document.getElementById('lancDescInp').value.trim();
+      const val = parseFloat(document.getElementById('lancValorInp').value) || 0;
+      if (!desc || val <= 0) return;
+
+      data.lancamentos.unshift({ id: 'lx-' + Date.now(), data: dt, tipo, desc, valor: val });
+      data.interCC = tipo === 'ENTRADA'
+        ? Number((Number(data.interCC) + val).toFixed(2))
+        : Math.max(0, Number((Number(data.interCC) - val).toFixed(2)));
+
+      document.getElementById('lancDescInp').value = '';
+      document.getElementById('lancValorInp').value = '';
+      saveData();
+      applyThemeMode(localStorage.getItem(THEME_KEY) || 'dark');
+    renderAll();
+    }
+
+    function removeCaixaLancamento(idx) {
+      data.lancamentos.splice(idx, 1);
+      saveData();
+      applyThemeMode(localStorage.getItem(THEME_KEY) || 'dark');
+    renderAll();
+    }
+
+    function renderCaixaTable() {
+      document.getElementById('tbodyCaixaPJ').innerHTML = data.lancamentos.map((l, idx) => `
+        <tr>
+          <td class="py-1.5 mono text-[11px] text-slate-400">${l.data}</td>
+          <td class="py-1.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${l.tipo === 'ENTRADA' ? 'badge-ok' : 'badge-crit'}">${l.tipo}</span></td>
+          <td class="py-1.5 text-slate-200">${l.desc}</td>
+          <td class="py-1.5 text-right mono font-bold ${l.tipo === 'ENTRADA' ? 'text-emerald-400' : 'text-rose-400'}">${l.tipo === 'ENTRADA' ? '+' : '-'}${fmtBRL(l.valor)}</td>
+          <td class="py-1.5 text-center"><button onclick="removeCaixaLancamento(${idx})" class="text-slate-400 hover:text-rose-400 font-bold">×</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function calcOrcamento3D() {
+      const matIdx = parseInt(document.getElementById('orcMaterialSel').value, 10) || 0;
+      const mat = data.estoque3D[matIdx] || data.estoque3D[0];
+      const maq = document.getElementById('orcMaquinaSel').value;
+      const pesoG = Math.max(0, parseFloat(document.getElementById('orcPesoInp').value) || 0);
+      const hImp = Math.max(0, parseFloat(document.getElementById('orcHorasImpInp').value) || 0);
+      const falhaPct = Math.max(0, parseFloat(document.getElementById('orcFalhaInp').value) || 0);
+      const hIdeal = Math.max(0, parseFloat(document.getElementById('orcIdealInp').value) || 0);
+      const hModel = Math.max(0, parseFloat(document.getElementById('orcModelInp').value) || 0);
+      const hAcab = Math.max(0, parseFloat(document.getElementById('orcAcabInp').value) || 0);
+      const hPint = Math.max(0, parseFloat(document.getElementById('orcPintInp').value) || 0);
+      const margemPct = Math.max(0, parseFloat(document.getElementById('orcMargemInp').value) || 0);
+      const frete = document.getElementById('orcFreteChk').checked ? 15.0 : 0.0;
+
+      const custoMat = (pesoG / 1000) * (Number(mat.precoKg) || 0);
+      let custoMaq = 0;
+      if (maq === 'CR10S') custoMaq = 20.0 + (hImp * 1.20);
+      else if (maq === 'BambuA1') custoMaq = 20.0 + (hImp * 1.50);
+      else if (maq === 'Mars4Ultra') custoMaq = 30.0 + (hImp * 5.10);
+      else if (maq === 'LaserMDF') custoMaq = hImp * 60.0 * 2.0;
+
+      const custoFalha = (custoMat + custoMaq) * (falhaPct / 100);
+      const custoMaoObra = (hIdeal * 80) + (hModel * 80) + (hAcab * 50) + (hPint * 80);
+      const custoBase = custoMat + custoMaq + custoFalha + custoMaoObra + frete;
+      const lucroBruto = custoBase * (margemPct / 100);
+      const precoFinal = custoBase + lucroBruto;
+      const lucroCadaSocio = lucroBruto * 0.5;
+
+      document.getElementById('orcResumoBox').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-400">Material (${pesoG}g • ${mat.nome}):</span><span class="mono">${fmtBRL(custoMat)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Máquina / Setup / Processo:</span><span class="mono">${fmtBRL(custoMaq)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Margem de Falha (${falhaPct}%):</span><span class="mono">${fmtBRL(custoFalha)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Mão de Obra Técnica + Frete:</span><span class="mono">${fmtBRL(custoMaoObra + frete)}</span></div>
+        <div class="flex justify-between border-t border-slate-800 pt-1.5 font-bold"><span>Custo Base:</span><span class="mono">${fmtBRL(custoBase)}</span></div>
+        <div class="flex justify-between text-emerald-400 font-bold"><span>Margem (${margemPct}%) • 50/50 cada sócio:</span><span class="mono">${fmtBRL(lucroBruto)} (${fmtBRL(lucroCadaSocio)})</span></div>
+        <div class="flex justify-between border-t border-slate-800 pt-2 text-base font-extrabold text-white"><span>PREÇO SUGERIDO:</span><span class="mono text-emerald-400">${fmtBRL(precoFinal)}</span></div>
+      `;
+
+      const ctxC = document.getElementById('chartComposicaoOrcamento');
+      if (ctxC && window.Chart) {
+        if (charts.orcComp) charts.orcComp.destroy();
+        charts.orcComp = new Chart(ctxC, {
+          type: 'bar',
+          data: {
+            labels: ['Material', 'Máquina', 'Falha', 'Mão de Obra', 'Margem'],
+            datasets: [{
+              label: 'R$',
+              data: [custoMat, custoMaq, custoFalha, custoMaoObra + frete, lucroBruto].map(x => Number(x.toFixed(2))),
+              backgroundColor: ['#38bdf8', '#818cf8', '#f87171', '#fbbf24', '#34d399'],
+              borderRadius: 4
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+      }
+
+      return { matIdx, mat, maq, pesoG, custoMat, precoFinal };
+    }
+
+    function registrarImpressao3D(status) {
+      const calc = calcOrcamento3D();
+      const peca = document.getElementById('orcPecaInp').value.trim() || 'Peça 3D';
+      data.estoque3D[calc.matIdx].usadoKg = Number(((Number(data.estoque3D[calc.matIdx].usadoKg) || 0) + (calc.pesoG / 1000)).toFixed(3));
+      data.registros3D.unshift({
+        id: 'r-' + Date.now(),
+        data: new Date().toISOString().slice(0, 10),
+        projeto: `${peca} (${calc.maq})`,
+        pesoG: calc.pesoG,
+        custoMat: Number(calc.custoMat.toFixed(2)),
+        status
+      });
+      saveData();
+      applyThemeMode(localStorage.getItem(THEME_KEY) || 'dark');
+    renderAll();
+    }
+
+    function enviarOrcamentoParaPedidos() {
+      const calc = calcOrcamento3D();
+      const peca = document.getElementById('orcPecaInp').value.trim() || 'Peça 3D';
+      data.registros3D.unshift({
+        id: 'r-' + Date.now(),
+        data: new Date().toISOString().slice(0, 10),
+        projeto: `Pedido: ${peca} (${fmtBRL(calc.precoFinal)})`,
+        pesoG: calc.pesoG,
+        custoMat: Number(calc.custoMat.toFixed(2)),
+        status: 'PEDIDO'
+      });
+      saveData();
+      applyThemeMode(localStorage.getItem(THEME_KEY) || 'dark');
+    renderAll();
+    }
+
+    function reporKgEstoque(idx) {
+      data.estoque3D[idx].inicialKg = Number(((Number(data.estoque3D[idx].inicialKg) || 0) + 1.0).toFixed(3));
+      saveData();
+      applyThemeMode(localStorage.getItem(THEME_KEY) || 'dark');
+    renderAll();
+    }
+
+    function renderEstoqueEPerdas() {
+      let totalBRL = 0;
+      document.getElementById('tbodyEstoque3D').innerHTML = data.estoque3D.map((m, idx) => {
+        const saldoKg = Math.max(0, (Number(m.inicialKg) || 0) - (Number(m.usadoKg) || 0));
+        const valBRL = saldoKg * (Number(m.precoKg) || 0);
+        totalBRL += valBRL;
+        return `
+          <tr>
+            <td class="py-1.5 font-semibold text-white">${m.nome}</td>
+            <td class="py-1.5 text-right mono">${fmtBRL(m.precoKg)}</td>
+            <td class="py-1.5 text-right mono text-slate-400">${(Number(m.usadoKg) || 0).toFixed(3)} kg</td>
+            <td class="py-1.5 text-right mono font-bold ${saldoKg < 0.25 ? 'text-rose-400' : 'text-emerald-400'}">${saldoKg.toFixed(3)} kg</td>
+            <td class="py-1.5 text-right mono">${fmtBRL(valBRL)}</td>
+            <td class="py-1.5 text-center"><button onclick="reporKgEstoque(${idx})" class="btn-ghost px-2 py-0.5 rounded text-[10px]">+1kg</button></td>
+          </tr>
+        `;
+      }).join('');
+      document.getElementById('lblTotalEstoqueBRL').textContent = fmtBRL(totalBRL);
+
+      const perdas = data.registros3D.filter(r => r.status === 'PERDIDO').reduce((a, r) => a + (Number(r.custoMat) || 0), 0);
+      document.getElementById('lblTotalPerdasBRL').textContent = `Perdas: ${fmtBRL(perdas)}`;
+
+      document.getElementById('tbodyRegistro3D').innerHTML = data.registros3D.map(r => {
+        const cls = r.status === 'OK' ? 'badge-ok' : (r.status === 'PERDIDO' ? 'badge-crit' : 'badge-warn');
+        return `
+          <tr>
+            <td class="py-1.5 mono text-[11px] text-slate-400">${r.data}</td>
+            <td class="py-1.5 text-slate-200">${r.projeto}</td>
+            <td class="py-1.5 text-right mono">${r.pesoG}g</td>
+            <td class="py-1.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cls}">${r.status}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function applyTemplateNF() {
+      const idx = parseInt(document.getElementById('selTemplateNF').value, 10) || 0;
+      const tpl = data.templatesNF[idx] || data.templatesNF[0];
+      const per = document.getElementById('nfPeriodoInp').value.trim() || '[PERÍODO]';
+      const srv = document.getElementById('nfServicoInp').value.trim() || tpl.servico;
+      const texto = tpl.modeloTexto
+        .replace(/\{PERIODO\}/g, per)
+        .replace(/\{SERVICO\}/g, srv);
+      document.getElementById('nfDescTextarea').value = texto;
+    }
+
+    function saveCurrentAsRecurringTemplate() {
+      const srv = document.getElementById('nfServicoInp').value.trim() || 'Serviço Recorrente';
+      const txt = document.getElementById('nfDescTextarea').value.trim();
+      if (!txt) return;
+      data.templatesNF.push({
+        id: 'tpl-' + Date.now(),
+        nome: `Recorrente — ${srv}`,
+        servico: srv,
+        modeloTexto: txt
+      });
+      saveData();
+      hydrateInputs();
+      document.getElementById('selTemplateNF').value = String(data.templatesNF.length - 1);
+      alert('Template salvo como nota recorrente.');
+    }
+
+    function copyNfDescription() {
+      const ta = document.getElementById('nfDescTextarea');
+      navigator.clipboard?.writeText(ta.value).catch(() => {});
+    }
+
+    function registrarNotaEmitida() {
+      const idx = parseInt(document.getElementById('selTemplateNF').value, 10) || 0;
+      const tpl = data.templatesNF[idx] || data.templatesNF[0];
+      const val = parseFloat(document.getElementById('nfValorInp').value) || 0;
+      const desc = document.getElementById('nfDescTextarea').value.trim();
+      if (val <= 0 || !desc) return;
+
+      const maxNum = Math.max(21, ...data.notas.map(n => parseInt(n.numero, 10) || 0));
+      data.notas.unshift({
+        numero: String(maxNum + 1),
+        emissao: new Date().toLocaleDateString('pt-BR'),
+        modelo: tpl.nome,
+        desc,
+        valor: val
+      });
+      data.faturado2026 = Number((Number(data.faturado2026) + val).toFixed(2));
+      document.getElementById('nfValorInp').value = '';
+      saveData();
+      applyThemeMode(localStorage.getItem(THEME_KEY) || 'dark');
+    renderAll();
+    }
+
+    function renderFiscalSection() {
+      const fat26 = Number(data.faturado2026) || 0;
+      const teto = Number(data.tetoMEI) || 81000;
+      const pct26 = Math.min(100, (fat26 / teto) * 100);
+
+      document.getElementById('mei2026Texto').textContent = `${fmtBRL(fat26)} / ${fmtBRL(teto)}`;
+      document.getElementById('mei2026Barra').style.width = `${pct26.toFixed(1)}%`;
+      document.getElementById('mei2026Detalhe').textContent = `Utilizado: ${pct26.toFixed(1)}% • Margem restante: ${fmtBRL(Math.max(0, teto - fat26))}`;
+
+      const pct27 = Math.min(100, ((Number(data.projecao2027Base) || 72000) / teto) * 100);
+      document.getElementById('mei2027Barra').style.width = `${pct27.toFixed(1)}%`;
+
+      document.getElementById('tbodyNotasMEI').innerHTML = data.notas.map(n => `
+        <tr>
+          <td class="py-1.5 mono font-bold text-white">${n.numero}</td>
+          <td class="py-1.5 mono text-slate-400">${n.emissao}</td>
+          <td class="py-1.5 text-slate-300">${n.modelo}</td>
+          <td class="py-1.5 text-slate-200">${n.desc}</td>
+          <td class="py-1.5 text-right mono font-bold text-emerald-400">${fmtBRL(n.valor)}</td>
+        </tr>
+      `).join('');
+
+      applyTemplateNF();
+    }
+
+    function openGeminiModal() {
+      document.getElementById('inpGeminiKey').value = localStorage.getItem(GEMINI_KEY_STORAGE) || DEFAULT_GEMINI_KEY;
+      document.getElementById('modalGemini').classList.remove('hidden');
+    }
+
+    function saveGeminiKey() {
+      const k = document.getElementById('inpGeminiKey').value.trim();
+      localStorage.setItem(GEMINI_KEY_STORAGE, k);
+      alert('Chave Gemini salva no navegador.');
+    }
+
+    async function askGeminiConsultant() {
+      const key = (document.getElementById('inpGeminiKey').value || localStorage.getItem(GEMINI_KEY_STORAGE) || DEFAULT_GEMINI_KEY).trim();
+      const box = document.getElementById('geminiResultBox');
+      box.classList.remove('hidden');
+      box.textContent = 'Consultando Gemini Studio...';
+      try {
+        const prompt = `Analise em português, de forma direta e técnica, a operação da Dungeon Co. (sociedade 50/50, rateio ${data.pctInsumos}% insumos, ${data.pctEquip}% equipamentos, ${data.pctCaixa}% caixa, caixa Inter PJ ${fmtBRL((Number(data.interCC)||0)+(Number(data.interCDB)||0))}) e o enquadramento MEI (teto R$ 81.000/ano, 2026 acumulado ${fmtBRL(data.faturado2026)}, projeção 2027 base ${fmtBRL(data.projecao2027Base)} antes da virada para CLT em 2028).`;
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const json = await resp.json();
+        box.textContent = json.candidates?.[0]?.content?.parts?.[0]?.text || 'Sem resposta do Gemini.';
+      } catch (e) {
+        box.textContent = 'Erro: ' + e.message;
+      }
+    }
+
+    function openSheetsConfigModal() {
+      document.getElementById('inpExecUrl').value = localStorage.getItem(EXEC_URL_KEY) || '';
+      document.getElementById('modalSheets').classList.remove('hidden');
+    }
+
+    function saveExecUrl() {
+      const url = document.getElementById('inpExecUrl').value.trim();
+      localStorage.setItem(EXEC_URL_KEY, url);
+      document.getElementById('modalSheets').classList.add('hidden');
+      saveData();
+      alert('URL /exec salva.');
+    }
+
+    function exportJsonSnapshot() {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `dungeon_mei_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    async function importJsonSnapshot(files) {
+      const f = files && files[0];
+      if (!f) return;
+      const txt = await f.text();
+      data = { ...DEFAULT_DATA, ...JSON.parse(txt) };
+      saveData();
+      applyThemeMode(localStorage.getItem(THEME_KEY) || 'dark');
+    renderAll();
+    }
+
+    applyThemeMode(localStorage.getItem(THEME_KEY) || 'dark');
+    renderAll();
+  </script>
+</body>
+</html>
