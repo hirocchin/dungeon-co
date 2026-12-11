@@ -719,10 +719,11 @@
       el.classList.remove('hidden');
     }
 
-    function persistSlidingSession(email, name) {
+    function persistSlidingSession(email, name, extra = {}) {
+      const prev = getDcSession() || {};
       const nowSec = Math.floor(Date.now() / 1000);
       const nextExp = nowSec + (SSO_SLIDING_DAYS * 86400);
-      const sess = { email, name: name || email, lastActiveAt: nowSec, rememberUntil: nextExp, exp: nextExp };
+      const sess = { ...prev, email, name: name || prev.name || email, lastActiveAt: nowSec, rememberUntil: nextExp, exp: nextExp, ...extra };
       localStorage.setItem(SSO_SESSION_KEY, JSON.stringify(sess));
       return sess;
     }
@@ -737,8 +738,9 @@
         showSsoError(`A conta ${email} não tem permissão para acessar este painel.`);
         return;
       }
-      const sess = persistSlidingSession(email, payload.name || email);
+      const sess = persistSlidingSession(email, payload.name || email, { idToken: response.credential || '' });
       unlockDungeonApp(sess);
+      pullDungeonFromSheets(true);
     }
 
     function unlockDungeonApp(sess) {
@@ -807,7 +809,84 @@
       } catch (e) {}
       const savedCid = (localStorage.getItem(SSO_CLIENT_KEY) || DEFAULT_CLIENT_ID).trim();
       initGoogleSsoButton(savedCid, !isUnlocked);
+      startDcContinuousSync();
+      if (isUnlocked) pullDungeonFromSheets(true);
     }
+    let dcIsSyncing = false;
+    let dcLastLocalEditTs = 0;
+
+    function setDcSyncBadge(text, cls) {
+      const el = document.getElementById('statusSyncBadge');
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full ' + (cls || 'badge-ok');
+    }
+
+    function getDcSession() {
+      try { const r = localStorage.getItem(SSO_SESSION_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; }
+    }
+
+    async function callDcAppsScript(action, extraBody = {}) {
+      const execUrl = localStorage.getItem(EXEC_URL_KEY) || DEFAULT_EXEC_URL;
+      if (!execUrl) return null;
+      const sess = getDcSession() || {};
+      const resp = await fetch(execUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action,
+          idToken: sess.idToken || '',
+          sessionToken: sess.sessionToken || '',
+          ...extraBody
+        })
+      });
+      const json = await resp.json();
+      if (json && json.sessionToken && sess.email) {
+        persistSlidingSession(sess.email, sess.name, { sessionToken: json.sessionToken });
+      }
+      return json;
+    }
+
+    async function pullDungeonFromSheets(forceOverride = false) {
+      const sess = getDcSession();
+      if (!sess || !sess.email) return;
+      if (dcIsSyncing) return;
+      if (!forceOverride && (Date.now() - dcLastLocalEditTs) < 4000) return;
+      dcIsSyncing = true;
+      setDcSyncBadge('Sincronizando...', 'badge-info');
+      try {
+        const res = await callDcAppsScript('loadModuleState', { moduleKey: 'dungeon_co' });
+        if (res && res.ok && res.state) {
+          data = { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...res.state };
+          localStorage.setItem(STATE_KEY, JSON.stringify(data));
+          renderAll();
+          const hhmm = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+          setDcSyncBadge(`Sincronizado • ${hhmm}`, 'badge-ok');
+        } else if (res && res.needsReauth) {
+          setDcSyncBadge('Reautenticação necessária', 'badge-warn');
+          const gate = document.getElementById('googleSsoGate');
+          if (gate) gate.classList.remove('hidden');
+        } else {
+          setDcSyncBadge('Local + Sheets Sync', 'badge-ok');
+        }
+      } catch (e) {
+        setDcSyncBadge('Offline / Local', 'badge-warn');
+      } finally {
+        dcIsSyncing = false;
+      }
+    }
+
+    function startDcContinuousSync() {
+      setInterval(() => { if (!document.hidden) pullDungeonFromSheets(false); }, 30000);
+      window.addEventListener('focus', () => pullDungeonFromSheets(false));
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) pullDungeonFromSheets(false); });
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === STATE_KEY && ev.newValue) {
+          try { data = { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...JSON.parse(ev.newValue) }; renderAll(); } catch (e) {}
+        }
+      });
+    }
+
 
 
     function applyThemeMode(mode) {
@@ -887,15 +966,19 @@
     }
 
     function saveData() {
+      dcLastLocalEditTs = Date.now();
       localStorage.setItem(STATE_KEY, JSON.stringify(data));
-      const execUrl = localStorage.getItem(EXEC_URL_KEY);
-      if (execUrl) {
-        fetch(execUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'saveModuleState', payload: { moduleKey: 'dungeon_co', data } })
-        }).catch(() => {});
-      }
+      setDcSyncBadge('Salvando...', 'badge-info');
+      callDcAppsScript('saveModuleState', { payload: { moduleKey: 'dungeon_co', data } })
+        .then(res => {
+          if (res && res.ok) {
+            const hhmm = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            setDcSyncBadge(`Sincronizado • ${hhmm}`, 'badge-ok');
+          } else {
+            setDcSyncBadge('Salvo localmente', 'badge-warn');
+          }
+        })
+        .catch(() => setDcSyncBadge('Salvo localmente', 'badge-warn'));
     }
 
     function fmtBRL(v) {
