@@ -6,6 +6,7 @@
   <title>Dungeon Co. • Gestão 50/50, Projetos &amp; Fiscal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -156,6 +157,27 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+  <!-- GATE DE AUTENTICAÇÃO GOOGLE SSO -->
+  <div id="googleSsoGate" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface max-w-md w-full p-6 space-y-4 text-xs shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h2 class="text-base font-extrabold text-white">Acesso Restrito • Conta Google</h2>
+          <p class="text-[11px] text-slate-400">Dungeon Co. • Workspace Operacional</p>
+        </div>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-info">Google SSO</span>
+      </div>
+
+      <div id="ssoErrorBox" class="hidden p-2.5 rounded-lg badge-crit font-semibold"></div>
+
+      <div class="surface-alt p-4 text-center space-y-2.5">
+        <div class="text-slate-300 font-semibold">Entre com a conta Google autorizada</div>
+        <div id="gsiBtnContainer" class="flex justify-center min-h-[40px]"></div>
+        <div id="gsiFallbackStatus" class="text-[11px] text-slate-400">Carregando botão do Google...</div>
+      </div>
+    </div>
+  </div>
+
 
   <!-- TOPBAR -->
   <header class="sticky top-0 z-30 bg-slate-950/95 backdrop-blur border-b border-slate-800">
@@ -166,6 +188,7 @@
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-sm sm:text-base font-extrabold text-white">Dungeon Co. • Workspace Operacional</h1>
             <span id="statusSyncBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-ok">Local + Sheets Sync</span>
+            <span id="ssoUserBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-info">Não autenticado</span>
           </div>
           <p class="text-[11px] text-slate-400">Dashboard da Marca • Lucro &amp; Caixa • Projetos &amp; Conteúdo • Orçamento 3D &amp; Fiscal</p>
         </div>
@@ -183,6 +206,7 @@
         </button>
         <button onclick="openGeminiModal()" class="btn-ghost px-3 py-1.5 rounded-lg text-xs">Gemini IA</button>
         <button onclick="openSheetsConfigModal()" class="btn-ghost px-3 py-1.5 rounded-lg text-xs">Sheets (/exec)</button>
+        <button onclick="signOutGoogleSso()" class="btn-ghost px-3 py-1.5 rounded-lg text-xs">Sair SSO</button>
         <button onclick="exportJsonSnapshot()" class="btn-ghost px-3 py-1.5 rounded-lg text-xs">Exportar JSON</button>
         <label class="btn-ghost px-3 py-1.5 rounded-lg text-xs cursor-pointer">
           Importar JSON
@@ -672,6 +696,119 @@
     const EXEC_URL_KEY = 'dungeon_mei_exec_url';
     const GEMINI_KEY_STORAGE = 'dungeon_mei_gemini_key';
     const DEFAULT_GEMINI_KEY = '';
+    const SSO_SESSION_KEY = 'dungeon_co_google_sso_persistent_v1';
+    const SSO_SLIDING_DAYS = 365;
+    const SSO_CLIENT_KEY = 'dungeon_co_oauth_client_id';
+    const DEFAULT_CLIENT_ID = '876884915802-b49n80stnjui4htie3k4jpt44fjr6k6b.apps.googleusercontent.com';
+    const DEFAULT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbzsVicOvN7xnwg41dVCpICIoSTxY2R6fm70hRmp6GNSQopSIeIxvnwse943I3xA0OCz9Q/exec';
+    const ALLOWED_EMAILS = ['viniomatsu@gmail.com'];
+
+    function decodeJwtPayload(token) {
+      try {
+        const part = token.split('.')[1];
+        const b64 = part.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonStr = decodeURIComponent(atob(b64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+        return JSON.parse(jsonStr);
+      } catch (e) { return null; }
+    }
+
+    function showSsoError(msg) {
+      const el = document.getElementById('ssoErrorBox');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function persistSlidingSession(email, name) {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const nextExp = nowSec + (SSO_SLIDING_DAYS * 86400);
+      const sess = { email, name: name || email, lastActiveAt: nowSec, rememberUntil: nextExp, exp: nextExp };
+      localStorage.setItem(SSO_SESSION_KEY, JSON.stringify(sess));
+      return sess;
+    }
+
+    function handleGoogleSsoCredential(response) {
+      const payload = decodeJwtPayload(response.credential || '');
+      if (!payload || !payload.email) { showSsoError('Não foi possível ler os dados da conta Google.'); return; }
+      const nowSec = Math.floor(Date.now() / 1000);
+      if (payload.exp && payload.exp < nowSec) { showSsoError('Token do Google expirado. Tente novamente.'); return; }
+      const email = String(payload.email).toLowerCase().trim();
+      if (payload.email_verified === false || ALLOWED_EMAILS.indexOf(email) === -1) {
+        showSsoError(`A conta ${email} não tem permissão para acessar este painel.`);
+        return;
+      }
+      const sess = persistSlidingSession(email, payload.name || email);
+      unlockDungeonApp(sess);
+    }
+
+    function unlockDungeonApp(sess) {
+      const gate = document.getElementById('googleSsoGate');
+      if (gate) gate.classList.add('hidden');
+      const badge = document.getElementById('ssoUserBadge');
+      if (badge) badge.textContent = `SSO: ${sess.email}`;
+    }
+
+    function signOutGoogleSso() {
+      localStorage.removeItem(SSO_SESSION_KEY);
+      if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+      const badge = document.getElementById('ssoUserBadge');
+      if (badge) badge.textContent = 'Não autenticado';
+      const gate = document.getElementById('googleSsoGate');
+      if (gate) gate.classList.remove('hidden');
+    }
+
+    function initGoogleSsoButton(clientId, enableAutoSelect) {
+      const statusEl = document.getElementById('gsiFallbackStatus');
+      const container = document.getElementById('gsiBtnContainer');
+      if (!container) return;
+      if (!clientId) {
+        if (statusEl) statusEl.textContent = 'Client ID não configurado.';
+        return;
+      }
+      if (!window.google || !google.accounts || !google.accounts.id) {
+        if (statusEl) statusEl.textContent = 'Carregando botão do Google...';
+        setTimeout(() => initGoogleSsoButton(clientId, enableAutoSelect), 250);
+        return;
+      }
+      try {
+        container.innerHTML = '';
+        google.accounts.id.initialize({
+          client_id: clientId,
+          callback: handleGoogleSsoCredential,
+          auto_select: !!enableAutoSelect,
+          itp_support: true
+        });
+        google.accounts.id.renderButton(container, {
+          theme: 'outline',
+          size: 'large',
+          text: 'signin_with',
+          shape: 'pill'
+        });
+        if (enableAutoSelect) google.accounts.id.prompt();
+        if (statusEl) statusEl.textContent = 'Sessão persistente ativada (renova automaticamente a cada acesso).';
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'Erro ao renderizar botão do Google: ' + (err && err.message ? err.message : err);
+      }
+    }
+
+    function bootGoogleSso() {
+      let isUnlocked = false;
+      try {
+        const raw = localStorage.getItem(SSO_SESSION_KEY);
+        if (raw) {
+          const sess = JSON.parse(raw);
+          const nowSec = Math.floor(Date.now() / 1000);
+          const validUntil = sess.rememberUntil || sess.exp || 0;
+          if (sess && sess.email && ALLOWED_EMAILS.includes(sess.email.toLowerCase()) && validUntil > nowSec) {
+            unlockDungeonApp(persistSlidingSession(sess.email.toLowerCase().trim(), sess.name));
+            isUnlocked = true;
+          }
+        }
+      } catch (e) {}
+      const savedCid = (localStorage.getItem(SSO_CLIENT_KEY) || DEFAULT_CLIENT_ID).trim();
+      initGoogleSsoButton(savedCid, !isUnlocked);
+    }
+
 
     function applyThemeMode(mode) {
       const isLight = mode === 'light';
@@ -1385,6 +1522,7 @@
     async function importJsonSnapshot(files) { const f = files && files[0]; if (!f) return; data = { ...DEFAULT_DATA, ...JSON.parse(await f.text()) }; saveData(); renderAll(); }
 
     applyThemeMode(localStorage.getItem(THEME_KEY) || 'dark');
+    bootGoogleSso();
     switchNotionSubtab(data.notionSubtab || 'bancada');
     setBancadaView(data.bancadaView || 'KANBAN');
     setConteudoView(data.conteudoView || 'CALENDAR');
