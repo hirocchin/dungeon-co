@@ -385,68 +385,214 @@
     </section>
 
     <!-- ================================================================== -->
-    <!-- ABA 2: WORKSPACE NOTION DE PROJETOS & PIPELINE DA MARCA            -->
+    <!-- ABA 2: WORKSPACE NOTION — BANCADA, CONTEÚDO, TAREFAS & IDEIAS      -->
     <!-- ================================================================== -->
     <section id="sec-notion" class="hidden space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-base font-extrabold text-white">Projetos &amp; Pipeline da Marca (Estilo Notion)</h2>
-          <p class="text-xs text-slate-400">Acompanhe criação de peças, action figures, keycaps, embalagens, identidade visual e lançamentos entre Vinicius &amp; Julia</p>
+          <h2 class="text-base font-extrabold text-white">Dungeon Co. • Workspace Notion (Bancada, Conteúdo, Tarefas &amp; Ideias)</h2>
+          <p class="text-xs text-slate-400">Estrutura das bases do Notion: Bancada de Pintura, Calendário de Conteúdo, Tarefas Gerais e Ideias soltas.csv</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button id="btnNotionKanban" onclick="setNotionView('KANBAN')" class="tab-pill active px-3 py-1.5 rounded-lg text-xs">Quadro Kanban</button>
-          <button id="btnNotionTable" onclick="setNotionView('TABLE')" class="tab-pill px-3 py-1.5 rounded-lg text-xs">Tabela &amp; Notas</button>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="subtab-bancada" onclick="switchNotionSubtab('bancada')" class="tab-pill active px-3 py-1.5 rounded-lg text-xs">Bancada de Pintura</button>
+          <button id="subtab-conteudo" onclick="switchNotionSubtab('conteudo')" class="tab-pill px-3 py-1.5 rounded-lg text-xs">Calendário de Conteúdo</button>
+          <button id="subtab-tarefas" onclick="switchNotionSubtab('tarefas')" class="tab-pill px-3 py-1.5 rounded-lg text-xs">Tarefas Gerais</button>
+          <button id="subtab-ideias" onclick="switchNotionSubtab('ideias')" class="tab-pill px-3 py-1.5 rounded-lg text-xs">Ideias soltas.csv</button>
         </div>
       </div>
 
-      <!-- CRIAR NOVO PROJETO / PÁGINA NOTION -->
-      <div class="surface p-4 space-y-3 text-xs">
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-          <input id="projTituloInp" type="text" placeholder="Nome do projeto (ex: Keycap Frieren, Embalagem Kraft, Action Figure...)" class="sm:col-span-4" />
-          <select id="projCategoriaSel" class="sm:col-span-2">
-            <option value="Action Figure / Escultura">Action Figure / Escultura</option>
-            <option value="Keycap / Diorama">Keycap / Diorama</option>
-            <option value="Identidade & Embalagem">Identidade &amp; Embalagem</option>
-            <option value="Conteúdo / Lançamento">Conteúdo / Lançamento</option>
-          </select>
-          <select id="projRespSel" class="sm:col-span-2">
-            <option value="Vinicius & Julia">Vinicius &amp; Julia</option>
-            <option value="Vinicius (3D / Impressão)">Vinicius (3D / Impressão)</option>
-            <option value="Julia (Pintura / Arte)">Julia (Pintura / Arte)</option>
-          </select>
-          <select id="projStatusSel" class="sm:col-span-2">
-            <option value="Ideia / Backlog">Ideia / Backlog</option>
-            <option value="Modelagem / Arte">Modelagem / Arte</option>
-            <option value="Prototipagem / Pintura">Prototipagem / Pintura</option>
-            <option value="Pronto p/ Catálogo">Pronto p/ Catálogo</option>
-          </select>
-          <div class="sm:col-span-2 flex gap-1.5">
-            <input id="projPrazoInp" type="date" class="w-full" />
-            <button onclick="addNotionProject()" class="btn-primary px-3 py-1.5 rounded-lg text-xs shrink-0">+ Criar</button>
+      <!-- 1. BANCADA DE PINTURA -->
+      <div id="notion-sub-bancada" class="space-y-4 text-xs">
+        <div class="surface p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+            <h3 class="text-sm font-extrabold text-white">Bancada de Pintura</h3>
+            <div class="flex gap-1.5">
+              <button id="btnBancadaKanban" onclick="setBancadaView('KANBAN')" class="tab-pill active px-2.5 py-1 rounded-lg text-[11px]">Board (Etapa Atual)</button>
+              <button id="btnBancadaTable" onclick="setBancadaView('TABLE')" class="tab-pill px-2.5 py-1 rounded-lg text-[11px]">Tabela Completa</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="bpPecaInp" type="text" placeholder="Peça" class="sm:col-span-4" />
+            <input id="bpClienteInp" type="text" placeholder="Cliente" class="sm:col-span-2" />
+            <select id="bpDestinoSel" class="sm:col-span-2">
+              <option value="Portfólio / Conteúdo">Portfólio / Conteúdo</option>
+              <option value="Estoque Pronta-Entrega">Estoque Pronta-Entrega</option>
+            </select>
+            <select id="bpEtapaSel" class="sm:col-span-2">
+              <option value="Em Espera">Em Espera</option>
+              <option value="2. Primer">2. Primer</option>
+              <option value="Pintura">Pintura</option>
+              <option value="Finalizado">Finalizado</option>
+            </select>
+            <div class="sm:col-span-2 flex gap-1.5">
+              <input id="bpPrazoInp" type="date" class="w-full" />
+              <button onclick="addBancadaItem()" class="btn-primary px-3 py-1.5 rounded-lg text-xs shrink-0">+ Peça</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="bpPrecoInp" type="text" placeholder="Preço" class="sm:col-span-3 mono" />
+            <input id="bpNotasInp" type="text" placeholder="Notas / observações" class="sm:col-span-9" />
           </div>
         </div>
-        <input id="projNotasInp" type="text" placeholder="Notas rápidas / checklist inicial do projeto (opcional)" class="w-full" />
+
+        <div id="bancadaKanbanGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+
+        <div id="bancadaTableWrap" class="hidden surface p-4 overflow-x-auto">
+          <table class="w-full text-left">
+            <thead class="border-b border-slate-800 text-slate-400 text-[11px]">
+              <tr>
+                <th class="py-1.5">Peça</th>
+                <th class="py-1.5">Cliente</th>
+                <th class="py-1.5">Destino</th>
+                <th class="py-1.5">Etapa Atual</th>
+                <th class="py-1.5">Prazo</th>
+                <th class="py-1.5 text-right">Preço</th>
+                <th class="py-1.5 text-center">×</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyBancadaPintura" class="divide-y divide-slate-800/80"></tbody>
+          </table>
+        </div>
       </div>
 
-      <!-- VISÃO KANBAN -->
-      <div id="notionKanbanView" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs"></div>
+      <!-- 2. CALENDÁRIO DE CONTEÚDO -->
+      <div id="notion-sub-conteudo" class="hidden space-y-4 text-xs">
+        <div class="surface p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-white">Calendário de Conteúdo</h3>
+              <p class="text-[11px] text-slate-400">Vídeo Curto (Reels/TikTok/Shorts), Carrocel e Vídeo Longo (YouTube)</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btnConteudoCal" onclick="setConteudoView('CALENDAR')" class="tab-pill active px-2.5 py-1 rounded-lg text-[11px]">Calendário Mensal</button>
+              <button id="btnConteudoTable" onclick="setConteudoView('TABLE')" class="tab-pill px-2.5 py-1 rounded-lg text-[11px]">Tabela Completa</button>
+            </div>
+          </div>
 
-      <!-- VISÃO TABELA -->
-      <div id="notionTableView" class="hidden surface p-4 overflow-x-auto text-xs">
-        <table class="w-full text-left">
-          <thead class="border-b border-slate-800 text-slate-400 text-[11px]">
-            <tr>
-              <th class="py-2">Projeto</th>
-              <th class="py-2">Categoria</th>
-              <th class="py-2">Responsável</th>
-              <th class="py-2">Etapa</th>
-              <th class="py-2">Prazo</th>
-              <th class="py-2">Checklist</th>
-              <th class="py-2 text-right">Ações</th>
-            </tr>
-          </thead>
-          <tbody id="tbodyNotionProjects" class="divide-y divide-slate-800/80"></tbody>
-        </table>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="ccTituloInp" type="text" placeholder="Título / Gancho do Vídeo" class="sm:col-span-4" />
+            <input id="ccDataInp" type="date" class="sm:col-span-2" />
+            <select id="ccFormatoSel" class="sm:col-span-2">
+              <option value="Vídeo Curto (Reels/TikTok/Shorts)">Vídeo Curto (Reels/TikTok/Shorts)</option>
+              <option value="Carrocel">Carrocel</option>
+              <option value="Vídeo Longo (YouTube)">Vídeo Longo (YouTube)</option>
+            </select>
+            <input id="ccPecaRefInp" type="text" placeholder="Produção 3D & Peças" class="sm:col-span-2" />
+            <div class="sm:col-span-2 flex gap-1.5">
+              <select id="ccStatusSel" class="w-full">
+                <option value="1. Ideia">1. Ideia</option>
+                <option value="2. Gravando Processo">2. Gravando Processo</option>
+                <option value="3. Editando">3. Editando</option>
+                <option value="4. Pronto / Postado">4. Pronto / Postado</option>
+              </select>
+              <button onclick="addConteudoItem()" class="btn-primary px-3 py-1.5 rounded-lg text-xs shrink-0">+ Post</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="ccEditorInp" type="text" placeholder="Quem Edita" class="sm:col-span-3" />
+            <input id="ccNotasInp" type="text" placeholder="Notas / roteiro" class="sm:col-span-9" />
+          </div>
+        </div>
+
+        <div id="conteudoCalendarWrap" class="surface p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <button onclick="shiftConteudoMonth(-1)" class="btn-ghost px-2.5 py-1 rounded-lg text-xs">‹ Anterior</button>
+            <span id="ccMonthLabel" class="mono font-bold text-white"></span>
+            <button onclick="shiftConteudoMonth(1)" class="btn-ghost px-2.5 py-1 rounded-lg text-xs">Próximo ›</button>
+          </div>
+          <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold uppercase text-slate-400">
+            <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+          </div>
+          <div id="ccMonthGrid" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+
+        <div id="conteudoTableWrap" class="hidden surface p-4 overflow-x-auto">
+          <table class="w-full text-left">
+            <thead class="border-b border-slate-800 text-slate-400 text-[11px]">
+              <tr>
+                <th class="py-1.5">Título / Gancho do Vídeo</th>
+                <th class="py-1.5">Data Postagem</th>
+                <th class="py-1.5">Formato</th>
+                <th class="py-1.5">Produção 3D &amp; Peças</th>
+                <th class="py-1.5">Quem Edita</th>
+                <th class="py-1.5">Status do Vídeo</th>
+                <th class="py-1.5 text-center">×</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyCalendarioConteudo" class="divide-y divide-slate-800/80"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. TAREFAS GERAIS -->
+      <div id="notion-sub-tarefas" class="hidden space-y-4 text-xs">
+        <div class="surface p-4 space-y-3">
+          <h3 class="text-sm font-extrabold text-white border-b border-slate-800 pb-2">Tarefas Gerais</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="tgNameInp" type="text" placeholder="Name" class="sm:col-span-4" />
+            <input id="tgDateInp" type="date" class="sm:col-span-2" />
+            <input id="tgPersonInp" type="text" placeholder="Person" class="sm:col-span-3" />
+            <div class="sm:col-span-3 flex gap-1.5">
+              <select id="tgStatusSel" class="w-full">
+                <option value="Não Feito">Não Feito</option>
+                <option value="Em Andamento">Em Andamento</option>
+                <option value="Feito">Feito</option>
+              </select>
+              <button onclick="addTarefaGeral()" class="btn-primary px-3 py-1.5 rounded-lg text-xs shrink-0">+ Tarefa</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead class="border-b border-slate-800 text-slate-400 text-[11px]">
+                <tr>
+                  <th class="py-1.5">Name</th>
+                  <th class="py-1.5">Date</th>
+                  <th class="py-1.5">Person</th>
+                  <th class="py-1.5">Status</th>
+                  <th class="py-1.5 text-center">×</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyTarefasGerais" class="divide-y divide-slate-800/80"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. IDEIAS SOLTAS.CSV -->
+      <div id="notion-sub-ideias" class="hidden space-y-4 text-xs">
+        <div class="surface p-4 space-y-3">
+          <h3 class="text-sm font-extrabold text-white border-b border-slate-800 pb-2">Ideias soltas.csv</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="idNomeInp" type="text" placeholder="Ideia" class="sm:col-span-3" />
+            <input id="idDataInp" type="date" class="sm:col-span-2" />
+            <input id="idNotasInp" type="text" placeholder="Notas" class="sm:col-span-4" />
+            <div class="sm:col-span-3 flex gap-1.5">
+              <select id="idTipoSel" class="w-full">
+                <option value="Peça">Peça</option>
+                <option value="Vídeo">Vídeo</option>
+                <option value="Produto">Produto</option>
+              </select>
+              <button onclick="addIdeiaSolta()" class="btn-primary px-3 py-1.5 rounded-lg text-xs shrink-0">+ Ideia</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead class="border-b border-slate-800 text-slate-400 text-[11px]">
+                <tr>
+                  <th class="py-1.5">Ideia</th>
+                  <th class="py-1.5">Data adicionada</th>
+                  <th class="py-1.5">Notas</th>
+                  <th class="py-1.5">Tipo</th>
+                  <th class="py-1.5 text-center">×</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyIdeiasSoltas" class="divide-y divide-slate-800/80"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -693,62 +839,6 @@
 
   </main>
 
-  <!-- MODAL PÁGINA DO PROJETO (ESTILO NOTION) -->
-  <div id="modalNotionPage" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-    <div class="surface max-w-2xl w-full p-5 space-y-4 text-xs max-h-[90vh] overflow-y-auto">
-      <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
-        <div class="flex-1">
-          <span id="notionPageCatBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-info">Categoria</span>
-          <input id="notionPageTitleInp" type="text" class="w-full text-base font-extrabold mt-2" />
-        </div>
-        <button onclick="closeNotionModal()" class="btn-ghost px-2.5 py-1 rounded-lg font-bold">Fechar</button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-        <div>
-          <label class="block text-slate-400 mb-1">Etapa</label>
-          <select id="notionPageStatusSel" class="w-full">
-            <option value="Ideia / Backlog">Ideia / Backlog</option>
-            <option value="Modelagem / Arte">Modelagem / Arte</option>
-            <option value="Prototipagem / Pintura">Prototipagem / Pintura</option>
-            <option value="Pronto p/ Catálogo">Pronto p/ Catálogo</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-slate-400 mb-1">Responsável</label>
-          <select id="notionPageRespSel" class="w-full">
-            <option value="Vinicius & Julia">Vinicius &amp; Julia</option>
-            <option value="Vinicius (3D / Impressão)">Vinicius (3D / Impressão)</option>
-            <option value="Julia (Pintura / Arte)">Julia (Pintura / Arte)</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-slate-400 mb-1">Prazo</label>
-          <input id="notionPagePrazoInp" type="date" class="w-full" />
-        </div>
-      </div>
-
-      <div class="space-y-2">
-        <label class="block text-slate-400 font-bold">Checklist de Execução</label>
-        <div class="flex gap-2">
-          <input id="notionNewCheckInp" type="text" placeholder="Nova etapa / tarefa..." class="flex-1" />
-          <button onclick="addNotionChecklistItem()" class="btn-ghost px-3 py-1.5 rounded-lg">+ Tarefa</button>
-        </div>
-        <div id="notionChecklistBox" class="space-y-1.5"></div>
-      </div>
-
-      <div class="space-y-1">
-        <label class="block text-slate-400 font-bold">Notas, Referências &amp; Especificações Técnicas</label>
-        <textarea id="notionPageNotesTa" rows="4" class="w-full"></textarea>
-      </div>
-
-      <div class="flex justify-between pt-2 border-t border-slate-800">
-        <button onclick="deleteActiveNotionProject()" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold">Excluir Projeto</button>
-        <button onclick="saveActiveNotionProject()" class="btn-emerald px-4 py-1.5 rounded-lg">Salvar Alterações</button>
-      </div>
-    </div>
-  </div>
-
   <!-- MODAL GEMINI IA -->
   <div id="modalGemini" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
     <div class="surface max-w-lg w-full p-5 space-y-3 text-xs">
@@ -817,53 +907,16 @@
       pctInsumos: 30,
       pctEquip: 20,
       pctCaixa: 15,
-      notionView: 'KANBAN',
+      notionSubtab: 'bancada',
+      bancadaView: 'KANBAN',
+      conteudoView: 'CALENDAR',
       lancamentos: [
         { id: 'lx1', data: '2026-12-10', centro: 'VINI_100', canal: 'Saldo Base', tipo: 'ENTRADA', desc: 'Saldo Base Inter PJ (CC R$ 8,25 + CDB R$ 537,83 — 100% Vinicius)', valor: 546.08 }
       ],
-      projetosNotion: [
-        {
-          id: 'p1',
-          titulo: 'Coleção Keycaps Diorama Fantasia (Lote 01)',
-          categoria: 'Keycap / Diorama',
-          responsavel: 'Vinicius & Julia',
-          status: 'Prototipagem / Pintura',
-          prazo: '2026-12-20',
-          notas: 'Base impressa na Mars 4 Ultra 9K em resina ABS-Like; pintura acrílica e verniz fosco pela Julia.',
-          checklist: [
-            { text: 'Escultura 3D e encaixe MX stem', done: true },
-            { text: 'Impressão piloto 9K e cura UV', done: true },
-            { text: 'Pintura detalhada e verniz protetor', done: false },
-            { text: 'Fotos de produto e anúncio', done: false }
-          ]
-        },
-        {
-          id: 'p2',
-          titulo: 'Identidade Visual Xilogravura & Embalagem Kraft',
-          categoria: 'Identidade & Embalagem',
-          responsavel: 'Julia (Pintura / Arte)',
-          status: 'Modelagem / Arte',
-          prazo: '2026-12-28',
-          notas: 'Carimbo monocromático estilo xilogravura para caixas de envio e cartão de agradecimento.',
-          checklist: [
-            { text: 'Definir arte do carimbo e tag', done: true },
-            { text: 'Cotar caixas kraft e espuma de proteção', done: false }
-          ]
-        },
-        {
-          id: 'p3',
-          titulo: 'Action Figure Personagem Original (Escala 1/10)',
-          categoria: 'Action Figure / Escultura',
-          responsavel: 'Vinicius (3D / Impressão)',
-          status: 'Ideia / Backlog',
-          prazo: '2027-01-15',
-          notas: 'Peça autoral de portfólio e edição limitada para divulgar processo completo no YouTube e cortes no Instagram.',
-          checklist: [
-            { text: 'Blocagem anatômica no ZBrush/Blender', done: false },
-            { text: 'Cortes com pinos de encaixe', done: false }
-          ]
-        }
-      ],
+      bancadaPintura: [{"id": "bp-1", "peca": "Zombicide #01 — Zumbi Lerdo (Treino Base e Wash)", "cliente": "—", "destino": "Portfólio / Conteúdo", "etapa": "2. Primer", "prazo": "2026-12-17", "preco": "", "notas": "Treino de base e wash para inaugurar a série de pintura na bancada."}, {"id": "bp-2", "peca": "Zombicide #02 — Zumbi Veloz (Treino Contraste)", "cliente": "—", "destino": "Portfólio / Conteúdo", "etapa": "Em Espera", "prazo": "2026-12-22", "preco": "", "notas": "Treino de contraste após conclusão do Zumbi Lerdo."}, {"id": "bp-3", "peca": "Zombicide #03 — Zumbi Pesado (Treino Volume/Luz)", "cliente": "—", "destino": "Portfólio / Conteúdo", "etapa": "Em Espera", "prazo": "2026-12-27", "preco": "", "notas": "Treino de volume e luz na miniatura de zumbi pesado."}, {"id": "bp-4", "peca": "Zombicide #04 — Personagem Principal", "cliente": "—", "destino": "Portfólio / Conteúdo", "etapa": "Em Espera", "prazo": "2027-03-01", "preco": "", "notas": "Pintura do personagem principal de Zombicide."}, {"id": "bp-5", "peca": "Escultura Frieren (Lixamento, Frestas e Primer)", "cliente": "—", "destino": "Portfólio / Conteúdo", "etapa": "Em Espera", "prazo": "2027-09-01", "preco": "", "notas": "Preparação de superfície, remoção de suportes/marcas, frestas e primer."}, {"id": "bp-6", "peca": "Keycap Autoral Dungeon Co. #01", "cliente": "Definir após teste", "destino": "Estoque Pronta-Entrega", "etapa": "Em Espera", "prazo": "2027-12-01", "preco": "", "notas": "Primeiro keycap autoral da Dungeon Co. voltado a pronta-entrega após testes."}, {"id": "bp-7", "peca": "Escultura Frieren (Pintura Oficial e Verniz)", "cliente": "Abrir 3 vagas em Fev", "destino": "Portfólio / Conteúdo", "etapa": "Em Espera", "prazo": "2027-01-23", "preco": "", "notas": "Pintura oficial e acabamento em verniz; avaliar abertura de 3 vagas em fevereiro."}, {"id": "bp-8", "peca": "Mini Diorama Autoral #01", "cliente": "Definir após teste", "destino": "Estoque Pronta-Entrega", "etapa": "Em Espera", "prazo": "2027-01-26", "preco": "", "notas": "Mini diorama autoral para pronta-entrega após validação de testes."}],
+      calendarioConteudo: [{"id": "cc-1", "titulo": "Zumbi Pesado: início ao fim (eu posso ver as caracteristicas dos zumbies)", "dataPostagem": "2026-12-27", "formato": "Vídeo Curto (Reels/TikTok/Shorts)", "producao3d": "Zombicide #03 — Zumbi Pesado (Treino Volume/Luz)", "quemEdita": "", "status": "1. Ideia", "notas": "Registro do início ao fim destacando características do zumbi pesado."}, {"id": "cc-2", "titulo": "Evoluindo na pintura: Zumbi Veloz em detalhes", "dataPostagem": "2026-12-29", "formato": "Vídeo Curto (Reels/TikTok/Shorts)", "producao3d": "Zombicide #02 — Zumbi Veloz (Treino Contraste)", "quemEdita": "", "status": "1. Ideia", "notas": "Detalhamento da evolução de pintura no Zumbi Veloz."}, {"id": "cc-3", "titulo": "Fatiamento e impressão da Frieren na resina (Tirando as suportes)", "dataPostagem": "2026-12-30", "formato": "Vídeo Curto (Reels/TikTok/Shorts)", "producao3d": "Escultura Frieren (Lixamento, Frestas e Primer)", "quemEdita": "", "status": "1. Ideia", "notas": "Fatiamento, impressão em resina e remoção de suportes."}, {"id": "cc-4", "titulo": "Pintando meu 1º Zumbi Lerdo (Iniciando uma série, início ao fim narrado)", "dataPostagem": "2027-01-05", "formato": "Vídeo Curto (Reels/TikTok/Shorts)", "producao3d": "Zombicide #01 — Zumbi Lerdo (Treino Base e Wash)", "quemEdita": "", "status": "2. Gravando Processo", "notas": "Abertura da série narrada do início ao fim."}, {"id": "cc-5", "titulo": "Fotos Zumbi Lerdo", "dataPostagem": "2027-01-07", "formato": "Carrocel", "producao3d": "Zombicide #01 — Zumbi Lerdo (Treino Base e Wash)", "quemEdita": "", "status": "1. Ideia", "notas": "Carrossel de fotos da peça finalizada."}, {"id": "cc-6", "titulo": "Criando nosso 1º Keycap autoral da Dungeon Co.", "dataPostagem": "2027-01-13", "formato": "Vídeo Curto (Reels/TikTok/Shorts)", "producao3d": "Keycap Autoral Dungeon Co. #01", "quemEdita": "", "status": "1. Ideia", "notas": "Processo de criação do primeiro keycap autoral."}, {"id": "cc-7", "titulo": "Diário de Pintura: Pele e olhos da Frieren", "dataPostagem": "2027-01-18", "formato": "Vídeo Curto (Reels/TikTok/Shorts)", "producao3d": "Escultura Frieren (Pintura Oficial e Verniz)", "quemEdita": "", "status": "1. Ideia", "notas": "Diário focado em pele e olhos."}, {"id": "cc-8", "titulo": "Revelação Oficial: Frieren finalizada em 360°", "dataPostagem": "2027-01-28", "formato": "Vídeo Curto (Reels/TikTok/Shorts)", "producao3d": "Escultura Frieren (Pintura Oficial e Verniz)", "quemEdita": "", "status": "1. Ideia", "notas": "Giro 360° da escultura finalizada."}, {"id": "cc-9", "titulo": "Pintando o Personagem Principal de Zombicide", "dataPostagem": "2027-03-01", "formato": "Vídeo Curto (Reels/TikTok/Shorts)", "producao3d": "Zombicide #04 — Personagem Principal", "quemEdita": "", "status": "1. Ideia", "notas": "Processo de pintura do personagem principal."}, {"id": "cc-10", "titulo": "Making Of Completo: Pintando a Frieren passo a passo", "dataPostagem": "2027-07-02", "formato": "Vídeo Longo (YouTube)", "producao3d": "Escultura Frieren (Pintura Oficial e Verniz)", "quemEdita": "", "status": "1. Ideia", "notas": "Compilado longo completo para o YouTube."}, {"id": "cc-11", "titulo": "Fotos Zumbi Veloz na bancada", "dataPostagem": "", "formato": "Carrocel", "producao3d": "Zombicide #02 — Zumbi Veloz (Treino Contraste)", "quemEdita": "", "status": "1. Ideia", "notas": "Registro fotográfico na bancada."}, {"id": "cc-12", "titulo": "Processo de Acabamento Frierem e montando (e primer?)", "dataPostagem": "", "formato": "Vídeo Curto (Reels/TikTok/Shorts)", "producao3d": "Escultura Frieren (Lixamento, Frestas e Primer)", "quemEdita": "", "status": "1. Ideia", "notas": "Montagem e primer da escultura."}, {"id": "cc-13", "titulo": "Fotos Frieren", "dataPostagem": "", "formato": "Carrocel", "producao3d": "Escultura Frieren (Pintura Oficial e Verniz)", "quemEdita": "", "status": "1. Ideia", "notas": "Galeria de fotos da Frieren."}, {"id": "cc-14", "titulo": "Diário de Pintura: Roupas e detalhes finais", "dataPostagem": "", "formato": "Vídeo Curto (Reels/TikTok/Shorts)", "producao3d": "Escultura Frieren (Pintura Oficial e Verniz)", "quemEdita": "", "status": "1. Ideia", "notas": "Acabamento de roupas e detalhes finais."}],
+      tarefasGerais: [{"id": "tg-1", "name": "Trocar Cartões de memória", "date": "2026-12-11", "person": "Julia Santos Barbosa, Vinicius Omatsu", "status": "Não Feito"}, {"id": "tg-2", "name": "Criar E-mail Dungeons Co.", "date": "2026-12-14", "person": "Julia Santos Barbosa", "status": "Não Feito"}, {"id": "tg-3", "name": "Criar Instagram", "date": "2026-12-15", "person": "Julia Santos Barbosa", "status": "Não Feito"}, {"id": "tg-4", "name": "Criar Tiktok", "date": "2026-12-15", "person": "Julia Santos Barbosa", "status": "Não Feito"}, {"id": "tg-5", "name": "Criar Canal Youtube", "date": "2026-12-15", "person": "Julia Santos Barbosa", "status": "Não Feito"}],
+      ideiasSoltas: [{"id": "id-1", "ideia": "Booknook temático", "dataAdicionada": "", "notas": "Explorar como primeira linha de booknooks", "tipo": "Peça"}, {"id": "id-2", "ideia": "Vídeo comparando tintas testadas", "dataAdicionada": "", "notas": "Mostrar processo de escolha da tinta custo-benefício", "tipo": "Vídeo"}],
       estoque3D: [
         { id: 'e1', nome: 'PETG Preto - MasterPrint', precoKg: 74.90, inicialKg: 1.0, usadoKg: 0.0 },
         { id: 'e2', nome: 'PETG Branco - MasterPrint', precoKg: 76.90, inicialKg: 1.0, usadoKg: 0.120 },
@@ -1059,7 +1112,7 @@
         const saldoKg = Math.max(0, (Number(m.inicialKg) || 0) - (Number(m.usadoKg) || 0));
         saldoEstBRL += saldoKg * (Number(m.precoKg) || 0);
       });
-      const ativosProjCount = data.projetosNotion.filter(p => p.status !== 'Pronto p/ Catálogo').length;
+      const ativosProjCount = data.bancadaPintura.filter(p => p.etapa !== 'Finalizado').length;
 
       document.getElementById('kpiCaixaTotal').textContent = fmtBRL(fin.caixaTotal);
       document.getElementById('kpiCaixaDetalhe').textContent = `CC ${fmtBRL(data.interCC)} + CDB ${fmtBRL(data.interCDB)}`;
@@ -1087,6 +1140,7 @@
 
       renderCaixaTable();
       renderNotionWorkspace();
+      if (data.notionView === 'CALENDARIO') renderNotionCalendar();
       renderOrcamento3D();
       renderEstoqueEPerdas();
       renderFiscalSection();
@@ -1254,164 +1308,298 @@
       `).join('');
     }
 
-    function setNotionView(v) {
-      data.notionView = v;
-      document.getElementById('btnNotionKanban').classList.toggle('active', v === 'KANBAN');
-      document.getElementById('btnNotionTable').classList.toggle('active', v === 'TABLE');
-      document.getElementById('notionKanbanView').classList.toggle('hidden', v !== 'KANBAN');
-      document.getElementById('notionTableView').classList.toggle('hidden', v !== 'TABLE');
+    let calCursor = new Date(2026, 11, 1); // Dezembro/2026
+
+    let ccCursor = new Date(2026, 11, 1);
+
+    function switchNotionSubtab(sub) {
+      data.notionSubtab = sub;
+      ['bancada', 'conteudo', 'tarefas', 'ideias'].forEach(k => {
+        document.getElementById('notion-sub-' + k).classList.toggle('hidden', k !== sub);
+        document.getElementById('subtab-' + k).classList.toggle('active', k === sub);
+      });
       saveData();
+      renderNotionWorkspace();
     }
 
-    function addNotionProject() {
-      const titulo = document.getElementById('projTituloInp').value.trim();
-      if (!titulo) return;
-      const notas = document.getElementById('projNotasInp').value.trim();
-      data.projetosNotion.unshift({
-        id: 'p-' + Date.now(),
-        titulo,
-        categoria: document.getElementById('projCategoriaSel').value,
-        responsavel: document.getElementById('projRespSel').value,
-        status: document.getElementById('projStatusSel').value,
-        prazo: document.getElementById('projPrazoInp').value || '',
-        notas,
-        checklist: notas ? [{ text: notas, done: false }] : []
+    function setBancadaView(v) {
+      data.bancadaView = v;
+      document.getElementById('btnBancadaKanban').classList.toggle('active', v === 'KANBAN');
+      document.getElementById('btnBancadaTable').classList.toggle('active', v === 'TABLE');
+      document.getElementById('bancadaKanbanGrid').classList.toggle('hidden', v !== 'KANBAN');
+      document.getElementById('bancadaTableWrap').classList.toggle('hidden', v !== 'TABLE');
+      saveData();
+      renderBancadaPintura();
+    }
+
+    function setConteudoView(v) {
+      data.conteudoView = v;
+      document.getElementById('btnConteudoCal').classList.toggle('active', v === 'CALENDAR');
+      document.getElementById('btnConteudoTable').classList.toggle('active', v === 'TABLE');
+      document.getElementById('conteudoCalendarWrap').classList.toggle('hidden', v !== 'CALENDAR');
+      document.getElementById('conteudoTableWrap').classList.toggle('hidden', v !== 'TABLE');
+      saveData();
+      renderCalendarioConteudo();
+    }
+
+    function shiftConteudoMonth(delta) {
+      ccCursor = new Date(ccCursor.getFullYear(), ccCursor.getMonth() + delta, 1);
+      renderCalendarioConteudo();
+    }
+
+    function addBancadaItem() {
+      const peca = document.getElementById('bpPecaInp').value.trim();
+      if (!peca) return;
+      data.bancadaPintura.unshift({
+        id: 'bp-' + Date.now(),
+        peca,
+        cliente: document.getElementById('bpClienteInp').value.trim() || '—',
+        destino: document.getElementById('bpDestinoSel').value,
+        etapa: document.getElementById('bpEtapaSel').value,
+        prazo: document.getElementById('bpPrazoInp').value || '',
+        preco: document.getElementById('bpPrecoInp').value.trim(),
+        notas: document.getElementById('bpNotasInp').value.trim()
       });
-      document.getElementById('projTituloInp').value = '';
-      document.getElementById('projNotasInp').value = '';
+      document.getElementById('bpPecaInp').value = '';
+      document.getElementById('bpPrecoInp').value = '';
+      document.getElementById('bpNotasInp').value = '';
       saveData();
       renderAll();
     }
 
-    function renderNotionWorkspace() {
-      const cols = ['Ideia / Backlog', 'Modelagem / Arte', 'Prototipagem / Pintura', 'Pronto p/ Catálogo'];
-      document.getElementById('notionKanbanView').innerHTML = cols.map(col => {
-        const items = data.projetosNotion.filter(p => p.status === col);
+    function updateBancadaEtapa(idx, novaEtapa) {
+      if (!data.bancadaPintura[idx]) return;
+      data.bancadaPintura[idx].etapa = novaEtapa;
+      saveData();
+      renderBancadaPintura();
+    }
+
+    function removeBancadaItem(idx) {
+      data.bancadaPintura.splice(idx, 1);
+      saveData();
+      renderAll();
+    }
+
+    function renderBancadaPintura() {
+      const etapas = ['Em Espera', '2. Primer', 'Pintura', 'Finalizado'];
+      document.getElementById('bancadaKanbanGrid').innerHTML = etapas.map(et => {
+        const items = data.bancadaPintura
+          .map((it, idx) => ({ ...it, idx }))
+          .filter(it => (it.etapa || 'Em Espera') === et);
         return `
           <div class="surface p-3 space-y-2.5">
             <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
-              <span class="font-extrabold text-white">${col}</span>
+              <span class="font-extrabold text-white">${et}</span>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-info">${items.length}</span>
             </div>
             <div class="space-y-2">
-              ${items.map(p => {
-                const doneCount = (p.checklist || []).filter(c => c.done).length;
-                const totalCount = (p.checklist || []).length;
-                return `
-                  <div onclick="openNotionModal('${p.id}')" class="surface-alt p-3 cursor-pointer hover:border-sky-400 transition space-y-1.5">
-                    <div class="flex justify-between items-start gap-1">
-                      <span class="text-[10px] font-bold text-sky-400">${p.categoria}</span>
-                      ${p.prazo ? `<span class="mono text-[10px] text-slate-400">${p.prazo}</span>` : ''}
-                    </div>
-                    <div class="font-bold text-white leading-snug">${p.titulo}</div>
-                    <div class="flex items-center justify-between text-[10px] text-slate-400 pt-1">
-                      <span>${p.responsavel}</span>
-                      <span class="mono">${doneCount}/${totalCount} tarefas</span>
-                    </div>
+              ${items.map(it => `
+                <div class="surface-alt p-2.5 space-y-1.5">
+                  <div class="font-bold text-white leading-snug">${it.peca}</div>
+                  <div class="text-[10px] text-slate-400">Destino: <span class="text-slate-200">${it.destino}</span> • Cliente: <span class="text-slate-200">${it.cliente}</span></div>
+                  <div class="flex items-center justify-between text-[10px] text-slate-400">
+                    <span>Prazo: <strong class="mono text-emerald-400">${it.prazo || '—'}</strong></span>
+                    <span class="mono">${it.preco || ''}</span>
                   </div>
-                `;
-              }).join('')}
+                  <select onchange="updateBancadaEtapa(${it.idx}, this.value)" class="w-full text-[11px] py-1">
+                    ${etapas.map(op => `<option value="${op}" ${it.etapa === op ? 'selected' : ''}>${op}</option>`).join('')}
+                  </select>
+                </div>
+              `).join('')}
             </div>
           </div>
         `;
       }).join('');
 
-      document.getElementById('tbodyNotionProjects').innerHTML = data.projetosNotion.map(p => {
-        const doneCount = (p.checklist || []).filter(c => c.done).length;
-        const totalCount = (p.checklist || []).length;
-        return `
-          <tr class="hover:bg-slate-900/40 cursor-pointer" onclick="openNotionModal('${p.id}')">
-            <td class="py-2 font-bold text-white">${p.titulo}</td>
-            <td class="py-2 text-slate-300">${p.categoria}</td>
-            <td class="py-2 text-slate-300">${p.responsavel}</td>
-            <td class="py-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold badge-info">${p.status}</span></td>
-            <td class="py-2 mono text-[11px] text-slate-400">${p.prazo || '—'}</td>
-            <td class="py-2 mono text-[11px]">${doneCount}/${totalCount}</td>
-            <td class="py-2 text-right"><button class="btn-ghost px-2 py-0.5 rounded text-[10px]">Abrir Página</button></td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function openNotionModal(id) {
-      const p = data.projetosNotion.find(x => x.id === id);
-      if (!p) return;
-      activeNotionProjectId = id;
-      document.getElementById('notionPageCatBadge').textContent = p.categoria;
-      document.getElementById('notionPageTitleInp').value = p.titulo;
-      document.getElementById('notionPageStatusSel').value = p.status;
-      document.getElementById('notionPageRespSel').value = p.responsavel;
-      document.getElementById('notionPagePrazoInp').value = p.prazo || '';
-      document.getElementById('notionPageNotesTa').value = p.notas || '';
-      renderNotionChecklist(p);
-      document.getElementById('modalNotionPage').classList.remove('hidden');
-    }
-
-    function renderNotionChecklist(p) {
-      document.getElementById('notionChecklistBox').innerHTML = (p.checklist || []).map((item, idx) => `
-        <div class="flex items-center justify-between surface-alt px-2.5 py-1.5">
-          <label class="flex items-center gap-2 cursor-pointer flex-1">
-            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleNotionCheckItem(${idx}, this.checked)" />
-            <span class="${item.done ? 'line-through text-slate-500' : 'text-slate-200'}">${item.text}</span>
-          </label>
-          <button onclick="removeNotionCheckItem(${idx})" class="text-slate-400 hover:text-rose-400 font-bold ml-2">×</button>
-        </div>
+      document.getElementById('tbodyBancadaPintura').innerHTML = data.bancadaPintura.map((it, idx) => `
+        <tr>
+          <td class="py-1.5 font-bold text-white">${it.peca}<div class="text-[10px] font-normal text-slate-400">${it.notas || ''}</div></td>
+          <td class="py-1.5 text-slate-300">${it.cliente}</td>
+          <td class="py-1.5 text-slate-300">${it.destino}</td>
+          <td class="py-1.5">
+            <select onchange="updateBancadaEtapa(${idx}, this.value)" class="text-[11px] py-0.5 px-1.5">
+              ${etapas.map(op => `<option value="${op}" ${it.etapa === op ? 'selected' : ''}>${op}</option>`).join('')}
+            </select>
+          </td>
+          <td class="py-1.5 mono text-[11px] text-slate-400">${it.prazo || '—'}</td>
+          <td class="py-1.5 text-right mono">${it.preco || '—'}</td>
+          <td class="py-1.5 text-center"><button onclick="removeBancadaItem(${idx})" class="text-slate-400 hover:text-rose-400 font-bold">×</button></td>
+        </tr>
       `).join('');
     }
 
-    function addNotionChecklistItem() {
-      const p = data.projetosNotion.find(x => x.id === activeNotionProjectId);
-      const txt = document.getElementById('notionNewCheckInp').value.trim();
-      if (!p || !txt) return;
-      p.checklist = p.checklist || [];
-      p.checklist.push({ text: txt, done: false });
-      document.getElementById('notionNewCheckInp').value = '';
+    function addConteudoItem() {
+      const titulo = document.getElementById('ccTituloInp').value.trim();
+      if (!titulo) return;
+      data.calendarioConteudo.unshift({
+        id: 'cc-' + Date.now(),
+        titulo,
+        dataPostagem: document.getElementById('ccDataInp').value || '',
+        formato: document.getElementById('ccFormatoSel').value,
+        producao3d: document.getElementById('ccPecaRefInp').value.trim(),
+        quemEdita: document.getElementById('ccEditorInp').value.trim(),
+        status: document.getElementById('ccStatusSel').value,
+        notas: document.getElementById('ccNotasInp').value.trim()
+      });
+      document.getElementById('ccTituloInp').value = '';
+      document.getElementById('ccPecaRefInp').value = '';
+      document.getElementById('ccEditorInp').value = '';
+      document.getElementById('ccNotasInp').value = '';
       saveData();
-      renderNotionChecklist(p);
-      renderNotionWorkspace();
+      renderCalendarioConteudo();
     }
 
-    function toggleNotionCheckItem(idx, done) {
-      const p = data.projetosNotion.find(x => x.id === activeNotionProjectId);
-      if (!p || !p.checklist[idx]) return;
-      p.checklist[idx].done = done;
+    function updateConteudoStatus(idx, novoStatus) {
+      if (!data.calendarioConteudo[idx]) return;
+      data.calendarioConteudo[idx].status = novoStatus;
       saveData();
-      renderNotionChecklist(p);
-      renderNotionWorkspace();
+      renderCalendarioConteudo();
     }
 
-    function removeNotionCheckItem(idx) {
-      const p = data.projetosNotion.find(x => x.id === activeNotionProjectId);
-      if (!p) return;
-      p.checklist.splice(idx, 1);
+    function removeConteudoItem(idx) {
+      data.calendarioConteudo.splice(idx, 1);
       saveData();
-      renderNotionChecklist(p);
-      renderNotionWorkspace();
+      renderCalendarioConteudo();
     }
 
-    function saveActiveNotionProject() {
-      const p = data.projetosNotion.find(x => x.id === activeNotionProjectId);
-      if (!p) return;
-      p.titulo = document.getElementById('notionPageTitleInp').value.trim() || p.titulo;
-      p.status = document.getElementById('notionPageStatusSel').value;
-      p.responsavel = document.getElementById('notionPageRespSel').value;
-      p.prazo = document.getElementById('notionPagePrazoInp').value;
-      p.notas = document.getElementById('notionPageNotesTa').value;
-      saveData();
-      closeNotionModal();
-      renderAll();
+    function renderCalendarioConteudo() {
+      const y = ccCursor.getFullYear();
+      const m = ccCursor.getMonth();
+      const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+      document.getElementById('ccMonthLabel').textContent = `${meses[m]} / ${y}`;
+
+      const firstWk = new Date(y, m, 1).getDay();
+      const days = new Date(y, m + 1, 0).getDate();
+      const byDay = {};
+      data.calendarioConteudo.forEach(c => {
+        if (!c.dataPostagem) return;
+        const [yy, mm, dd] = c.dataPostagem.split('-').map(Number);
+        if (yy === y && (mm - 1) === m) {
+          byDay[dd] = byDay[dd] || [];
+          byDay[dd].push(c);
+        }
+      });
+
+      const cells = [];
+      for (let i = 0; i < firstWk; i++) cells.push(`<div class="min-h-[78px] rounded-lg border border-slate-800/40 bg-slate-950/30 p-1.5"></div>`);
+      for (let d = 1; d <= days; d++) {
+        const list = byDay[d] || [];
+        cells.push(`
+          <div class="min-h-[78px] rounded-lg border border-slate-800 bg-slate-950/60 p-1.5 space-y-1">
+            <div class="mono text-[10px] font-bold text-slate-400">${String(d).padStart(2, '0')}</div>
+            ${list.map(ev => `
+              <div class="px-1.5 py-0.5 rounded bg-emerald-600/20 border border-emerald-400/35 text-[10px] font-semibold text-emerald-200 truncate" title="${ev.titulo} • ${ev.formato}">
+                ${ev.titulo}
+              </div>
+            `).join('')}
+          </div>
+        `);
+      }
+      document.getElementById('ccMonthGrid').innerHTML = cells.join('');
+
+      const statuses = ['1. Ideia', '2. Gravando Processo', '3. Editando', '4. Pronto / Postado'];
+      document.getElementById('tbodyCalendarioConteudo').innerHTML = data.calendarioConteudo.map((c, idx) => `
+        <tr>
+          <td class="py-1.5 font-bold text-white">${c.titulo}<div class="text-[10px] font-normal text-slate-400">${c.notas || ''}</div></td>
+          <td class="py-1.5 mono text-[11px] text-slate-400">${c.dataPostagem || '—'}</td>
+          <td class="py-1.5 text-slate-300">${c.formato}</td>
+          <td class="py-1.5 text-slate-300">${c.producao3d || '—'}</td>
+          <td class="py-1.5 text-slate-300">${c.quemEdita || '—'}</td>
+          <td class="py-1.5">
+            <select onchange="updateConteudoStatus(${idx}, this.value)" class="text-[11px] py-0.5 px-1.5">
+              ${statuses.map(s => `<option value="${s}" ${c.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </td>
+          <td class="py-1.5 text-center"><button onclick="removeConteudoItem(${idx})" class="text-slate-400 hover:text-rose-400 font-bold">×</button></td>
+        </tr>
+      `).join('');
     }
 
-    function deleteActiveNotionProject() {
-      data.projetosNotion = data.projetosNotion.filter(x => x.id !== activeNotionProjectId);
+    function addTarefaGeral() {
+      const name = document.getElementById('tgNameInp').value.trim();
+      if (!name) return;
+      data.tarefasGerais.unshift({
+        id: 'tg-' + Date.now(),
+        name,
+        date: document.getElementById('tgDateInp').value || '',
+        person: document.getElementById('tgPersonInp').value.trim() || 'Julia Santos Barbosa',
+        status: document.getElementById('tgStatusSel').value
+      });
+      document.getElementById('tgNameInp').value = '';
+      document.getElementById('tgPersonInp').value = '';
       saveData();
-      closeNotionModal();
-      renderAll();
+      renderTarefasGerais();
     }
 
-    function closeNotionModal() {
-      document.getElementById('modalNotionPage').classList.add('hidden');
-      activeNotionProjectId = null;
+    function updateTarefaStatus(idx, novoStatus) {
+      if (!data.tarefasGerais[idx]) return;
+      data.tarefasGerais[idx].status = novoStatus;
+      saveData();
+      renderTarefasGerais();
+    }
+
+    function removeTarefaGeral(idx) {
+      data.tarefasGerais.splice(idx, 1);
+      saveData();
+      renderTarefasGerais();
+    }
+
+    function renderTarefasGerais() {
+      const opts = ['Não Feito', 'Em Andamento', 'Feito'];
+      document.getElementById('tbodyTarefasGerais').innerHTML = data.tarefasGerais.map((t, idx) => `
+        <tr>
+          <td class="py-1.5 font-bold text-white">${t.name}</td>
+          <td class="py-1.5 mono text-[11px] text-slate-400">${t.date || '—'}</td>
+          <td class="py-1.5 text-slate-300">${t.person}</td>
+          <td class="py-1.5">
+            <select onchange="updateTarefaStatus(${idx}, this.value)" class="text-[11px] py-0.5 px-1.5">
+              ${opts.map(o => `<option value="${o}" ${t.status === o ? 'selected' : ''}>${o}</option>`).join('')}
+            </select>
+          </td>
+          <td class="py-1.5 text-center"><button onclick="removeTarefaGeral(${idx})" class="text-slate-400 hover:text-rose-400 font-bold">×</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function addIdeiaSolta() {
+      const ideia = document.getElementById('idNomeInp').value.trim();
+      if (!ideia) return;
+      data.ideiasSoltas.unshift({
+        id: 'id-' + Date.now(),
+        ideia,
+        dataAdicionada: document.getElementById('idDataInp').value || '',
+        notas: document.getElementById('idNotasInp').value.trim(),
+        tipo: document.getElementById('idTipoSel').value
+      });
+      document.getElementById('idNomeInp').value = '';
+      document.getElementById('idNotasInp').value = '';
+      saveData();
+      renderIdeiasSoltas();
+    }
+
+    function removeIdeiaSolta(idx) {
+      data.ideiasSoltas.splice(idx, 1);
+      saveData();
+      renderIdeiasSoltas();
+    }
+
+    function renderIdeiasSoltas() {
+      document.getElementById('tbodyIdeiasSoltas').innerHTML = data.ideiasSoltas.map((item, idx) => `
+        <tr>
+          <td class="py-1.5 font-bold text-white">${item.ideia}</td>
+          <td class="py-1.5 mono text-[11px] text-slate-400">${item.dataAdicionada || '—'}</td>
+          <td class="py-1.5 text-slate-300">${item.notas || '—'}</td>
+          <td class="py-1.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold badge-info">${item.tipo}</span></td>
+          <td class="py-1.5 text-center"><button onclick="removeIdeiaSolta(${idx})" class="text-slate-400 hover:text-rose-400 font-bold">×</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderNotionWorkspace() {
+      renderBancadaPintura();
+      renderCalendarioConteudo();
+      renderTarefasGerais();
+      renderIdeiasSoltas();
     }
 
     function calcOrcamento3D() {
@@ -1754,7 +1942,7 @@
       box.textContent = 'Consultando Gemini Studio...';
       try {
         const fin = calcFinancialMetrics();
-        const prompt = `Analise em português, de forma direta e técnica, a operação da Dungeon Co. (sociedade 50/50 entre Vinicius e Julia sobre novas vendas conjuntas; ativos atuais e base R$ ${fin.baseVini} pertencem 100% ao Vinicius). Receitas conjuntas: ${fmtBRL(fin.receitasDungeon)}, despesas conjuntas: ${fmtBRL(fin.despesasDungeon)}, lucro operacional: ${fmtBRL(fin.lucroLiquidoOperacional)}, cota Julia a receber: ${fmtBRL(fin.cotaJuliaAReceber)}. Projetos no Notion: ${data.projetosNotion.length}. Teto MEI: R$ 81.000/ano (2026 acumulado ${fmtBRL(data.faturado2026)}, projeção 2027 base ${fmtBRL(data.projecao2027Base)} antes da CLT em 2028).`;
+        const prompt = `Analise em português, de forma direta e técnica, a operação da Dungeon Co. (sociedade 50/50 entre Vinicius e Julia sobre novas vendas conjuntas; ativos atuais e base R$ ${fin.baseVini} pertencem 100% ao Vinicius). Receitas conjuntas: ${fmtBRL(fin.receitasDungeon)}, despesas conjuntas: ${fmtBRL(fin.despesasDungeon)}, lucro operacional: ${fmtBRL(fin.lucroLiquidoOperacional)}, cota Julia a receber: ${fmtBRL(fin.cotaJuliaAReceber)}. Peças na Bancada: ${data.bancadaPintura.length}, Vídeos/Posts: ${data.calendarioConteudo.length}, Tarefas: ${data.tarefasGerais.length}. Teto MEI: R$ 81.000/ano (2026 acumulado ${fmtBRL(data.faturado2026)}, projeção 2027 base ${fmtBRL(data.projecao2027Base)} antes da CLT em 2028).`;
         const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1798,7 +1986,9 @@
     }
 
     applyThemeMode(localStorage.getItem(THEME_KEY) || 'dark');
-    setNotionView(data.notionView || 'KANBAN');
+    switchNotionSubtab(data.notionSubtab || 'bancada');
+      setBancadaView(data.bancadaView || 'KANBAN');
+      setConteudoView(data.conteudoView || 'CALENDAR');
     renderAll();
   </script>
 </body>
