@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dungeon Co. • Gestão 50/50, Projetos &amp; Fiscal MEI</title>
+  <title>Dungeon Co. • Gestão 50/50, Projetos &amp; Fiscal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -164,10 +164,10 @@
         <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center font-extrabold text-xs">DC</div>
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-sm sm:text-base font-extrabold text-white">Dungeon Co. • Gestão 50/50 (Vinicius &amp; Julia)</h1>
+            <h1 class="text-sm sm:text-base font-extrabold text-white">Dungeon Co. • Workspace Operacional</h1>
             <span id="statusSyncBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-ok">Local + Sheets Sync</span>
           </div>
-          <p class="text-[11px] text-slate-400">Dashboard da Marca • Lucro &amp; Movimentação de Caixa • Workspace Notion de Projetos • Orçamento 3D &amp; MEI</p>
+          <p class="text-[11px] text-slate-400">Dashboard da Marca • Lucro &amp; Caixa • Projetos &amp; Conteúdo • Orçamento 3D &amp; Fiscal</p>
         </div>
       </div>
 
@@ -191,178 +191,130 @@
       </div>
     </div>
 
-    <!-- NAVEGAÇÃO PRINCIPAL (4 ABAS INTEGRADAS) -->
+    <!-- NAVEGAÇÃO PRINCIPAL -->
     <div class="max-w-7xl mx-auto px-4 pb-2.5 flex gap-2 overflow-x-auto">
       <button id="pill-dashboard" class="tab-pill active px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap" onclick="switchSection('dashboard')">
         1. Dashboard da Marca, Lucro &amp; Caixa
       </button>
       <button id="pill-notion" class="tab-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap" onclick="switchSection('notion')">
-        2. Projetos &amp; Pipeline (Notion)
+        2. Projetos, Bancada &amp; Conteúdo
       </button>
       <button id="pill-orcamento" class="tab-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap" onclick="switchSection('orcamento')">
         3. Orçamento 3D, Pedidos &amp; Estoque
       </button>
       <button id="pill-fiscal" class="tab-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap" onclick="switchSection('fiscal')">
-        4. Fiscal, Códigos NFS-e &amp; Teto MEI
+        4. Fiscal, Modelos de Nota &amp; Teto
       </button>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto w-full px-4 py-5 flex-1 space-y-5">
 
-    <!-- ================================================================== -->
-    <!-- ABA 1: DASHBOARD DA MARCA, LUCRO LÍQUIDO & MOVIMENTAÇÃO DE CAIXA   -->
-    <!-- ================================================================== -->
+    <!-- ABA 1 -->
     <section id="sec-dashboard" class="space-y-5">
-
-      <!-- 5 KPIs DA MARCA & SOCIEDADE VINICIUS + JULIA -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
         <div class="surface p-4 border-l-4 border-l-blue-500">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Saldo Real Inter PJ</div>
-          <div id="kpiCaixaTotal" class="text-xl font-extrabold mono text-white mt-1">R$ 546,08</div>
-          <div id="kpiCaixaDetalhe" class="text-[11px] text-slate-400 mt-1">CC R$ 8,25 + CDB R$ 537,83</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Caixa Total</div>
+          <div id="kpiCaixaTotal" class="text-xl font-extrabold mono text-white mt-1">R$ 0,00</div>
+          <div id="kpiCaixaDetalhe" class="text-[11px] text-slate-400 mt-1">Conta + Reserva</div>
         </div>
-
         <div class="surface p-4 border-l-4 border-l-emerald-500">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Lucro Líquido Dungeon Co.</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Lucro Líquido</div>
           <div id="kpiLucroLiquido" class="text-xl font-extrabold mono text-emerald-400 mt-1">R$ 0,00</div>
-          <div id="kpiMargemReal" class="text-[11px] text-slate-400 mt-1">Receita − Despesas conjuntas</div>
+          <div id="kpiMargemReal" class="text-[11px] text-slate-400 mt-1">Receita − Despesas</div>
         </div>
-
         <div class="surface p-4 border-l-4 border-l-indigo-400">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Patrimônio + Cota Vinicius</div>
-          <div id="kpiCotaVini" class="text-xl font-extrabold mono text-white mt-1">R$ 546,08</div>
-          <div id="kpiCotaViniSub" class="text-[11px] text-slate-400 mt-1">Base 100% Vini + 50% lucro</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Cota Sócio A</div>
+          <div id="kpiCotaVini" class="text-xl font-extrabold mono text-white mt-1">R$ 0,00</div>
+          <div id="kpiCotaViniSub" class="text-[11px] text-slate-400 mt-1">Parcela de rateio</div>
         </div>
-
         <div class="surface p-4 border-l-4 border-l-pink-400">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Cota Julia (50% Lucro)</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Cota Sócio B</div>
           <div id="kpiCotaJulia" class="text-xl font-extrabold mono text-sky-400 mt-1">R$ 0,00</div>
-          <div id="kpiCotaJuliaSub" class="text-[11px] text-slate-400 mt-1">A receber das vendas conjuntas</div>
+          <div id="kpiCotaJuliaSub" class="text-[11px] text-slate-400 mt-1">Parcela de rateio</div>
         </div>
-
         <div class="surface p-4 border-l-4 border-l-amber-500">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Estoque 3D &amp; Projetos Ativos</div>
-          <div id="kpiEstoqueProjetos" class="text-xl font-extrabold mono text-amber-300 mt-1">R$ 693,61</div>
-          <div id="kpiProjetosSub" class="text-[11px] text-slate-400 mt-1">0 projetos em andamento</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Estoque &amp; Projetos</div>
+          <div id="kpiEstoqueProjetos" class="text-xl font-extrabold mono text-amber-300 mt-1">R$ 0,00</div>
+          <div id="kpiProjetosSub" class="text-[11px] text-slate-400 mt-1">0 itens ativos</div>
         </div>
       </div>
 
-      <!-- GRÁFICOS DE MOVIMENTAÇÃO DE CAIXA, LUCRO MENSAL & RATEIO -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="surface p-4 lg:col-span-5 flex flex-col">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
-            <h3 class="text-sm font-extrabold text-white">Entradas, Saídas &amp; Lucro por Mês (Dungeon Co.)</h3>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-info">Fluxo Mensal</span>
-          </div>
-          <div class="flex-1 min-h-[225px]">
-            <canvas id="chartFluxoMensal"></canvas>
-          </div>
+          <h3 class="text-sm font-extrabold text-white border-b border-slate-800 pb-2 mb-2">Entradas, Saídas &amp; Lucro por Mês</h3>
+          <div class="flex-1 min-h-[225px]"><canvas id="chartFluxoMensal"></canvas></div>
         </div>
-
         <div class="surface p-4 lg:col-span-4 flex flex-col">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
-            <h3 class="text-sm font-extrabold text-white">Receita por Canal / Categoria</h3>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-ok">Marca</span>
-          </div>
-          <div class="flex-1 min-h-[225px]">
-            <canvas id="chartCanaisMarca"></canvas>
-          </div>
+          <h3 class="text-sm font-extrabold text-white border-b border-slate-800 pb-2 mb-2">Receita por Canal</h3>
+          <div class="flex-1 min-h-[225px]"><canvas id="chartCanaisMarca"></canvas></div>
         </div>
-
         <div class="surface p-4 lg:col-span-3 flex flex-col">
           <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
-            <h3 class="text-sm font-extrabold text-white">Rateio 50/50 (%)</h3>
-            <span id="lblLucroTotalPct" class="mono text-[11px] font-bold text-emerald-400">35% Lucro</span>
+            <h3 class="text-sm font-extrabold text-white">Rateio (%)</h3>
+            <span id="lblLucroTotalPct" class="mono text-[11px] font-bold text-emerald-400">0%</span>
           </div>
-          <div class="flex-1 min-h-[225px]">
-            <canvas id="chartRateioDungeon"></canvas>
-          </div>
+          <div class="flex-1 min-h-[225px]"><canvas id="chartRateioDungeon"></canvas></div>
         </div>
       </div>
 
-      <!-- DRE SIMPLIFICADA + REGRAS DA SOCIEDADE VINICIUS & JULIA -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
         <div class="surface p-4 lg:col-span-6 space-y-3">
           <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-            <h3 class="text-sm font-extrabold text-white">DRE Simplificada &amp; Acertos Vinicius ↔ Julia</h3>
-            <button onclick="registrarRepasseJulia()" class="btn-ghost px-2.5 py-1 rounded-lg text-[11px]">Registrar Repasse p/ Julia</button>
+            <h3 class="text-sm font-extrabold text-white">Resumo Financeiro &amp; Rateio</h3>
+            <button onclick="registrarRepasseJulia()" class="btn-ghost px-2.5 py-1 rounded-lg text-[11px]">Registrar Repasse</button>
           </div>
           <div id="dreResumoBox" class="space-y-1.5"></div>
         </div>
 
         <div class="surface p-4 lg:col-span-6 space-y-3">
           <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-            <h3 class="text-sm font-extrabold text-white">Saldos Reais &amp; Percentuais de Rateio</h3>
-            <span class="text-[11px] text-slate-400">Ativos atuais = 100% Vinicius</span>
+            <h3 class="text-sm font-extrabold text-white">Saldos &amp; Percentuais</h3>
+            <span class="text-[11px] text-slate-400">Configurável</span>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-            <div>
-              <label class="block text-slate-400 mb-1">Inter CC PJ (R$)</label>
-              <input id="inpInterCC" type="number" step="0.01" class="w-full mono" onchange="updateInterSaldos()" />
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Inter CDB (R$)</label>
-              <input id="inpInterCDB" type="number" step="0.01" class="w-full mono" onchange="updateInterSaldos()" />
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Base 100% Vini (R$)</label>
-              <input id="inpBaseViniCaixa" type="number" step="0.01" class="w-full mono" onchange="updateInterSaldos()" />
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">% Matéria-Prima</label>
-              <input id="inpPctInsumos" type="number" step="1" class="w-full mono" onchange="updateRateioPcts()" />
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">% Equipamentos</label>
-              <input id="inpPctEquip" type="number" step="1" class="w-full mono" onchange="updateRateioPcts()" />
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">% Caixa / MEI</label>
-              <input id="inpPctCaixa" type="number" step="1" class="w-full mono" onchange="updateRateioPcts()" />
-            </div>
+            <div><label class="block text-slate-400 mb-1">Conta Corrente (R$)</label><input id="inpInterCC" type="number" step="0.01" class="w-full mono" onchange="updateInterSaldos()" /></div>
+            <div><label class="block text-slate-400 mb-1">Reserva / CDB (R$)</label><input id="inpInterCDB" type="number" step="0.01" class="w-full mono" onchange="updateInterSaldos()" /></div>
+            <div><label class="block text-slate-400 mb-1">Base Reservada (R$)</label><input id="inpBaseViniCaixa" type="number" step="0.01" class="w-full mono" onchange="updateInterSaldos()" /></div>
+            <div><label class="block text-slate-400 mb-1">% Insumos</label><input id="inpPctInsumos" type="number" step="1" class="w-full mono" onchange="updateRateioPcts()" /></div>
+            <div><label class="block text-slate-400 mb-1">% Equipamentos</label><input id="inpPctEquip" type="number" step="1" class="w-full mono" onchange="updateRateioPcts()" /></div>
+            <div><label class="block text-slate-400 mb-1">% Caixa / Tributos</label><input id="inpPctCaixa" type="number" step="1" class="w-full mono" onchange="updateRateioPcts()" /></div>
           </div>
         </div>
       </div>
 
-      <!-- MOVIMENTAÇÃO COMPLETA DE CAIXA (ENTRADAS, SAÍDAS, CANAIS E REPASSES) -->
       <div class="surface p-4 space-y-3 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
-          <div>
-            <h3 class="text-sm font-extrabold text-white">Movimentação de Caixa • Dungeon Co.</h3>
-            <p class="text-[11px] text-slate-400">Registre vendas, compras de insumos, taxas de marketplace/envio e repasses entre Vinicius e Julia</p>
-          </div>
-          <div class="flex gap-1.5">
-            <select id="filtroCentroCaixa" onchange="renderCaixaTable()">
-              <option value="ALL">Todos os Centros</option>
-              <option value="DUNGEON_50_50">Dungeon Co. (50/50)</option>
-              <option value="VINI_100">100% Vinicius</option>
-            </select>
-          </div>
+          <h3 class="text-sm font-extrabold text-white">Movimentação de Caixa</h3>
+          <select id="filtroCentroCaixa" onchange="renderCaixaTable()">
+            <option value="ALL">Todos os Centros</option>
+            <option value="CONJUNTO_50_50">Conjunto (50/50)</option>
+            <option value="RESERVA_100">Reserva Individual</option>
+          </select>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
           <input id="lancDataInp" type="date" class="sm:col-span-2" />
           <select id="lancCentroSel" class="sm:col-span-2">
-            <option value="DUNGEON_50_50">Dungeon Co. (50/50)</option>
-            <option value="VINI_100">100% Vinicius</option>
+            <option value="CONJUNTO_50_50">Conjunto (50/50)</option>
+            <option value="RESERVA_100">Reserva Individual</option>
           </select>
           <select id="lancTipoSel" class="sm:col-span-2">
             <option value="ENTRADA">Entrada (+)</option>
             <option value="SAIDA">Saída (-)</option>
           </select>
           <select id="lancCanalSel" class="sm:col-span-2">
-            <option value="Venda Direta / Pix">Venda Direta / Pix</option>
-            <option value="Shopee / Marketplace">Shopee / Marketplace</option>
-            <option value="Evento / Feira">Evento / Feira</option>
-            <option value="Insumos & Embalagem">Insumos &amp; Embalagem</option>
-            <option value="Manutenção / Equip.">Manutenção / Equip.</option>
-            <option value="Repasse Julia">Repasse Julia</option>
+            <option value="Venda Direta">Venda Direta</option>
+            <option value="Marketplace">Marketplace</option>
+            <option value="Evento">Evento</option>
+            <option value="Insumos">Insumos</option>
+            <option value="Equipamentos">Equipamentos</option>
+            <option value="Repasse">Repasse</option>
           </select>
-          <input id="lancDescInp" type="text" placeholder="Descrição detalhada" class="sm:col-span-2" />
+          <input id="lancDescInp" type="text" placeholder="Descrição" class="sm:col-span-2" />
           <div class="sm:col-span-2 flex gap-1.5">
             <input id="lancValorInp" type="number" step="0.01" placeholder="R$" class="w-full mono" />
-            <button onclick="addCaixaLancamento()" class="btn-emerald px-3 py-1.5 rounded-lg text-xs shrink-0">+ Lançar</button>
+            <button onclick="addCaixaLancamento()" class="btn-emerald px-3 py-1.5 rounded-lg text-xs shrink-0">+</button>
           </div>
         </div>
 
@@ -372,7 +324,7 @@
               <tr>
                 <th class="py-1.5">Data</th>
                 <th class="py-1.5">Centro</th>
-                <th class="py-1.5">Canal / Categoria</th>
+                <th class="py-1.5">Canal</th>
                 <th class="py-1.5">Descrição</th>
                 <th class="py-1.5 text-right">Valor</th>
                 <th class="py-1.5 text-center">×</th>
@@ -384,117 +336,94 @@
       </div>
     </section>
 
-    <!-- ================================================================== -->
-    <!-- ABA 2: WORKSPACE NOTION — BANCADA, CONTEÚDO, TAREFAS & IDEIAS      -->
-    <!-- ================================================================== -->
+    <!-- ABA 2 -->
     <section id="sec-notion" class="hidden space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base font-extrabold text-white">Dungeon Co. • Workspace Notion (Bancada, Conteúdo, Tarefas &amp; Ideias)</h2>
-          <p class="text-xs text-slate-400">Estrutura das bases do Notion: Bancada de Pintura, Calendário de Conteúdo, Tarefas Gerais e Ideias soltas.csv</p>
-        </div>
+        <h2 class="text-base font-extrabold text-white">Projetos, Bancada, Conteúdo, Tarefas &amp; Ideias</h2>
         <div class="flex items-center gap-1.5 flex-wrap">
-          <button id="subtab-bancada" onclick="switchNotionSubtab('bancada')" class="tab-pill active px-3 py-1.5 rounded-lg text-xs">Bancada de Pintura</button>
-          <button id="subtab-conteudo" onclick="switchNotionSubtab('conteudo')" class="tab-pill px-3 py-1.5 rounded-lg text-xs">Calendário de Conteúdo</button>
-          <button id="subtab-tarefas" onclick="switchNotionSubtab('tarefas')" class="tab-pill px-3 py-1.5 rounded-lg text-xs">Tarefas Gerais</button>
-          <button id="subtab-ideias" onclick="switchNotionSubtab('ideias')" class="tab-pill px-3 py-1.5 rounded-lg text-xs">Ideias soltas.csv</button>
+          <button id="subtab-bancada" onclick="switchNotionSubtab('bancada')" class="tab-pill active px-3 py-1.5 rounded-lg text-xs">Bancada</button>
+          <button id="subtab-conteudo" onclick="switchNotionSubtab('conteudo')" class="tab-pill px-3 py-1.5 rounded-lg text-xs">Conteúdo</button>
+          <button id="subtab-tarefas" onclick="switchNotionSubtab('tarefas')" class="tab-pill px-3 py-1.5 rounded-lg text-xs">Tarefas</button>
+          <button id="subtab-ideias" onclick="switchNotionSubtab('ideias')" class="tab-pill px-3 py-1.5 rounded-lg text-xs">Ideias</button>
         </div>
       </div>
 
-      <!-- 1. BANCADA DE PINTURA -->
       <div id="notion-sub-bancada" class="space-y-4 text-xs">
         <div class="surface p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
-            <h3 class="text-sm font-extrabold text-white">Bancada de Pintura</h3>
+            <h3 class="text-sm font-extrabold text-white">Bancada de Produção</h3>
             <div class="flex gap-1.5">
-              <button id="btnBancadaKanban" onclick="setBancadaView('KANBAN')" class="tab-pill active px-2.5 py-1 rounded-lg text-[11px]">Board (Etapa Atual)</button>
-              <button id="btnBancadaTable" onclick="setBancadaView('TABLE')" class="tab-pill px-2.5 py-1 rounded-lg text-[11px]">Tabela Completa</button>
+              <button id="btnBancadaKanban" onclick="setBancadaView('KANBAN')" class="tab-pill active px-2.5 py-1 rounded-lg text-[11px]">Board</button>
+              <button id="btnBancadaTable" onclick="setBancadaView('TABLE')" class="tab-pill px-2.5 py-1 rounded-lg text-[11px]">Tabela</button>
             </div>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <input id="bpPecaInp" type="text" placeholder="Peça" class="sm:col-span-4" />
-            <input id="bpClienteInp" type="text" placeholder="Cliente" class="sm:col-span-2" />
+            <input id="bpPecaInp" type="text" placeholder="Item / Peça" class="sm:col-span-4" />
+            <input id="bpClienteInp" type="text" placeholder="Referência / Cliente" class="sm:col-span-2" />
             <select id="bpDestinoSel" class="sm:col-span-2">
               <option value="Portfólio / Conteúdo">Portfólio / Conteúdo</option>
-              <option value="Estoque Pronta-Entrega">Estoque Pronta-Entrega</option>
+              <option value="Pronta-Entrega">Pronta-Entrega</option>
             </select>
             <select id="bpEtapaSel" class="sm:col-span-2">
               <option value="Em Espera">Em Espera</option>
-              <option value="2. Primer">2. Primer</option>
-              <option value="Pintura">Pintura</option>
+              <option value="Preparação">Preparação</option>
+              <option value="Acabamento">Acabamento</option>
               <option value="Finalizado">Finalizado</option>
             </select>
             <div class="sm:col-span-2 flex gap-1.5">
               <input id="bpPrazoInp" type="date" class="w-full" />
-              <button onclick="addBancadaItem()" class="btn-primary px-3 py-1.5 rounded-lg text-xs shrink-0">+ Peça</button>
+              <button onclick="addBancadaItem()" class="btn-primary px-3 py-1.5 rounded-lg text-xs shrink-0">+</button>
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <input id="bpPrecoInp" type="text" placeholder="Preço" class="sm:col-span-3 mono" />
-            <input id="bpNotasInp" type="text" placeholder="Notas / observações" class="sm:col-span-9" />
+            <input id="bpPrecoInp" type="text" placeholder="Valor / Observação curta" class="sm:col-span-3 mono" />
+            <input id="bpNotasInp" type="text" placeholder="Notas técnicas" class="sm:col-span-9" />
           </div>
         </div>
-
         <div id="bancadaKanbanGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
-
         <div id="bancadaTableWrap" class="hidden surface p-4 overflow-x-auto">
           <table class="w-full text-left">
             <thead class="border-b border-slate-800 text-slate-400 text-[11px]">
-              <tr>
-                <th class="py-1.5">Peça</th>
-                <th class="py-1.5">Cliente</th>
-                <th class="py-1.5">Destino</th>
-                <th class="py-1.5">Etapa Atual</th>
-                <th class="py-1.5">Prazo</th>
-                <th class="py-1.5 text-right">Preço</th>
-                <th class="py-1.5 text-center">×</th>
-              </tr>
+              <tr><th class="py-1.5">Item</th><th class="py-1.5">Referência</th><th class="py-1.5">Destino</th><th class="py-1.5">Etapa</th><th class="py-1.5">Prazo</th><th class="py-1.5 text-right">Valor</th><th class="py-1.5 text-center">×</th></tr>
             </thead>
             <tbody id="tbodyBancadaPintura" class="divide-y divide-slate-800/80"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- 2. CALENDÁRIO DE CONTEÚDO -->
       <div id="notion-sub-conteudo" class="hidden space-y-4 text-xs">
         <div class="surface p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
-            <div>
-              <h3 class="text-sm font-extrabold text-white">Calendário de Conteúdo</h3>
-              <p class="text-[11px] text-slate-400">Vídeo Curto (Reels/TikTok/Shorts), Carrocel e Vídeo Longo (YouTube)</p>
-            </div>
+            <h3 class="text-sm font-extrabold text-white">Calendário de Conteúdo</h3>
             <div class="flex items-center gap-1.5">
-              <button id="btnConteudoCal" onclick="setConteudoView('CALENDAR')" class="tab-pill active px-2.5 py-1 rounded-lg text-[11px]">Calendário Mensal</button>
-              <button id="btnConteudoTable" onclick="setConteudoView('TABLE')" class="tab-pill px-2.5 py-1 rounded-lg text-[11px]">Tabela Completa</button>
+              <button id="btnConteudoCal" onclick="setConteudoView('CALENDAR')" class="tab-pill active px-2.5 py-1 rounded-lg text-[11px]">Calendário</button>
+              <button id="btnConteudoTable" onclick="setConteudoView('TABLE')" class="tab-pill px-2.5 py-1 rounded-lg text-[11px]">Tabela</button>
             </div>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <input id="ccTituloInp" type="text" placeholder="Título / Gancho do Vídeo" class="sm:col-span-4" />
+            <input id="ccTituloInp" type="text" placeholder="Título do Conteúdo" class="sm:col-span-4" />
             <input id="ccDataInp" type="date" class="sm:col-span-2" />
             <select id="ccFormatoSel" class="sm:col-span-2">
-              <option value="Vídeo Curto (Reels/TikTok/Shorts)">Vídeo Curto (Reels/TikTok/Shorts)</option>
-              <option value="Carrocel">Carrocel</option>
-              <option value="Vídeo Longo (YouTube)">Vídeo Longo (YouTube)</option>
+              <option value="Vídeo Curto">Vídeo Curto</option>
+              <option value="Carrossel">Carrossel</option>
+              <option value="Vídeo Longo">Vídeo Longo</option>
             </select>
-            <input id="ccPecaRefInp" type="text" placeholder="Produção 3D & Peças" class="sm:col-span-2" />
+            <input id="ccPecaRefInp" type="text" placeholder="Item vinculado" class="sm:col-span-2" />
             <div class="sm:col-span-2 flex gap-1.5">
               <select id="ccStatusSel" class="w-full">
                 <option value="1. Ideia">1. Ideia</option>
-                <option value="2. Gravando Processo">2. Gravando Processo</option>
-                <option value="3. Editando">3. Editando</option>
-                <option value="4. Pronto / Postado">4. Pronto / Postado</option>
+                <option value="2. Produção">2. Produção</option>
+                <option value="3. Edição">3. Edição</option>
+                <option value="4. Publicado">4. Publicado</option>
               </select>
-              <button onclick="addConteudoItem()" class="btn-primary px-3 py-1.5 rounded-lg text-xs shrink-0">+ Post</button>
+              <button onclick="addConteudoItem()" class="btn-primary px-3 py-1.5 rounded-lg text-xs shrink-0">+</button>
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <input id="ccEditorInp" type="text" placeholder="Quem Edita" class="sm:col-span-3" />
-            <input id="ccNotasInp" type="text" placeholder="Notas / roteiro" class="sm:col-span-9" />
+            <input id="ccEditorInp" type="text" placeholder="Responsável" class="sm:col-span-3" />
+            <input id="ccNotasInp" type="text" placeholder="Notas" class="sm:col-span-9" />
           </div>
         </div>
-
         <div id="conteudoCalendarWrap" class="surface p-4 space-y-3">
           <div class="flex items-center justify-between">
             <button onclick="shiftConteudoMonth(-1)" class="btn-ghost px-2.5 py-1 rounded-lg text-xs">‹ Anterior</button>
@@ -506,53 +435,36 @@
           </div>
           <div id="ccMonthGrid" class="grid grid-cols-7 gap-1.5"></div>
         </div>
-
         <div id="conteudoTableWrap" class="hidden surface p-4 overflow-x-auto">
           <table class="w-full text-left">
             <thead class="border-b border-slate-800 text-slate-400 text-[11px]">
-              <tr>
-                <th class="py-1.5">Título / Gancho do Vídeo</th>
-                <th class="py-1.5">Data Postagem</th>
-                <th class="py-1.5">Formato</th>
-                <th class="py-1.5">Produção 3D &amp; Peças</th>
-                <th class="py-1.5">Quem Edita</th>
-                <th class="py-1.5">Status do Vídeo</th>
-                <th class="py-1.5 text-center">×</th>
-              </tr>
+              <tr><th class="py-1.5">Título</th><th class="py-1.5">Data</th><th class="py-1.5">Formato</th><th class="py-1.5">Item</th><th class="py-1.5">Responsável</th><th class="py-1.5">Status</th><th class="py-1.5 text-center">×</th></tr>
             </thead>
             <tbody id="tbodyCalendarioConteudo" class="divide-y divide-slate-800/80"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- 3. TAREFAS GERAIS -->
       <div id="notion-sub-tarefas" class="hidden space-y-4 text-xs">
         <div class="surface p-4 space-y-3">
-          <h3 class="text-sm font-extrabold text-white border-b border-slate-800 pb-2">Tarefas Gerais</h3>
+          <h3 class="text-sm font-extrabold text-white border-b border-slate-800 pb-2">Tarefas</h3>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <input id="tgNameInp" type="text" placeholder="Name" class="sm:col-span-4" />
+            <input id="tgNameInp" type="text" placeholder="Tarefa" class="sm:col-span-4" />
             <input id="tgDateInp" type="date" class="sm:col-span-2" />
-            <input id="tgPersonInp" type="text" placeholder="Person" class="sm:col-span-3" />
+            <input id="tgPersonInp" type="text" placeholder="Responsável" class="sm:col-span-3" />
             <div class="sm:col-span-3 flex gap-1.5">
               <select id="tgStatusSel" class="w-full">
-                <option value="Não Feito">Não Feito</option>
+                <option value="Pendente">Pendente</option>
                 <option value="Em Andamento">Em Andamento</option>
-                <option value="Feito">Feito</option>
+                <option value="Concluída">Concluída</option>
               </select>
-              <button onclick="addTarefaGeral()" class="btn-primary px-3 py-1.5 rounded-lg text-xs shrink-0">+ Tarefa</button>
+              <button onclick="addTarefaGeral()" class="btn-primary px-3 py-1.5 rounded-lg text-xs shrink-0">+</button>
             </div>
           </div>
-
           <div class="overflow-x-auto">
             <table class="w-full text-left">
               <thead class="border-b border-slate-800 text-slate-400 text-[11px]">
-                <tr>
-                  <th class="py-1.5">Name</th>
-                  <th class="py-1.5">Date</th>
-                  <th class="py-1.5">Person</th>
-                  <th class="py-1.5">Status</th>
-                  <th class="py-1.5 text-center">×</th>
-                </tr>
+                <tr><th class="py-1.5">Tarefa</th><th class="py-1.5">Data</th><th class="py-1.5">Responsável</th><th class="py-1.5">Status</th><th class="py-1.5 text-center">×</th></tr>
               </thead>
               <tbody id="tbodyTarefasGerais" class="divide-y divide-slate-800/80"></tbody>
             </table>
@@ -560,10 +472,9 @@
         </div>
       </div>
 
-      <!-- 4. IDEIAS SOLTAS.CSV -->
       <div id="notion-sub-ideias" class="hidden space-y-4 text-xs">
         <div class="surface p-4 space-y-3">
-          <h3 class="text-sm font-extrabold text-white border-b border-slate-800 pb-2">Ideias soltas.csv</h3>
+          <h3 class="text-sm font-extrabold text-white border-b border-slate-800 pb-2">Ideias</h3>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
             <input id="idNomeInp" type="text" placeholder="Ideia" class="sm:col-span-3" />
             <input id="idDataInp" type="date" class="sm:col-span-2" />
@@ -571,23 +482,16 @@
             <div class="sm:col-span-3 flex gap-1.5">
               <select id="idTipoSel" class="w-full">
                 <option value="Peça">Peça</option>
-                <option value="Vídeo">Vídeo</option>
+                <option value="Conteúdo">Conteúdo</option>
                 <option value="Produto">Produto</option>
               </select>
-              <button onclick="addIdeiaSolta()" class="btn-primary px-3 py-1.5 rounded-lg text-xs shrink-0">+ Ideia</button>
+              <button onclick="addIdeiaSolta()" class="btn-primary px-3 py-1.5 rounded-lg text-xs shrink-0">+</button>
             </div>
           </div>
-
           <div class="overflow-x-auto">
             <table class="w-full text-left">
               <thead class="border-b border-slate-800 text-slate-400 text-[11px]">
-                <tr>
-                  <th class="py-1.5">Ideia</th>
-                  <th class="py-1.5">Data adicionada</th>
-                  <th class="py-1.5">Notas</th>
-                  <th class="py-1.5">Tipo</th>
-                  <th class="py-1.5 text-center">×</th>
-                </tr>
+                <tr><th class="py-1.5">Ideia</th><th class="py-1.5">Data</th><th class="py-1.5">Notas</th><th class="py-1.5">Tipo</th><th class="py-1.5 text-center">×</th></tr>
               </thead>
               <tbody id="tbodyIdeiasSoltas" class="divide-y divide-slate-800/80"></tbody>
             </table>
@@ -596,132 +500,68 @@
       </div>
     </section>
 
-    <!-- ================================================================== -->
-    <!-- ABA 3: ORÇAMENTO 3D, PEDIDOS (COM TROCA DE STATUS) & ESTOQUE       -->
-    <!-- ================================================================== -->
+    <!-- ABA 3 -->
     <section id="sec-orcamento" class="hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="surface p-4 lg:col-span-7 space-y-3 text-xs">
           <div class="border-b border-slate-800 pb-2">
-            <h2 class="text-sm font-extrabold text-white">Calculadora de Orçamento 3D &amp; Registro de Produção</h2>
-            <p class="text-[11px] text-slate-400">Idealização R$ 80/h • Modelagem R$ 80/h • Acabamento R$ 50/h • Pintura R$ 80/h • Laser R$ 2/min • Frete R$ 15</p>
+            <h2 class="text-sm font-extrabold text-white">Calculadora de Orçamento &amp; Produção</h2>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div><label class="block text-slate-400 mb-1">Item / Projeto</label><input id="orcPecaInp" type="text" value="Item 3D" class="w-full" oninput="calcOrcamento3D()" /></div>
             <div>
-              <label class="block text-slate-400 mb-1">Projeto / Peça</label>
-              <input id="orcPecaInp" type="text" value="Diorama Custom Keycap" class="w-full" oninput="calcOrcamento3D()" />
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Impressora / Processo</label>
+              <label class="block text-slate-400 mb-1">Equipamento / Processo</label>
               <select id="orcMaquinaSel" class="w-full" onchange="calcOrcamento3D()">
-                <option value="CR10S">Creality CR-10S (Setup R$ 20 + R$ 1,20/h)</option>
-                <option value="BambuA1">Bambu Lab A1 Combo (Setup R$ 20 + R$ 1,50/h)</option>
-                <option value="Mars4Ultra">Elegoo Mars 4 Ultra 9K (Setup R$ 30 + R$ 5,10/h)</option>
-                <option value="LaserMDF">Corte Laser Sesc / MDF (R$ 2,00/min)</option>
+                <option value="FDM_A">Impressora FDM A</option>
+                <option value="FDM_B">Impressora FDM B</option>
+                <option value="RESINA">Impressora Resina</option>
+                <option value="LASER">Corte / Gravação</option>
               </select>
             </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Material do Estoque</label>
-              <select id="orcMaterialSel" class="w-full" onchange="calcOrcamento3D()"></select>
-            </div>
-
-            <div>
-              <label class="block text-slate-400 mb-1">Peso da Peça (gramas)</label>
-              <input id="orcPesoInp" type="number" step="1" value="83" class="w-full mono" oninput="calcOrcamento3D()" />
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Horas Impressão / Min Laser</label>
-              <input id="orcHorasImpInp" type="number" step="0.25" value="1.5" class="w-full mono" oninput="calcOrcamento3D()" />
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Taxa de Falha (%)</label>
-              <input id="orcFalhaInp" type="number" step="1" value="10" class="w-full mono" oninput="calcOrcamento3D()" />
-            </div>
-
-            <div>
-              <label class="block text-slate-400 mb-1">Idealização (h • R$ 80/h)</label>
-              <input id="orcIdealInp" type="number" step="0.25" value="1.0" class="w-full mono" oninput="calcOrcamento3D()" />
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Modelagem 3D (h • R$ 80/h)</label>
-              <input id="orcModelInp" type="number" step="0.25" value="1.0" class="w-full mono" oninput="calcOrcamento3D()" />
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Acabamento (h • R$ 50/h)</label>
-              <input id="orcAcabInp" type="number" step="0.25" value="1.0" class="w-full mono" oninput="calcOrcamento3D()" />
-            </div>
-
-            <div>
-              <label class="block text-slate-400 mb-1">Pintura (h • R$ 80/h)</label>
-              <input id="orcPintInp" type="number" step="0.25" value="1.0" class="w-full mono" oninput="calcOrcamento3D()" />
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Margem de Lucro (%)</label>
-              <input id="orcMargemInp" type="number" step="5" value="30" class="w-full mono" oninput="calcOrcamento3D()" />
-            </div>
-            <div class="flex items-end">
-              <label class="flex items-center gap-2 text-slate-300 pb-1.5 cursor-pointer">
-                <input id="orcFreteChk" type="checkbox" onchange="calcOrcamento3D()" />
-                <span>Incluir Envio Correios (+R$ 15)</span>
-              </label>
-            </div>
+            <div><label class="block text-slate-400 mb-1">Material</label><select id="orcMaterialSel" class="w-full" onchange="calcOrcamento3D()"></select></div>
+            <div><label class="block text-slate-400 mb-1">Peso (g)</label><input id="orcPesoInp" type="number" step="1" value="50" class="w-full mono" oninput="calcOrcamento3D()" /></div>
+            <div><label class="block text-slate-400 mb-1">Horas / Tempo</label><input id="orcHorasImpInp" type="number" step="0.25" value="1" class="w-full mono" oninput="calcOrcamento3D()" /></div>
+            <div><label class="block text-slate-400 mb-1">Margem Falha (%)</label><input id="orcFalhaInp" type="number" step="1" value="10" class="w-full mono" oninput="calcOrcamento3D()" /></div>
+            <div><label class="block text-slate-400 mb-1">Etapa 1 (h)</label><input id="orcIdealInp" type="number" step="0.25" value="0" class="w-full mono" oninput="calcOrcamento3D()" /></div>
+            <div><label class="block text-slate-400 mb-1">Etapa 2 (h)</label><input id="orcModelInp" type="number" step="0.25" value="0" class="w-full mono" oninput="calcOrcamento3D()" /></div>
+            <div><label class="block text-slate-400 mb-1">Etapa 3 (h)</label><input id="orcAcabInp" type="number" step="0.25" value="0" class="w-full mono" oninput="calcOrcamento3D()" /></div>
+            <div><label class="block text-slate-400 mb-1">Etapa 4 (h)</label><input id="orcPintInp" type="number" step="0.25" value="0" class="w-full mono" oninput="calcOrcamento3D()" /></div>
+            <div><label class="block text-slate-400 mb-1">Margem Lucro (%)</label><input id="orcMargemInp" type="number" step="5" value="30" class="w-full mono" oninput="calcOrcamento3D()" /></div>
+            <div class="flex items-end"><label class="flex items-center gap-2 text-slate-300 pb-1.5 cursor-pointer"><input id="orcFreteChk" type="checkbox" onchange="calcOrcamento3D()" /><span>Incluir Envio (+R$ 15)</span></label></div>
           </div>
-
           <div class="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
             <span id="orcActionFeedback" class="text-[11px] font-semibold text-emerald-400"></span>
             <div class="flex flex-wrap gap-2">
-              <button onclick="registrarImpressao3D('OK')" class="btn-emerald px-3 py-1.5 rounded-lg text-xs">
-                Registrar Impressão OK &amp; Abater Estoque
-              </button>
-              <button onclick="registrarImpressao3D('PERDIDO')" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs">
-                Registrar Perda / Falha
-              </button>
-              <button onclick="enviarOrcamentoParaPedidos()" class="btn-primary px-3 py-1.5 rounded-lg text-xs">
-                Adicionar aos Pedidos
-              </button>
+              <button onclick="registrarImpressao3D('OK')" class="btn-emerald px-3 py-1.5 rounded-lg text-xs">Registrar OK &amp; Abater</button>
+              <button onclick="registrarImpressao3D('PERDIDO')" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs">Registrar Falha</button>
+              <button onclick="enviarOrcamentoParaPedidos()" class="btn-primary px-3 py-1.5 rounded-lg text-xs">Adicionar a Pedidos</button>
             </div>
           </div>
         </div>
-
         <div class="surface p-4 lg:col-span-5 flex flex-col justify-between space-y-3 text-xs">
           <div>
-            <h3 class="text-sm font-extrabold text-white border-b border-slate-800 pb-2 mb-2">Composição do Preço &amp; Rateio Vinicius / Julia</h3>
+            <h3 class="text-sm font-extrabold text-white border-b border-slate-800 pb-2 mb-2">Composição &amp; Rateio</h3>
             <div id="orcResumoBox" class="space-y-1.5"></div>
           </div>
-          <div class="h-44 pt-2 border-t border-slate-800">
-            <canvas id="chartComposicaoOrcamento"></canvas>
-          </div>
+          <div class="h-44 pt-2 border-t border-slate-800"><canvas id="chartComposicaoOrcamento"></canvas></div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
         <div class="surface p-4 lg:col-span-6 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
-            <div>
-              <h3 class="text-sm font-extrabold text-white">Estoque de Filamentos &amp; Resinas</h3>
-              <span class="text-[11px] text-slate-400">Propriedade atual: 100% Vinicius</span>
-            </div>
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h3 class="text-sm font-extrabold text-white">Estoque de Materiais</h3>
             <span id="lblTotalEstoqueBRL" class="mono font-bold text-emerald-400">R$ 0,00</span>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-            <input id="novoMatNomeInp" type="text" placeholder="Novo material / marca" class="sm:col-span-2" />
+            <input id="novoMatNomeInp" type="text" placeholder="Material" class="sm:col-span-2" />
             <input id="novoMatPrecoInp" type="number" step="0.01" placeholder="R$/kg" class="mono" />
             <button onclick="adicionarMaterialEstoque()" class="btn-ghost px-2.5 py-1 rounded-lg text-xs">+ Material</button>
           </div>
-
           <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left">
+            <table class="w-full text-left">
               <thead class="border-b border-slate-800 text-slate-400 text-[11px]">
-                <tr>
-                  <th class="py-1.5">Material / Marca</th>
-                  <th class="py-1.5 text-right">R$/kg</th>
-                  <th class="py-1.5 text-right">Usado</th>
-                  <th class="py-1.5 text-right">Saldo (kg)</th>
-                  <th class="py-1.5 text-right">Valor</th>
-                  <th class="py-1.5 text-center">+1kg</th>
-                </tr>
+                <tr><th class="py-1.5">Material</th><th class="py-1.5 text-right">R$/kg</th><th class="py-1.5 text-right">Usado</th><th class="py-1.5 text-right">Saldo</th><th class="py-1.5 text-right">Valor</th><th class="py-1.5 text-center">+1kg</th></tr>
               </thead>
               <tbody id="tbodyEstoque3D" class="divide-y divide-slate-800/80"></tbody>
             </table>
@@ -730,22 +570,13 @@
 
         <div class="surface p-4 lg:col-span-6 space-y-3">
           <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-            <div>
-              <h3 class="text-sm font-extrabold text-white">Registro de Impressões, Perdas &amp; Pedidos</h3>
-              <span class="text-[11px] text-slate-400">Ao marcar pedido como <strong>OK</strong>, você pode lançar a venda direto no Caixa 50/50</span>
-            </div>
+            <h3 class="text-sm font-extrabold text-white">Pedidos &amp; Registros</h3>
             <span id="lblTotalPerdasBRL" class="mono font-bold text-red-400">Perdas: R$ 0,00</span>
           </div>
           <div class="overflow-x-auto max-h-80">
-            <table class="w-full text-xs text-left">
+            <table class="w-full text-left">
               <thead class="border-b border-slate-800 text-slate-400 text-[11px]">
-                <tr>
-                  <th class="py-1.5">Data</th>
-                  <th class="py-1.5">Projeto / Material</th>
-                  <th class="py-1.5 text-right">Peso</th>
-                  <th class="py-1.5 text-center">Status</th>
-                  <th class="py-1.5 text-center">Caixa</th>
-                </tr>
+                <tr><th class="py-1.5">Data</th><th class="py-1.5">Item</th><th class="py-1.5 text-right">Peso</th><th class="py-1.5 text-center">Status</th><th class="py-1.5 text-center">Caixa</th></tr>
               </thead>
               <tbody id="tbodyRegistro3D" class="divide-y divide-slate-800/80"></tbody>
             </table>
@@ -754,111 +585,71 @@
       </div>
     </section>
 
-    <!-- ================================================================== -->
-    <!-- ABA 4: FISCAL, CÓDIGOS NFS-E & TETO MEI                            -->
-    <!-- ================================================================== -->
+    <!-- ABA 4 -->
     <section id="sec-fiscal" class="hidden space-y-5">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
         <div class="surface p-4 space-y-2">
-          <div class="flex justify-between font-bold">
-            <span class="text-white">Faturamento 2026 (9 NFS-e válidas)</span>
-            <span id="mei2026Texto" class="mono text-emerald-400">R$ 46.784,52 / R$ 81.000,00</span>
-          </div>
-          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
-            <div id="mei2026Barra" class="h-full bg-emerald-500" style="width: 57.8%"></div>
-          </div>
+          <div class="flex justify-between font-bold"><span class="text-white">Faturamento Ano Atual</span><span id="mei2026Texto" class="mono text-emerald-400">R$ 0,00 / R$ 0,00</span></div>
+          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden"><div id="mei2026Barra" class="h-full bg-emerald-500" style="width: 0%"></div></div>
           <p id="mei2026Detalhe" class="text-slate-400"></p>
         </div>
-
-        <div class="surface p-4 space-y-2 border-amber-500/40">
-          <div class="flex justify-between font-bold">
-            <span class="text-white">Projeção 2027 (Pré-CLT 2028)</span>
-            <span id="mei2027Texto" class="mono text-amber-300">R$ 72.000,00+ / R$ 81.000,00</span>
-          </div>
-          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
-            <div id="mei2027Barra" class="h-full bg-amber-500" style="width: 88.9%"></div>
-          </div>
-          <p class="text-slate-400">12 meses de R$ 6.000 consomem 88,9% do teto MEI. Evite virar ME antes da CLT de 2028 salvo se ultrapassar com margem.</p>
+        <div class="surface p-4 space-y-2">
+          <div class="flex justify-between font-bold"><span class="text-white">Projeção Próximo Período</span><span id="mei2027Texto" class="mono text-amber-300">R$ 0,00 / R$ 0,00</span></div>
+          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden"><div id="mei2027Barra" class="h-full bg-amber-500" style="width: 0%"></div></div>
+          <p class="text-slate-400">Parâmetros carregados da planilha ou configurados localmente.</p>
         </div>
       </div>
 
       <div class="surface p-4 space-y-3 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
-          <div>
-            <h3 class="text-sm font-extrabold text-white">Cola Rápida para o Emissor Nacional NFS-e (Códigos, CNPJs &amp; Tributação)</h3>
-            <p class="text-[11px] text-slate-400">Clique em copiar para colar direto no portal da NFS-e sem decorar códigos</p>
-          </div>
+          <h3 class="text-sm font-extrabold text-white">Modelos de Descrição de Nota</h3>
           <select id="selTemplateNF" onchange="applyTemplateNF()"></select>
         </div>
-
         <div id="nfCodesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
-
         <div class="pt-3 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-          <div>
-            <label class="block text-slate-400 mb-1">Período / Competência</label>
-            <input id="nfPeriodoInp" type="text" placeholder="Ex: Dezembro/2026 ou 06/11/2026" class="w-full" oninput="applyTemplateNF()" />
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Evento / Serviço Específico</label>
-            <input id="nfServicoInp" type="text" placeholder="Ex: HC03.26 ou Impressão 3D" class="w-full" oninput="applyTemplateNF()" />
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Valor da Nota (R$)</label>
-            <input id="nfValorInp" type="number" step="0.01" placeholder="6000.00" class="w-full mono" />
-          </div>
+          <div><label class="block text-slate-400 mb-1">Período</label><input id="nfPeriodoInp" type="text" placeholder="Competência" class="w-full" oninput="applyTemplateNF()" /></div>
+          <div><label class="block text-slate-400 mb-1">Serviço</label><input id="nfServicoInp" type="text" placeholder="Descrição do serviço" class="w-full" oninput="applyTemplateNF()" /></div>
+          <div><label class="block text-slate-400 mb-1">Valor (R$)</label><input id="nfValorInp" type="number" step="0.01" placeholder="0.00" class="w-full mono" /></div>
           <div class="flex items-end gap-1.5">
-            <button onclick="copyNfDescription()" class="btn-ghost px-3 py-1.5 rounded-lg text-xs flex-1">Copiar Descrição</button>
-            <button onclick="registrarNotaEmitida()" class="btn-emerald px-3 py-1.5 rounded-lg text-xs flex-1">Marcar Emitida</button>
+            <button onclick="copyNfDescription()" class="btn-ghost px-3 py-1.5 rounded-lg text-xs flex-1">Copiar</button>
+            <button onclick="registrarNotaEmitida()" class="btn-emerald px-3 py-1.5 rounded-lg text-xs flex-1">Registrar</button>
           </div>
         </div>
-
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <label class="text-slate-400">Descrição Montada:</label>
-          <button onclick="saveCurrentAsRecurringTemplate()" class="btn-ghost px-2.5 py-1 rounded-lg text-[11px]">
-            + Salvar como Template Recorrente
-          </button>
+          <label class="text-slate-400">Texto da Nota:</label>
+          <button onclick="saveCurrentAsRecurringTemplate()" class="btn-ghost px-2.5 py-1 rounded-lg text-[11px]">+ Salvar Modelo</button>
         </div>
         <textarea id="nfDescTextarea" rows="2" class="w-full mono text-xs"></textarea>
-
         <div class="overflow-x-auto max-h-56">
-          <table class="w-full text-xs text-left">
+          <table class="w-full text-left">
             <thead class="border-b border-slate-800 text-slate-400 text-[11px]">
-              <tr>
-                <th class="py-1.5">Nº</th>
-                <th class="py-1.5">Emissão</th>
-                <th class="py-1.5">Modelo</th>
-                <th class="py-1.5">Descrição</th>
-                <th class="py-1.5 text-right">Valor</th>
-              </tr>
+              <tr><th class="py-1.5">Ref</th><th class="py-1.5">Data</th><th class="py-1.5">Modelo</th><th class="py-1.5">Descrição</th><th class="py-1.5 text-right">Valor</th></tr>
             </thead>
             <tbody id="tbodyNotasMEI" class="divide-y divide-slate-800/80"></tbody>
           </table>
         </div>
       </div>
     </section>
-
   </main>
 
-  <!-- MODAL GEMINI IA -->
   <div id="modalGemini" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
     <div class="surface max-w-lg w-full p-5 space-y-3 text-xs">
       <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-        <h3 class="text-sm font-extrabold text-white">Consultor Estratégico Dungeon Co. • Gemini Studio</h3>
+        <h3 class="text-sm font-extrabold text-white">Consultor • Gemini Studio</h3>
         <button onclick="document.getElementById('modalGemini').classList.add('hidden')" class="btn-ghost px-2 py-0.5 rounded">×</button>
       </div>
       <div>
-        <label class="block text-slate-400 mb-1">Gemini API Key</label>
+        <label class="block text-slate-400 mb-1">Gemini API Key (salva apenas neste navegador)</label>
         <input id="inpGeminiKey" type="password" class="w-full mono" />
       </div>
       <div class="flex gap-2">
         <button onclick="saveGeminiKey()" class="btn-ghost px-3 py-1.5 rounded-lg">Salvar Key</button>
-        <button onclick="askGeminiConsultant()" class="btn-primary px-3.5 py-1.5 rounded-lg">Analisar Marca, Caixa &amp; MEI</button>
+        <button onclick="askGeminiConsultant()" class="btn-primary px-3.5 py-1.5 rounded-lg">Analisar</button>
       </div>
       <div id="geminiResultBox" class="hidden surface-alt p-3 text-slate-200 whitespace-pre-line leading-relaxed max-h-60 overflow-y-auto"></div>
     </div>
   </div>
 
-  <!-- MODAL CONEXÃO APPS SCRIPT (/exec) -->
   <div id="modalSheets" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
     <div class="surface max-w-md w-full p-5 space-y-3 text-xs">
       <div class="flex justify-between items-center border-b border-slate-800 pb-2">
@@ -870,13 +661,13 @@
         <input id="inpExecUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" class="w-full mono" />
       </div>
       <div class="flex gap-2 justify-end">
-        <button onclick="saveExecUrl()" class="btn-primary px-3.5 py-1.5 rounded-lg">Salvar &amp; Sincronizar</button>
+        <button onclick="saveExecUrl()" class="btn-primary px-3.5 py-1.5 rounded-lg">Salvar</button>
       </div>
     </div>
   </div>
 
   <script>
-    const STATE_KEY = 'dungeon_co_brand_os_v3';
+    const STATE_KEY = 'dungeon_co_sanitized_v1';
     const THEME_KEY = 'dungeon_mei_theme_mode';
     const EXEC_URL_KEY = 'dungeon_mei_exec_url';
     const GEMINI_KEY_STORAGE = 'dungeon_mei_gemini_key';
@@ -900,109 +691,59 @@
       renderChartsOnly();
     }
 
+    // Estrutura neutra sem dados pessoais, saldos reais, CNPJs ou chaves embutidas
     const DEFAULT_DATA = {
-      interCC: 8.25,
-      interCDB: 537.83,
-      baseViniCaixa: 546.08,
+      interCC: 0,
+      interCDB: 0,
+      baseViniCaixa: 0,
       pctInsumos: 30,
       pctEquip: 20,
       pctCaixa: 15,
       notionSubtab: 'bancada',
       bancadaView: 'KANBAN',
       conteudoView: 'CALENDAR',
-      lancamentos: [
-        { id: 'lx1', data: '2026-12-10', centro: 'VINI_100', canal: 'Saldo Base', tipo: 'ENTRADA', desc: 'Saldo Base Inter PJ (CC R$ 8,25 + CDB R$ 537,83 — 100% Vinicius)', valor: 546.08 }
-      ],
-      bancadaPintura: [{"id": "bp-1", "peca": "Zombicide #01 — Zumbi Lerdo (Treino Base e Wash)", "cliente": "—", "destino": "Portfólio / Conteúdo", "etapa": "2. Primer", "prazo": "2026-12-17", "preco": "", "notas": "Treino de base e wash para inaugurar a série de pintura na bancada."}, {"id": "bp-2", "peca": "Zombicide #02 — Zumbi Veloz (Treino Contraste)", "cliente": "—", "destino": "Portfólio / Conteúdo", "etapa": "Em Espera", "prazo": "2026-12-22", "preco": "", "notas": "Treino de contraste após conclusão do Zumbi Lerdo."}, {"id": "bp-3", "peca": "Zombicide #03 — Zumbi Pesado (Treino Volume/Luz)", "cliente": "—", "destino": "Portfólio / Conteúdo", "etapa": "Em Espera", "prazo": "2026-12-27", "preco": "", "notas": "Treino de volume e luz na miniatura de zumbi pesado."}, {"id": "bp-4", "peca": "Zombicide #04 — Personagem Principal", "cliente": "—", "destino": "Portfólio / Conteúdo", "etapa": "Em Espera", "prazo": "2027-03-01", "preco": "", "notas": "Pintura do personagem principal de Zombicide."}, {"id": "bp-5", "peca": "Escultura Frieren (Lixamento, Frestas e Primer)", "cliente": "—", "destino": "Portfólio / Conteúdo", "etapa": "Em Espera", "prazo": "2027-09-01", "preco": "", "notas": "Preparação de superfície, remoção de suportes/marcas, frestas e primer."}, {"id": "bp-6", "peca": "Keycap Autoral Dungeon Co. #01", "cliente": "Definir após teste", "destino": "Estoque Pronta-Entrega", "etapa": "Em Espera", "prazo": "2027-12-01", "preco": "", "notas": "Primeiro keycap autoral da Dungeon Co. voltado a pronta-entrega após testes."}, {"id": "bp-7", "peca": "Escultura Frieren (Pintura Oficial e Verniz)", "cliente": "Abrir 3 vagas em Fev", "destino": "Portfólio / Conteúdo", "etapa": "Em Espera", "prazo": "2027-01-23", "preco": "", "notas": "Pintura oficial e acabamento em verniz; avaliar abertura de 3 vagas em fevereiro."}, {"id": "bp-8", "peca": "Mini Diorama Autoral #01", "cliente": "Definir após teste", "destino": "Estoque Pronta-Entrega", "etapa": "Em Espera", "prazo": "2027-01-26", "preco": "", "notas": "Mini diorama autoral para pronta-entrega após validação de testes."}],
-      calendarioConteudo: [{"id": "cc-1", "titulo": "Zumbi Pesado: início ao fim (eu posso ver as caracteristicas dos zumbies)", "dataPostagem": "2026-12-27", "formato": "Vídeo Curto (Reels/TikTok/Shorts)", "producao3d": "Zombicide #03 — Zumbi Pesado (Treino Volume/Luz)", "quemEdita": "", "status": "1. Ideia", "notas": "Registro do início ao fim destacando características do zumbi pesado."}, {"id": "cc-2", "titulo": "Evoluindo na pintura: Zumbi Veloz em detalhes", "dataPostagem": "2026-12-29", "formato": "Vídeo Curto (Reels/TikTok/Shorts)", "producao3d": "Zombicide #02 — Zumbi Veloz (Treino Contraste)", "quemEdita": "", "status": "1. Ideia", "notas": "Detalhamento da evolução de pintura no Zumbi Veloz."}, {"id": "cc-3", "titulo": "Fatiamento e impressão da Frieren na resina (Tirando as suportes)", "dataPostagem": "2026-12-30", "formato": "Vídeo Curto (Reels/TikTok/Shorts)", "producao3d": "Escultura Frieren (Lixamento, Frestas e Primer)", "quemEdita": "", "status": "1. Ideia", "notas": "Fatiamento, impressão em resina e remoção de suportes."}, {"id": "cc-4", "titulo": "Pintando meu 1º Zumbi Lerdo (Iniciando uma série, início ao fim narrado)", "dataPostagem": "2027-01-05", "formato": "Vídeo Curto (Reels/TikTok/Shorts)", "producao3d": "Zombicide #01 — Zumbi Lerdo (Treino Base e Wash)", "quemEdita": "", "status": "2. Gravando Processo", "notas": "Abertura da série narrada do início ao fim."}, {"id": "cc-5", "titulo": "Fotos Zumbi Lerdo", "dataPostagem": "2027-01-07", "formato": "Carrocel", "producao3d": "Zombicide #01 — Zumbi Lerdo (Treino Base e Wash)", "quemEdita": "", "status": "1. Ideia", "notas": "Carrossel de fotos da peça finalizada."}, {"id": "cc-6", "titulo": "Criando nosso 1º Keycap autoral da Dungeon Co.", "dataPostagem": "2027-01-13", "formato": "Vídeo Curto (Reels/TikTok/Shorts)", "producao3d": "Keycap Autoral Dungeon Co. #01", "quemEdita": "", "status": "1. Ideia", "notas": "Processo de criação do primeiro keycap autoral."}, {"id": "cc-7", "titulo": "Diário de Pintura: Pele e olhos da Frieren", "dataPostagem": "2027-01-18", "formato": "Vídeo Curto (Reels/TikTok/Shorts)", "producao3d": "Escultura Frieren (Pintura Oficial e Verniz)", "quemEdita": "", "status": "1. Ideia", "notas": "Diário focado em pele e olhos."}, {"id": "cc-8", "titulo": "Revelação Oficial: Frieren finalizada em 360°", "dataPostagem": "2027-01-28", "formato": "Vídeo Curto (Reels/TikTok/Shorts)", "producao3d": "Escultura Frieren (Pintura Oficial e Verniz)", "quemEdita": "", "status": "1. Ideia", "notas": "Giro 360° da escultura finalizada."}, {"id": "cc-9", "titulo": "Pintando o Personagem Principal de Zombicide", "dataPostagem": "2027-03-01", "formato": "Vídeo Curto (Reels/TikTok/Shorts)", "producao3d": "Zombicide #04 — Personagem Principal", "quemEdita": "", "status": "1. Ideia", "notas": "Processo de pintura do personagem principal."}, {"id": "cc-10", "titulo": "Making Of Completo: Pintando a Frieren passo a passo", "dataPostagem": "2027-07-02", "formato": "Vídeo Longo (YouTube)", "producao3d": "Escultura Frieren (Pintura Oficial e Verniz)", "quemEdita": "", "status": "1. Ideia", "notas": "Compilado longo completo para o YouTube."}, {"id": "cc-11", "titulo": "Fotos Zumbi Veloz na bancada", "dataPostagem": "", "formato": "Carrocel", "producao3d": "Zombicide #02 — Zumbi Veloz (Treino Contraste)", "quemEdita": "", "status": "1. Ideia", "notas": "Registro fotográfico na bancada."}, {"id": "cc-12", "titulo": "Processo de Acabamento Frierem e montando (e primer?)", "dataPostagem": "", "formato": "Vídeo Curto (Reels/TikTok/Shorts)", "producao3d": "Escultura Frieren (Lixamento, Frestas e Primer)", "quemEdita": "", "status": "1. Ideia", "notas": "Montagem e primer da escultura."}, {"id": "cc-13", "titulo": "Fotos Frieren", "dataPostagem": "", "formato": "Carrocel", "producao3d": "Escultura Frieren (Pintura Oficial e Verniz)", "quemEdita": "", "status": "1. Ideia", "notas": "Galeria de fotos da Frieren."}, {"id": "cc-14", "titulo": "Diário de Pintura: Roupas e detalhes finais", "dataPostagem": "", "formato": "Vídeo Curto (Reels/TikTok/Shorts)", "producao3d": "Escultura Frieren (Pintura Oficial e Verniz)", "quemEdita": "", "status": "1. Ideia", "notas": "Acabamento de roupas e detalhes finais."}],
-      tarefasGerais: [{"id": "tg-1", "name": "Trocar Cartões de memória", "date": "2026-12-11", "person": "Julia Santos Barbosa, Vinicius Omatsu", "status": "Não Feito"}, {"id": "tg-2", "name": "Criar E-mail Dungeons Co.", "date": "2026-12-14", "person": "Julia Santos Barbosa", "status": "Não Feito"}, {"id": "tg-3", "name": "Criar Instagram", "date": "2026-12-15", "person": "Julia Santos Barbosa", "status": "Não Feito"}, {"id": "tg-4", "name": "Criar Tiktok", "date": "2026-12-15", "person": "Julia Santos Barbosa", "status": "Não Feito"}, {"id": "tg-5", "name": "Criar Canal Youtube", "date": "2026-12-15", "person": "Julia Santos Barbosa", "status": "Não Feito"}],
-      ideiasSoltas: [{"id": "id-1", "ideia": "Booknook temático", "dataAdicionada": "", "notas": "Explorar como primeira linha de booknooks", "tipo": "Peça"}, {"id": "id-2", "ideia": "Vídeo comparando tintas testadas", "dataAdicionada": "", "notas": "Mostrar processo de escolha da tinta custo-benefício", "tipo": "Vídeo"}],
+      lancamentos: [],
+      bancadaPintura: [],
+      calendarioConteudo: [],
+      tarefasGerais: [],
+      ideiasSoltas: [],
       estoque3D: [
-        { id: 'e1', nome: 'PETG Preto - MasterPrint', precoKg: 74.90, inicialKg: 1.0, usadoKg: 0.0 },
-        { id: 'e2', nome: 'PETG Branco - MasterPrint', precoKg: 76.90, inicialKg: 1.0, usadoKg: 0.120 },
-        { id: 'e3', nome: 'PETG Transparente - MasterPrint', precoKg: 82.90, inicialKg: 1.0, usadoKg: 0.083 },
-        { id: 'e4', nome: 'PLA Branco - Voolt3D', precoKg: 68.00, inicialKg: 1.0, usadoKg: 0.0 },
-        { id: 'e5', nome: 'Resina Water Washable Cinza - Elegoo', precoKg: 162.02, inicialKg: 1.0, usadoKg: 0.0 },
-        { id: 'e6', nome: 'Resina ABS-Like Cinza - Elegoo', precoKg: 195.00, inicialKg: 1.0, usadoKg: 0.0 },
-        { id: 'e7', nome: 'ABS Cinza - Cotrim', precoKg: 50.00, inicialKg: 1.0, usadoKg: 0.0 }
+        { id: 'mat-1', nome: 'Filamento Padrão A', precoKg: 0, inicialKg: 0, usadoKg: 0 },
+        { id: 'mat-2', nome: 'Resina Padrão B', precoKg: 0, inicialKg: 0, usadoKg: 0 }
       ],
-      registros3D: [
-        { id: 'r1', data: '2026-01-05', projeto: 'Projeto Teste (CR10S)', matIdx: 2, pesoG: 83, custoMat: 6.88, precoVenda: 0, status: 'OK', estoqueAbatido: true, lancadoCaixa: false },
-        { id: 'r2', data: '2026-01-05', projeto: 'Projeto Teste (Mars 4 Ultra)', matIdx: 1, pesoG: 120, custoMat: 9.23, precoVenda: 0, status: 'PERDIDO', estoqueAbatido: true, lancadoCaixa: false }
-      ],
-      tetoMEI: 81000.00,
-      faturado2026: 46784.52,
-      projecao2027Base: 72000.00,
+      registros3D: [],
+      tetoMEI: 81000,
+      faturado2026: 0,
+      projecao2027Base: 0,
       templatesNF: [
         {
-          id: 'tpl-inteli-mensal',
-          nome: 'Inteli — Assistência de Docência (Mensal)',
-          tomadorNome: 'INSTITUTO BRASILEIRO DE TECNOLOGIA E CIENCIA DA COMPUTACAO - IBTCC',
-          tomadorCnpj: '35.078.331/0001-29',
-          tomadorCep: '05.508-901',
-          tomadorEndereco: 'PROFESSOR ALMEIDA PRADO, 532, EDIF PREDIO 5, BUTANTA - São Paulo/SP',
-          codTribNacional: '08.02.01',
-          codNBS: '1.2204.10.00',
-          cnae: '8599-6/99 (Outras atividades de ensino não especificadas anteriormente)',
-          issqn: 'Operação Tributável • Não Retido (MEI - DAS fixo)',
-          servico: 'Assistência de Docência',
-          modeloTexto: 'Prestação de serviços de Assistência de Docência referente a {PERIODO}, conforme contrato vigente.'
-        },
-        {
-          id: 'tpl-inteli-exec',
-          nome: 'Inteli EXEC — Workshop / Hackathon',
-          tomadorNome: 'INSTITUTO BRASILEIRO DE TECNOLOGIA E CIENCIA DA COMPUTACAO - IBTCC',
-          tomadorCnpj: '35.078.331/0001-29',
-          tomadorCep: '05.508-901',
-          tomadorEndereco: 'PROFESSOR ALMEIDA PRADO, 532, EDIF PREDIO 5, BUTANTA - São Paulo/SP',
-          codTribNacional: '08.02.01',
-          codNBS: '1.2204.10.00',
-          cnae: '8599-6/99 (Outras atividades de ensino não especificadas anteriormente)',
-          issqn: 'Operação Tributável • Não Retido (MEI - DAS fixo)',
-          servico: 'HC02.26 - Hackathon',
-          modeloTexto: 'Prestação de serviços como professor assistente referente ao evento {SERVICO}, realizado em {PERIODO}.'
-        },
-        {
-          id: 'tpl-dungeon-3d',
-          nome: 'Dungeon Co. — Modelagem / Fabricação Digital 3D',
-          tomadorNome: 'Tomador Pessoa Física / Jurídica (informar CPF/CNPJ)',
-          tomadorCnpj: '56.199.991/0001-38 (CNPJ Prestador MEI)',
-          tomadorCep: '05363-200',
-          tomadorEndereco: 'RUA RAMON BAYEU, 171, VILA NOVA ALBA - São Paulo/SP',
-          codTribNacional: '14.01.01 / 23.01.01',
-          codNBS: '1.1404.10.00',
-          cnae: '7410-2/99 (Atividades de design não especificadas anteriormente)',
-          issqn: 'Operação Tributável • Não Retido (MEI - DAS fixo)',
-          servico: 'Modelagem e Impressão 3D',
-          modeloTexto: 'Prestação de serviços de {SERVICO} (Dungeon Co.) referente a {PERIODO}.'
+          id: 'tpl-padrao',
+          nome: 'Modelo Padrão de Serviço',
+          tomadorNome: 'A preencher conforme emissão',
+          tomadorCnpj: 'A preencher',
+          tomadorCep: 'A preencher',
+          tomadorEndereco: 'A preencher',
+          codTribNacional: 'A preencher',
+          codNBS: 'A preencher',
+          cnae: 'A preencher',
+          issqn: 'Conforme regime aplicável',
+          servico: 'Serviço',
+          modeloTexto: 'Prestação de serviços de {SERVICO} referente a {PERIODO}.'
         }
       ],
-      notas: [
-        { numero: '12', emissao: '26/05/2026', modelo: 'Inteli Mensal', desc: 'Assistência de Docência (21 dias prop. de maio)', valor: 4064.52 },
-        { numero: '13', emissao: '17/06/2026', modelo: 'Inteli Mensal', desc: 'Assistência de Docência (junho)', valor: 6000.00 },
-        { numero: '14', emissao: '13/07/2026', modelo: 'Inteli Mensal', desc: 'Assistência de Docência (julho)', valor: 6000.00 },
-        { numero: '15', emissao: '13/08/2026', modelo: 'Inteli Mensal', desc: 'Assistência de Docência (agosto)', valor: 6000.00 },
-        { numero: '16', emissao: '14/09/2026', modelo: 'Inteli Mensal', desc: 'Assistência de Docência (setembro)', valor: 6000.00 },
-        { numero: '17', emissao: '14/09/2026', modelo: 'Inteli EXEC', desc: 'HC01.26 - Hackathon BTG (21/08/2026)', valor: 4200.00 },
-        { numero: '18', emissao: '14/10/2026', modelo: 'Inteli Mensal', desc: 'Assistência de Docência (outubro)', valor: 6000.00 },
-        { numero: '20', emissao: '13/11/2026', modelo: 'Inteli EXEC', desc: 'HC02.26 - Hackathon Auren (06/11/2026)', valor: 2520.00 },
-        { numero: '21', emissao: '16/11/2026', modelo: 'Inteli Mensal', desc: 'Assistência de Docência (novembro)', valor: 6000.00 }
-      ]
+      notas: []
     };
 
     let data = loadData();
     let charts = {};
-    let activeNotionProjectId = null;
+    let ccCursor = new Date();
 
     function loadData() {
       try {
         const raw = localStorage.getItem(STATE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          const merged = { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...parsed };
-          if (!Array.isArray(merged.estoque3D) || !merged.estoque3D.length) merged.estoque3D = JSON.parse(JSON.stringify(DEFAULT_DATA.estoque3D));
-          if (!Array.isArray(merged.projetosNotion)) merged.projetosNotion = JSON.parse(JSON.stringify(DEFAULT_DATA.projetosNotion));
-          return merged;
+          return { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...parsed };
         }
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_DATA));
@@ -1015,7 +756,7 @@
         fetch(execUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'saveModuleState', payload: { moduleKey: 'dungeon_mei', data } })
+          body: JSON.stringify({ action: 'saveModuleState', payload: { moduleKey: 'dungeon_co', data } })
         }).catch(() => {});
       }
     }
@@ -1070,43 +811,27 @@
     function calcFinancialMetrics() {
       const caixaTotal = (Number(data.interCC) || 0) + (Number(data.interCDB) || 0);
       const baseVini = Math.min(caixaTotal, Math.max(0, Number(data.baseViniCaixa) || 0));
-
-      const dungeonItems = data.lancamentos.filter(l => l.centro === 'DUNGEON_50_50');
-      const receitasDungeon = dungeonItems
-        .filter(l => l.tipo === 'ENTRADA')
-        .reduce((s, l) => s + (Number(l.valor) || 0), 0);
-      const despesasDungeon = dungeonItems
-        .filter(l => l.tipo === 'SAIDA' && l.canal !== 'Repasse Julia')
-        .reduce((s, l) => s + (Number(l.valor) || 0), 0);
-      const repassesJulia = dungeonItems
-        .filter(l => l.tipo === 'SAIDA' && l.canal === 'Repasse Julia')
-        .reduce((s, l) => s + (Number(l.valor) || 0), 0);
-
+      const conjItems = data.lancamentos.filter(l => l.centro === 'CONJUNTO_50_50');
+      const receitasDungeon = conjItems.filter(l => l.tipo === 'ENTRADA').reduce((s, l) => s + (Number(l.valor) || 0), 0);
+      const despesasDungeon = conjItems.filter(l => l.tipo === 'SAIDA' && l.canal !== 'Repasse').reduce((s, l) => s + (Number(l.valor) || 0), 0);
+      const repassesJulia = conjItems.filter(l => l.tipo === 'SAIDA' && l.canal === 'Repasse').reduce((s, l) => s + (Number(l.valor) || 0), 0);
       const lucroLiquidoOperacional = receitasDungeon - despesasDungeon;
       const saldoLiquidoConjunto = lucroLiquidoOperacional - repassesJulia;
       const disponivelPartilha = Math.max(0, Math.min(caixaTotal - baseVini, saldoLiquidoConjunto));
-
       const pctIns = Number(data.pctInsumos) || 0;
       const pctEq = Number(data.pctEquip) || 0;
       const pctCx = Number(data.pctCaixa) || 0;
       const pctLuc = Math.max(0, 100 - pctIns - pctEq - pctCx);
       const cotaPct = pctLuc * 0.5;
-
       const cotaJuliaAReceber = disponivelPartilha * (cotaPct / 100);
       const cotaViniLucro = disponivelPartilha * (cotaPct / 100);
       const totalVini = baseVini + cotaViniLucro;
-
-      return {
-        caixaTotal, baseVini, receitasDungeon, despesasDungeon, repassesJulia,
-        lucroLiquidoOperacional, disponivelPartilha, pctIns, pctEq, pctCx, pctLuc,
-        cotaPct, cotaJuliaAReceber, cotaViniLucro, totalVini
-      };
+      return { caixaTotal, baseVini, receitasDungeon, despesasDungeon, repassesJulia, lucroLiquidoOperacional, pctIns, pctEq, pctCx, pctLuc, cotaPct, cotaJuliaAReceber, cotaViniLucro, totalVini };
     }
 
     function renderAll() {
       hydrateInputs();
       const fin = calcFinancialMetrics();
-
       let saldoEstBRL = 0;
       data.estoque3D.forEach(m => {
         const saldoKg = Math.max(0, (Number(m.inicialKg) || 0) - (Number(m.usadoKg) || 0));
@@ -1115,32 +840,26 @@
       const ativosProjCount = data.bancadaPintura.filter(p => p.etapa !== 'Finalizado').length;
 
       document.getElementById('kpiCaixaTotal').textContent = fmtBRL(fin.caixaTotal);
-      document.getElementById('kpiCaixaDetalhe').textContent = `CC ${fmtBRL(data.interCC)} + CDB ${fmtBRL(data.interCDB)}`;
-
+      document.getElementById('kpiCaixaDetalhe').textContent = `CC ${fmtBRL(data.interCC)} + Reserva ${fmtBRL(data.interCDB)}`;
       document.getElementById('kpiLucroLiquido').textContent = fmtBRL(fin.lucroLiquidoOperacional);
       document.getElementById('kpiMargemReal').textContent = `Receitas ${fmtBRL(fin.receitasDungeon)} − Despesas ${fmtBRL(fin.despesasDungeon)}`;
-
       document.getElementById('kpiCotaVini').textContent = fmtBRL(fin.totalVini);
-      document.getElementById('kpiCotaViniSub').textContent = `Base ${fmtBRL(fin.baseVini)} + Cota ${fmtBRL(fin.cotaViniLucro)}`;
-
+      document.getElementById('kpiCotaViniSub').textContent = `Base ${fmtBRL(fin.baseVini)} + Rateio ${fmtBRL(fin.cotaViniLucro)}`;
       document.getElementById('kpiCotaJulia').textContent = fmtBRL(fin.cotaJuliaAReceber);
       document.getElementById('kpiCotaJuliaSub').textContent = `Repassado: ${fmtBRL(fin.repassesJulia)} • (${fin.cotaPct.toFixed(1)}%)`;
-
       document.getElementById('kpiEstoqueProjetos').textContent = fmtBRL(saldoEstBRL);
-      document.getElementById('kpiProjetosSub').textContent = `${ativosProjCount} projeto(s) ativos no Notion`;
+      document.getElementById('kpiProjetosSub').textContent = `${ativosProjCount} item(ns) ativos`;
       document.getElementById('lblLucroTotalPct').textContent = `${fin.pctLuc}% Lucro`;
 
       document.getElementById('dreResumoBox').innerHTML = `
-        <div class="flex justify-between"><span class="text-slate-400">(+) Receita Bruta Dungeon Co.:</span><strong class="mono text-emerald-400">${fmtBRL(fin.receitasDungeon)}</strong></div>
-        <div class="flex justify-between"><span class="text-slate-400">(-) Despesas Operacionais Conjuntas:</span><strong class="mono text-rose-400">-${fmtBRL(fin.despesasDungeon)}</strong></div>
-        <div class="flex justify-between border-t border-slate-800 pt-1 font-bold"><span>(=) Lucro Líquido Operacional:</span><strong class="mono text-white">${fmtBRL(fin.lucroLiquidoOperacional)}</strong></div>
-        <div class="flex justify-between"><span class="text-slate-400">Reservas Retidas (${fin.pctIns + fin.pctEq + fin.pctCx}% p/ Insumos, Equip, MEI):</span><strong class="mono">${fmtBRL(fin.disponivelPartilha * (fin.pctIns + fin.pctEq + fin.pctCx) / 100)}</strong></div>
-        <div class="flex justify-between text-sky-400 font-bold pt-1 border-t border-slate-800"><span>Cota Julia a Receber (50% do lucro partilhável):</span><strong class="mono">${fmtBRL(fin.cotaJuliaAReceber)}</strong></div>
+        <div class="flex justify-between"><span class="text-slate-400">(+) Receitas Conjuntas:</span><strong class="mono text-emerald-400">${fmtBRL(fin.receitasDungeon)}</strong></div>
+        <div class="flex justify-between"><span class="text-slate-400">(-) Despesas Conjuntas:</span><strong class="mono text-rose-400">-${fmtBRL(fin.despesasDungeon)}</strong></div>
+        <div class="flex justify-between border-t border-slate-800 pt-1 font-bold"><span>(=) Lucro Líquido:</span><strong class="mono text-white">${fmtBRL(fin.lucroLiquidoOperacional)}</strong></div>
+        <div class="flex justify-between text-sky-400 font-bold pt-1 border-t border-slate-800"><span>Cota Sócio B a Receber:</span><strong class="mono">${fmtBRL(fin.cotaJuliaAReceber)}</strong></div>
       `;
 
       renderCaixaTable();
       renderNotionWorkspace();
-      if (data.notionView === 'CALENDARIO') renderNotionCalendar();
       renderOrcamento3D();
       renderEstoqueEPerdas();
       renderFiscalSection();
@@ -1149,20 +868,9 @@
 
     function registrarRepasseJulia() {
       const fin = calcFinancialMetrics();
-      if (fin.cotaJuliaAReceber <= 0) {
-        alert('Não há saldo de lucro pendente para repasse à Julia no momento.');
-        return;
-      }
+      if (fin.cotaJuliaAReceber <= 0) return;
       const val = Number(fin.cotaJuliaAReceber.toFixed(2));
-      data.lancamentos.unshift({
-        id: 'lx-' + Date.now(),
-        data: new Date().toISOString().slice(0, 10),
-        centro: 'DUNGEON_50_50',
-        canal: 'Repasse Julia',
-        tipo: 'SAIDA',
-        desc: 'Repasse cota 50% lucro Dungeon Co. para Julia',
-        valor: val
-      });
+      data.lancamentos.unshift({ id: 'lx-' + Date.now(), data: new Date().toISOString().slice(0, 10), centro: 'CONJUNTO_50_50', canal: 'Repasse', tipo: 'SAIDA', desc: 'Repasse de rateio (50%)', valor: val });
       data.interCC = Math.max(0, Number((Number(data.interCC) - val).toFixed(2)));
       saveData();
       renderAll();
@@ -1178,33 +886,27 @@
       if (ctxF && window.Chart) {
         if (charts.fluxo) charts.fluxo.destroy();
         const byMonth = {};
-        data.lancamentos.filter(l => l.centro === 'DUNGEON_50_50').forEach(l => {
-          const ym = (l.data || '2026-12').slice(0, 7);
+        data.lancamentos.filter(l => l.centro === 'CONJUNTO_50_50').forEach(l => {
+          const ym = (l.data || new Date().toISOString().slice(0, 10)).slice(0, 7);
           if (!byMonth[ym]) byMonth[ym] = { in: 0, out: 0 };
           if (l.tipo === 'ENTRADA') byMonth[ym].in += Number(l.valor) || 0;
           else byMonth[ym].out += Number(l.valor) || 0;
         });
-        const months = Object.keys(byMonth).sort();
-        const labels = months.length ? months : ['2026-12'];
+        const labels = Object.keys(byMonth).sort();
         const ins = labels.map(m => Number((byMonth[m]?.in || 0).toFixed(2)));
         const outs = labels.map(m => Number((byMonth[m]?.out || 0).toFixed(2)));
         const profs = labels.map((m, i) => Number((ins[i] - outs[i]).toFixed(2)));
-
         charts.fluxo = new Chart(ctxF, {
           type: 'bar',
           data: {
-            labels,
+            labels: labels.length ? labels : ['Atual'],
             datasets: [
-              { label: 'Entradas (R$)', data: ins, backgroundColor: '#10b981', borderRadius: 4 },
-              { label: 'Saídas (R$)', data: outs, backgroundColor: '#f43f5e', borderRadius: 4 },
-              { label: 'Lucro Líquido (R$)', data: profs, backgroundColor: '#38bdf8', borderRadius: 4 }
+              { label: 'Entradas', data: ins.length ? ins : [0], backgroundColor: '#10b981', borderRadius: 4 },
+              { label: 'Saídas', data: outs.length ? outs : [0], backgroundColor: '#f43f5e', borderRadius: 4 },
+              { label: 'Lucro', data: profs.length ? profs : [0], backgroundColor: '#38bdf8', borderRadius: 4 }
             ]
           },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
-          }
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } }
         });
       }
 
@@ -1212,28 +914,17 @@
       if (ctxC && window.Chart) {
         if (charts.canais) charts.canais.destroy();
         const byCanal = {};
-        data.lancamentos.filter(l => l.centro === 'DUNGEON_50_50' && l.tipo === 'ENTRADA').forEach(l => {
-          const c = l.canal || 'Venda Direta / Pix';
+        data.lancamentos.filter(l => l.centro === 'CONJUNTO_50_50' && l.tipo === 'ENTRADA').forEach(l => {
+          const c = l.canal || 'Venda Direta';
           byCanal[c] = (byCanal[c] || 0) + (Number(l.valor) || 0);
         });
-        const cLabels = Object.keys(byCanal).length ? Object.keys(byCanal) : ['Sem vendas conjuntas ainda'];
-        const cVals = Object.keys(byCanal).length ? Object.values(byCanal) : [1];
         charts.canais = new Chart(ctxC, {
           type: 'doughnut',
           data: {
-            labels: cLabels,
-            datasets: [{
-              data: cVals,
-              backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#a855f7'],
-              borderColor: isLight ? '#ffffff' : '#111827',
-              borderWidth: 2
-            }]
+            labels: Object.keys(byCanal).length ? Object.keys(byCanal) : ['Sem dados'],
+            datasets: [{ data: Object.keys(byCanal).length ? Object.values(byCanal) : [1], backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#a855f7'], borderColor: isLight ? '#ffffff' : '#111827', borderWidth: 2 }]
           },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
-          }
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } }
         });
       }
 
@@ -1243,19 +934,10 @@
         charts.rateio = new Chart(ctxR, {
           type: 'doughnut',
           data: {
-            labels: ['Insumos', 'Equip.', 'Caixa/MEI', 'Vinicius (50%)', 'Julia (50%)'],
-            datasets: [{
-              data: [fin.pctIns, fin.pctEq, fin.pctCx, fin.cotaPct, fin.cotaPct],
-              backgroundColor: ['#3b82f6', '#f59e0b', '#64748b', '#10b981', '#ec4899'],
-              borderColor: isLight ? '#ffffff' : '#111827',
-              borderWidth: 2
-            }]
+            labels: ['Insumos', 'Equip.', 'Caixa', 'Sócio A', 'Sócio B'],
+            datasets: [{ data: [fin.pctIns, fin.pctEq, fin.pctCx, fin.cotaPct, fin.cotaPct], backgroundColor: ['#3b82f6', '#f59e0b', '#64748b', '#10b981', '#ec4899'], borderColor: isLight ? '#ffffff' : '#111827', borderWidth: 2 }]
           },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom', labels: { boxWidth: 9, font: { size: 10 } } } }
-          }
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 9, font: { size: 10 } } } } }
         });
       }
     }
@@ -1268,16 +950,8 @@
       const desc = document.getElementById('lancDescInp').value.trim();
       const val = parseFloat(document.getElementById('lancValorInp').value) || 0;
       if (!desc || val <= 0) return;
-
       data.lancamentos.unshift({ id: 'lx-' + Date.now(), data: dt, centro, canal, tipo, desc, valor: val });
-      if (tipo === 'ENTRADA') {
-        data.interCC = Number((Number(data.interCC) + val).toFixed(2));
-        if (centro === 'VINI_100') data.baseViniCaixa = Number((Number(data.baseViniCaixa) + val).toFixed(2));
-      } else {
-        data.interCC = Math.max(0, Number((Number(data.interCC) - val).toFixed(2)));
-        if (centro === 'VINI_100') data.baseViniCaixa = Math.max(0, Number((Number(data.baseViniCaixa) - val).toFixed(2)));
-      }
-
+      data.interCC = tipo === 'ENTRADA' ? Number((Number(data.interCC) + val).toFixed(2)) : Math.max(0, Number((Number(data.interCC) - val).toFixed(2)));
       document.getElementById('lancDescInp').value = '';
       document.getElementById('lancValorInp').value = '';
       saveData();
@@ -1292,14 +966,11 @@
 
     function renderCaixaTable() {
       const filtro = document.getElementById('filtroCentroCaixa').value;
-      const rows = data.lancamentos
-        .map((l, idx) => ({ ...l, origIdx: idx }))
-        .filter(l => filtro === 'ALL' || l.centro === filtro);
-
+      const rows = data.lancamentos.map((l, idx) => ({ ...l, origIdx: idx })).filter(l => filtro === 'ALL' || l.centro === filtro);
       document.getElementById('tbodyCaixaPJ').innerHTML = rows.map(l => `
         <tr>
           <td class="py-1.5 mono text-[11px] text-slate-400">${l.data}</td>
-          <td class="py-1.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${l.centro === 'DUNGEON_50_50' ? 'badge-ok' : 'badge-warn'}">${l.centro === 'DUNGEON_50_50' ? 'Dungeon 50/50' : '100% Vini'}</span></td>
+          <td class="py-1.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold badge-info">${l.centro}</span></td>
           <td class="py-1.5 text-slate-300">${l.canal || 'Geral'}</td>
           <td class="py-1.5 text-slate-200">${l.desc}</td>
           <td class="py-1.5 text-right mono font-bold ${l.tipo === 'ENTRADA' ? 'text-emerald-400' : 'text-rose-400'}">${l.tipo === 'ENTRADA' ? '+' : '-'}${fmtBRL(l.valor)}</td>
@@ -1307,10 +978,6 @@
         </tr>
       `).join('');
     }
-
-    let calCursor = new Date(2026, 11, 1); // Dezembro/2026
-
-    let ccCursor = new Date(2026, 11, 1);
 
     function switchNotionSubtab(sub) {
       data.notionSubtab = sub;
@@ -1350,16 +1017,7 @@
     function addBancadaItem() {
       const peca = document.getElementById('bpPecaInp').value.trim();
       if (!peca) return;
-      data.bancadaPintura.unshift({
-        id: 'bp-' + Date.now(),
-        peca,
-        cliente: document.getElementById('bpClienteInp').value.trim() || '—',
-        destino: document.getElementById('bpDestinoSel').value,
-        etapa: document.getElementById('bpEtapaSel').value,
-        prazo: document.getElementById('bpPrazoInp').value || '',
-        preco: document.getElementById('bpPrecoInp').value.trim(),
-        notas: document.getElementById('bpNotasInp').value.trim()
-      });
+      data.bancadaPintura.unshift({ id: 'bp-' + Date.now(), peca, cliente: document.getElementById('bpClienteInp').value.trim() || '—', destino: document.getElementById('bpDestinoSel').value, etapa: document.getElementById('bpEtapaSel').value, prazo: document.getElementById('bpPrazoInp').value || '', preco: document.getElementById('bpPrecoInp').value.trim(), notas: document.getElementById('bpNotasInp').value.trim() });
       document.getElementById('bpPecaInp').value = '';
       document.getElementById('bpPrecoInp').value = '';
       document.getElementById('bpNotasInp').value = '';
@@ -1381,11 +1039,9 @@
     }
 
     function renderBancadaPintura() {
-      const etapas = ['Em Espera', '2. Primer', 'Pintura', 'Finalizado'];
+      const etapas = ['Em Espera', 'Preparação', 'Acabamento', 'Finalizado'];
       document.getElementById('bancadaKanbanGrid').innerHTML = etapas.map(et => {
-        const items = data.bancadaPintura
-          .map((it, idx) => ({ ...it, idx }))
-          .filter(it => (it.etapa || 'Em Espera') === et);
+        const items = data.bancadaPintura.map((it, idx) => ({ ...it, idx })).filter(it => (it.etapa || 'Em Espera') === et);
         return `
           <div class="surface p-3 space-y-2.5">
             <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
@@ -1396,11 +1052,7 @@
               ${items.map(it => `
                 <div class="surface-alt p-2.5 space-y-1.5">
                   <div class="font-bold text-white leading-snug">${it.peca}</div>
-                  <div class="text-[10px] text-slate-400">Destino: <span class="text-slate-200">${it.destino}</span> • Cliente: <span class="text-slate-200">${it.cliente}</span></div>
-                  <div class="flex items-center justify-between text-[10px] text-slate-400">
-                    <span>Prazo: <strong class="mono text-emerald-400">${it.prazo || '—'}</strong></span>
-                    <span class="mono">${it.preco || ''}</span>
-                  </div>
+                  <div class="text-[10px] text-slate-400">Destino: <span class="text-slate-200">${it.destino}</span> • Ref: <span class="text-slate-200">${it.cliente}</span></div>
                   <select onchange="updateBancadaEtapa(${it.idx}, this.value)" class="w-full text-[11px] py-1">
                     ${etapas.map(op => `<option value="${op}" ${it.etapa === op ? 'selected' : ''}>${op}</option>`).join('')}
                   </select>
@@ -1413,14 +1065,10 @@
 
       document.getElementById('tbodyBancadaPintura').innerHTML = data.bancadaPintura.map((it, idx) => `
         <tr>
-          <td class="py-1.5 font-bold text-white">${it.peca}<div class="text-[10px] font-normal text-slate-400">${it.notas || ''}</div></td>
+          <td class="py-1.5 font-bold text-white">${it.peca}</td>
           <td class="py-1.5 text-slate-300">${it.cliente}</td>
           <td class="py-1.5 text-slate-300">${it.destino}</td>
-          <td class="py-1.5">
-            <select onchange="updateBancadaEtapa(${idx}, this.value)" class="text-[11px] py-0.5 px-1.5">
-              ${etapas.map(op => `<option value="${op}" ${it.etapa === op ? 'selected' : ''}>${op}</option>`).join('')}
-            </select>
-          </td>
+          <td class="py-1.5"><select onchange="updateBancadaEtapa(${idx}, this.value)" class="text-[11px] py-0.5 px-1.5">${etapas.map(op => `<option value="${op}" ${it.etapa === op ? 'selected' : ''}>${op}</option>`).join('')}</select></td>
           <td class="py-1.5 mono text-[11px] text-slate-400">${it.prazo || '—'}</td>
           <td class="py-1.5 text-right mono">${it.preco || '—'}</td>
           <td class="py-1.5 text-center"><button onclick="removeBancadaItem(${idx})" class="text-slate-400 hover:text-rose-400 font-bold">×</button></td>
@@ -1431,20 +1079,8 @@
     function addConteudoItem() {
       const titulo = document.getElementById('ccTituloInp').value.trim();
       if (!titulo) return;
-      data.calendarioConteudo.unshift({
-        id: 'cc-' + Date.now(),
-        titulo,
-        dataPostagem: document.getElementById('ccDataInp').value || '',
-        formato: document.getElementById('ccFormatoSel').value,
-        producao3d: document.getElementById('ccPecaRefInp').value.trim(),
-        quemEdita: document.getElementById('ccEditorInp').value.trim(),
-        status: document.getElementById('ccStatusSel').value,
-        notas: document.getElementById('ccNotasInp').value.trim()
-      });
+      data.calendarioConteudo.unshift({ id: 'cc-' + Date.now(), titulo, dataPostagem: document.getElementById('ccDataInp').value || '', formato: document.getElementById('ccFormatoSel').value, producao3d: document.getElementById('ccPecaRefInp').value.trim(), quemEdita: document.getElementById('ccEditorInp').value.trim(), status: document.getElementById('ccStatusSel').value, notas: document.getElementById('ccNotasInp').value.trim() });
       document.getElementById('ccTituloInp').value = '';
-      document.getElementById('ccPecaRefInp').value = '';
-      document.getElementById('ccEditorInp').value = '';
-      document.getElementById('ccNotasInp').value = '';
       saveData();
       renderCalendarioConteudo();
     }
@@ -1463,53 +1099,27 @@
     }
 
     function renderCalendarioConteudo() {
-      const y = ccCursor.getFullYear();
-      const m = ccCursor.getMonth();
+      const y = ccCursor.getFullYear(), m = ccCursor.getMonth();
       const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
       document.getElementById('ccMonthLabel').textContent = `${meses[m]} / ${y}`;
-
-      const firstWk = new Date(y, m, 1).getDay();
-      const days = new Date(y, m + 1, 0).getDate();
-      const byDay = {};
-      data.calendarioConteudo.forEach(c => {
-        if (!c.dataPostagem) return;
-        const [yy, mm, dd] = c.dataPostagem.split('-').map(Number);
-        if (yy === y && (mm - 1) === m) {
-          byDay[dd] = byDay[dd] || [];
-          byDay[dd].push(c);
-        }
-      });
-
+      const firstWk = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
       const cells = [];
-      for (let i = 0; i < firstWk; i++) cells.push(`<div class="min-h-[78px] rounded-lg border border-slate-800/40 bg-slate-950/30 p-1.5"></div>`);
+      for (let i = 0; i < firstWk; i++) cells.push(`<div class="min-h-[70px] rounded-lg border border-slate-800/40 bg-slate-950/30 p-1.5"></div>`);
       for (let d = 1; d <= days; d++) {
-        const list = byDay[d] || [];
-        cells.push(`
-          <div class="min-h-[78px] rounded-lg border border-slate-800 bg-slate-950/60 p-1.5 space-y-1">
-            <div class="mono text-[10px] font-bold text-slate-400">${String(d).padStart(2, '0')}</div>
-            ${list.map(ev => `
-              <div class="px-1.5 py-0.5 rounded bg-emerald-600/20 border border-emerald-400/35 text-[10px] font-semibold text-emerald-200 truncate" title="${ev.titulo} • ${ev.formato}">
-                ${ev.titulo}
-              </div>
-            `).join('')}
-          </div>
-        `);
+        const dayStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const list = data.calendarioConteudo.filter(c => c.dataPostagem === dayStr);
+        cells.push(`<div class="min-h-[70px] rounded-lg border border-slate-800 bg-slate-950/60 p-1.5 space-y-1"><div class="mono text-[10px] font-bold text-slate-400">${String(d).padStart(2, '0')}</div>${list.map(ev => `<div class="px-1.5 py-0.5 rounded bg-emerald-600/20 text-[10px] text-emerald-200 truncate">${ev.titulo}</div>`).join('')}</div>`);
       }
       document.getElementById('ccMonthGrid').innerHTML = cells.join('');
-
-      const statuses = ['1. Ideia', '2. Gravando Processo', '3. Editando', '4. Pronto / Postado'];
+      const statuses = ['1. Ideia', '2. Produção', '3. Edição', '4. Publicado'];
       document.getElementById('tbodyCalendarioConteudo').innerHTML = data.calendarioConteudo.map((c, idx) => `
         <tr>
-          <td class="py-1.5 font-bold text-white">${c.titulo}<div class="text-[10px] font-normal text-slate-400">${c.notas || ''}</div></td>
+          <td class="py-1.5 font-bold text-white">${c.titulo}</td>
           <td class="py-1.5 mono text-[11px] text-slate-400">${c.dataPostagem || '—'}</td>
           <td class="py-1.5 text-slate-300">${c.formato}</td>
           <td class="py-1.5 text-slate-300">${c.producao3d || '—'}</td>
           <td class="py-1.5 text-slate-300">${c.quemEdita || '—'}</td>
-          <td class="py-1.5">
-            <select onchange="updateConteudoStatus(${idx}, this.value)" class="text-[11px] py-0.5 px-1.5">
-              ${statuses.map(s => `<option value="${s}" ${c.status === s ? 'selected' : ''}>${s}</option>`).join('')}
-            </select>
-          </td>
+          <td class="py-1.5"><select onchange="updateConteudoStatus(${idx}, this.value)" class="text-[11px] py-0.5 px-1.5">${statuses.map(s => `<option value="${s}" ${c.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
           <td class="py-1.5 text-center"><button onclick="removeConteudoItem(${idx})" class="text-slate-400 hover:text-rose-400 font-bold">×</button></td>
         </tr>
       `).join('');
@@ -1518,15 +1128,8 @@
     function addTarefaGeral() {
       const name = document.getElementById('tgNameInp').value.trim();
       if (!name) return;
-      data.tarefasGerais.unshift({
-        id: 'tg-' + Date.now(),
-        name,
-        date: document.getElementById('tgDateInp').value || '',
-        person: document.getElementById('tgPersonInp').value.trim() || 'Julia Santos Barbosa',
-        status: document.getElementById('tgStatusSel').value
-      });
+      data.tarefasGerais.unshift({ id: 'tg-' + Date.now(), name, date: document.getElementById('tgDateInp').value || '', person: document.getElementById('tgPersonInp').value.trim() || '—', status: document.getElementById('tgStatusSel').value });
       document.getElementById('tgNameInp').value = '';
-      document.getElementById('tgPersonInp').value = '';
       saveData();
       renderTarefasGerais();
     }
@@ -1545,17 +1148,13 @@
     }
 
     function renderTarefasGerais() {
-      const opts = ['Não Feito', 'Em Andamento', 'Feito'];
+      const opts = ['Pendente', 'Em Andamento', 'Concluída'];
       document.getElementById('tbodyTarefasGerais').innerHTML = data.tarefasGerais.map((t, idx) => `
         <tr>
           <td class="py-1.5 font-bold text-white">${t.name}</td>
           <td class="py-1.5 mono text-[11px] text-slate-400">${t.date || '—'}</td>
           <td class="py-1.5 text-slate-300">${t.person}</td>
-          <td class="py-1.5">
-            <select onchange="updateTarefaStatus(${idx}, this.value)" class="text-[11px] py-0.5 px-1.5">
-              ${opts.map(o => `<option value="${o}" ${t.status === o ? 'selected' : ''}>${o}</option>`).join('')}
-            </select>
-          </td>
+          <td class="py-1.5"><select onchange="updateTarefaStatus(${idx}, this.value)" class="text-[11px] py-0.5 px-1.5">${opts.map(o => `<option value="${o}" ${t.status === o ? 'selected' : ''}>${o}</option>`).join('')}</select></td>
           <td class="py-1.5 text-center"><button onclick="removeTarefaGeral(${idx})" class="text-slate-400 hover:text-rose-400 font-bold">×</button></td>
         </tr>
       `).join('');
@@ -1564,15 +1163,8 @@
     function addIdeiaSolta() {
       const ideia = document.getElementById('idNomeInp').value.trim();
       if (!ideia) return;
-      data.ideiasSoltas.unshift({
-        id: 'id-' + Date.now(),
-        ideia,
-        dataAdicionada: document.getElementById('idDataInp').value || '',
-        notas: document.getElementById('idNotasInp').value.trim(),
-        tipo: document.getElementById('idTipoSel').value
-      });
+      data.ideiasSoltas.unshift({ id: 'id-' + Date.now(), ideia, dataAdicionada: document.getElementById('idDataInp').value || '', notas: document.getElementById('idNotasInp').value.trim(), tipo: document.getElementById('idTipoSel').value });
       document.getElementById('idNomeInp').value = '';
-      document.getElementById('idNotasInp').value = '';
       saveData();
       renderIdeiasSoltas();
     }
@@ -1609,35 +1201,27 @@
       const pesoG = Math.max(0, parseFloat(document.getElementById('orcPesoInp').value) || 0);
       const hImp = Math.max(0, parseFloat(document.getElementById('orcHorasImpInp').value) || 0);
       const falhaPct = Math.max(0, parseFloat(document.getElementById('orcFalhaInp').value) || 0);
-      const hIdeal = Math.max(0, parseFloat(document.getElementById('orcIdealInp').value) || 0);
-      const hModel = Math.max(0, parseFloat(document.getElementById('orcModelInp').value) || 0);
-      const hAcab = Math.max(0, parseFloat(document.getElementById('orcAcabInp').value) || 0);
-      const hPint = Math.max(0, parseFloat(document.getElementById('orcPintInp').value) || 0);
+      const h1 = Math.max(0, parseFloat(document.getElementById('orcIdealInp').value) || 0);
+      const h2 = Math.max(0, parseFloat(document.getElementById('orcModelInp').value) || 0);
+      const h3 = Math.max(0, parseFloat(document.getElementById('orcAcabInp').value) || 0);
+      const h4 = Math.max(0, parseFloat(document.getElementById('orcPintInp').value) || 0);
       const margemPct = Math.max(0, parseFloat(document.getElementById('orcMargemInp').value) || 0);
       const frete = document.getElementById('orcFreteChk').checked ? 15.0 : 0.0;
 
       const custoMat = (pesoG / 1000) * (Number(mat.precoKg) || 0);
-      let custoMaq = 0;
-      if (maq === 'CR10S') custoMaq = 20.0 + (hImp * 1.20);
-      else if (maq === 'BambuA1') custoMaq = 20.0 + (hImp * 1.50);
-      else if (maq === 'Mars4Ultra') custoMaq = 30.0 + (hImp * 5.10);
-      else if (maq === 'LaserMDF') custoMaq = hImp * 60.0 * 2.0;
-
+      const custoMaq = hImp * 2.0;
       const custoFalha = (custoMat + custoMaq) * (falhaPct / 100);
-      const custoMaoObra = (hIdeal * 80) + (hModel * 80) + (hAcab * 50) + (hPint * 80);
+      const custoMaoObra = (h1 + h2 + h3 + h4) * 50;
       const custoBase = custoMat + custoMaq + custoFalha + custoMaoObra + frete;
       const lucroBruto = custoBase * (margemPct / 100);
       const precoFinal = custoBase + lucroBruto;
-      const lucroCadaSocio = lucroBruto * 0.5;
 
       document.getElementById('orcResumoBox').innerHTML = `
-        <div class="flex justify-between"><span class="text-slate-400">Material (${pesoG}g • ${mat.nome}):</span><span class="mono">${fmtBRL(custoMat)}</span></div>
-        <div class="flex justify-between"><span class="text-slate-400">Máquina / Setup / Processo:</span><span class="mono">${fmtBRL(custoMaq)}</span></div>
-        <div class="flex justify-between"><span class="text-slate-400">Margem de Falha (${falhaPct}%):</span><span class="mono">${fmtBRL(custoFalha)}</span></div>
-        <div class="flex justify-between"><span class="text-slate-400">Mão de Obra Técnica + Frete:</span><span class="mono">${fmtBRL(custoMaoObra + frete)}</span></div>
-        <div class="flex justify-between border-t border-slate-800 pt-1.5 font-bold"><span>Custo Base:</span><span class="mono">${fmtBRL(custoBase)}</span></div>
-        <div class="flex justify-between text-emerald-400 font-bold"><span>Margem (${margemPct}%) • Vinicius &amp; Julia (50/50):</span><span class="mono">${fmtBRL(lucroBruto)} (${fmtBRL(lucroCadaSocio)} cada)</span></div>
-        <div class="flex justify-between border-t border-slate-800 pt-2 text-base font-extrabold text-white"><span>PREÇO SUGERIDO:</span><span class="mono text-emerald-400">${fmtBRL(precoFinal)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Material:</span><span class="mono">${fmtBRL(custoMat)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Equipamento:</span><span class="mono">${fmtBRL(custoMaq)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Falha (${falhaPct}%):</span><span class="mono">${fmtBRL(custoFalha)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Horas + Envio:</span><span class="mono">${fmtBRL(custoMaoObra + frete)}</span></div>
+        <div class="flex justify-between border-t border-slate-800 pt-2 text-base font-extrabold text-white"><span>TOTAL ESTIMADO:</span><span class="mono text-emerald-400">${fmtBRL(precoFinal)}</span></div>
       `;
 
       const ctxC = document.getElementById('chartComposicaoOrcamento');
@@ -1645,89 +1229,35 @@
         if (charts.orcComp) charts.orcComp.destroy();
         charts.orcComp = new Chart(ctxC, {
           type: 'bar',
-          data: {
-            labels: ['Material', 'Máquina', 'Falha', 'Mão de Obra', 'Margem'],
-            datasets: [{
-              label: 'R$',
-              data: [custoMat, custoMaq, custoFalha, custoMaoObra + frete, lucroBruto].map(x => Number(x.toFixed(2))),
-              backgroundColor: ['#38bdf8', '#818cf8', '#f87171', '#fbbf24', '#34d399'],
-              borderRadius: 4
-            }]
-          },
+          data: { labels: ['Material', 'Equip.', 'Falha', 'Horas', 'Margem'], datasets: [{ label: 'R$', data: [custoMat, custoMaq, custoFalha, custoMaoObra + frete, lucroBruto].map(x => Number(x.toFixed(2))), backgroundColor: ['#38bdf8', '#818cf8', '#f87171', '#fbbf24', '#34d399'], borderRadius: 4 }] },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
         });
       }
-
       return { matIdx, mat, maq, pesoG, custoMat, precoFinal };
     }
 
-    function renderOrcamento3D() {
-      calcOrcamento3D();
-    }
-
-    function showOrcFeedback(msg) {
-      const el = document.getElementById('orcActionFeedback');
-      if (!el) return;
-      el.textContent = msg;
-      setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 3500);
-    }
+    function renderOrcamento3D() { calcOrcamento3D(); }
 
     function registrarImpressao3D(status) {
       const calc = calcOrcamento3D();
-      const peca = document.getElementById('orcPecaInp').value.trim() || 'Peça 3D';
-      const kgUsado = calc.pesoG / 1000;
-      data.estoque3D[calc.matIdx].usadoKg = Number(((Number(data.estoque3D[calc.matIdx].usadoKg) || 0) + kgUsado).toFixed(3));
-      data.registros3D.unshift({
-        id: 'r-' + Date.now(),
-        data: new Date().toISOString().slice(0, 10),
-        projeto: `${peca} (${calc.maq})`,
-        matIdx: calc.matIdx,
-        pesoG: calc.pesoG,
-        custoMat: Number(calc.custoMat.toFixed(2)),
-        precoVenda: Number(calc.precoFinal.toFixed(2)),
-        status,
-        estoqueAbatido: true,
-        lancadoCaixa: false
-      });
+      const peca = document.getElementById('orcPecaInp').value.trim() || 'Item';
+      data.estoque3D[calc.matIdx].usadoKg = Number(((Number(data.estoque3D[calc.matIdx].usadoKg) || 0) + (calc.pesoG / 1000)).toFixed(3));
+      data.registros3D.unshift({ id: 'r-' + Date.now(), data: new Date().toISOString().slice(0, 10), projeto: `${peca} (${calc.maq})`, matIdx: calc.matIdx, pesoG: calc.pesoG, custoMat: Number(calc.custoMat.toFixed(2)), precoVenda: Number(calc.precoFinal.toFixed(2)), status, estoqueAbatido: true, lancadoCaixa: false });
       saveData();
       renderAll();
-      showOrcFeedback(`Registrado (${status}) e abatido ${calc.pesoG}g de ${calc.mat.nome}.`);
     }
 
     function enviarOrcamentoParaPedidos() {
       const calc = calcOrcamento3D();
-      const peca = document.getElementById('orcPecaInp').value.trim() || 'Peça 3D';
-      data.registros3D.unshift({
-        id: 'r-' + Date.now(),
-        data: new Date().toISOString().slice(0, 10),
-        projeto: `${peca} (${calc.maq})`,
-        matIdx: calc.matIdx,
-        pesoG: calc.pesoG,
-        custoMat: Number(calc.custoMat.toFixed(2)),
-        precoVenda: Number(calc.precoFinal.toFixed(2)),
-        status: 'PEDIDO',
-        estoqueAbatido: false,
-        lancadoCaixa: false
-      });
+      const peca = document.getElementById('orcPecaInp').value.trim() || 'Item';
+      data.registros3D.unshift({ id: 'r-' + Date.now(), data: new Date().toISOString().slice(0, 10), projeto: `${peca} (${calc.maq})`, matIdx: calc.matIdx, pesoG: calc.pesoG, custoMat: Number(calc.custoMat.toFixed(2)), precoVenda: Number(calc.precoFinal.toFixed(2)), status: 'PEDIDO', estoqueAbatido: false, lancadoCaixa: false });
       saveData();
       renderAll();
-      showOrcFeedback(`Pedido "${peca}" (${fmtBRL(calc.precoFinal)}) adicionado.`);
     }
 
     function changeRegistroStatus(idx, novoStatus) {
       const item = data.registros3D[idx];
       if (!item) return;
-      const mat = data.estoque3D[item.matIdx];
-      const kg = (Number(item.pesoG) || 0) / 1000;
-
-      if (mat && !item.estoqueAbatido && (novoStatus === 'OK' || novoStatus === 'PERDIDO')) {
-        mat.usadoKg = Number(((Number(mat.usadoKg) || 0) + kg).toFixed(3));
-        item.estoqueAbatido = true;
-      } else if (mat && item.estoqueAbatido && (novoStatus === 'PEDIDO' || novoStatus === 'EM_PRODUCAO')) {
-        mat.usadoKg = Math.max(0, Number(((Number(mat.usadoKg) || 0) - kg).toFixed(3)));
-        item.estoqueAbatido = false;
-      }
-
       item.status = novoStatus;
       saveData();
       renderAll();
@@ -1735,33 +1265,19 @@
 
     function lancarPedidoNoCaixa(idx) {
       const item = data.registros3D[idx];
-      if (!item || item.lancadoCaixa) return;
-      const val = Number(item.precoVenda) || 0;
-      if (val <= 0) {
-        alert('Este registro não possui valor de venda associado.');
-        return;
-      }
-      data.lancamentos.unshift({
-        id: 'lx-' + Date.now(),
-        data: new Date().toISOString().slice(0, 10),
-        centro: 'DUNGEON_50_50',
-        canal: 'Venda Direta / Pix',
-        tipo: 'ENTRADA',
-        desc: `Venda Pedido: ${item.projeto}`,
-        valor: val
-      });
-      data.interCC = Number((Number(data.interCC) + val).toFixed(2));
+      if (!item || item.lancadoCaixa || item.precoVenda <= 0) return;
+      data.lancamentos.unshift({ id: 'lx-' + Date.now(), data: new Date().toISOString().slice(0, 10), centro: 'CONJUNTO_50_50', canal: 'Venda Direta', tipo: 'ENTRADA', desc: `Pedido: ${item.projeto}`, valor: Number(item.precoVenda) });
+      data.interCC = Number((Number(data.interCC) + Number(item.precoVenda)).toFixed(2));
       item.lancadoCaixa = true;
       saveData();
       renderAll();
-      showOrcFeedback(`Venda de ${fmtBRL(val)} lançada no Caixa Dungeon Co. (50/50)!`);
     }
 
     function adicionarMaterialEstoque() {
       const nome = document.getElementById('novoMatNomeInp').value.trim();
       const preco = parseFloat(document.getElementById('novoMatPrecoInp').value) || 0;
-      if (!nome || preco <= 0) return;
-      data.estoque3D.push({ id: 'e-' + Date.now(), nome, precoKg: preco, inicialKg: 1.0, usadoKg: 0.0 });
+      if (!nome) return;
+      data.estoque3D.push({ id: 'e-' + Date.now(), nome, precoKg: preco, inicialKg: 1, usadoKg: 0 });
       document.getElementById('novoMatNomeInp').value = '';
       document.getElementById('novoMatPrecoInp').value = '';
       saveData();
@@ -1769,7 +1285,7 @@
     }
 
     function reporKgEstoque(idx) {
-      data.estoque3D[idx].inicialKg = Number(((Number(data.estoque3D[idx].inicialKg) || 0) + 1.0).toFixed(3));
+      data.estoque3D[idx].inicialKg = Number(((Number(data.estoque3D[idx].inicialKg) || 0) + 1).toFixed(3));
       saveData();
       renderAll();
     }
@@ -1780,16 +1296,7 @@
         const saldoKg = Math.max(0, (Number(m.inicialKg) || 0) - (Number(m.usadoKg) || 0));
         const valBRL = saldoKg * (Number(m.precoKg) || 0);
         totalBRL += valBRL;
-        return `
-          <tr>
-            <td class="py-1.5 font-semibold text-white">${m.nome}</td>
-            <td class="py-1.5 text-right mono">${fmtBRL(m.precoKg)}</td>
-            <td class="py-1.5 text-right mono text-slate-400">${(Number(m.usadoKg) || 0).toFixed(3)} kg</td>
-            <td class="py-1.5 text-right mono font-bold ${saldoKg < 0.25 ? 'text-rose-400' : 'text-emerald-400'}">${saldoKg.toFixed(3)} kg</td>
-            <td class="py-1.5 text-right mono">${fmtBRL(valBRL)}</td>
-            <td class="py-1.5 text-center"><button onclick="reporKgEstoque(${idx})" class="btn-ghost px-2 py-0.5 rounded text-[10px]">+1kg</button></td>
-          </tr>
-        `;
+        return `<tr><td class="py-1.5 font-semibold text-white">${m.nome}</td><td class="py-1.5 text-right mono">${fmtBRL(m.precoKg)}</td><td class="py-1.5 text-right mono text-slate-400">${(Number(m.usadoKg)||0).toFixed(3)} kg</td><td class="py-1.5 text-right mono font-bold text-emerald-400">${saldoKg.toFixed(3)} kg</td><td class="py-1.5 text-right mono">${fmtBRL(valBRL)}</td><td class="py-1.5 text-center"><button onclick="reporKgEstoque(${idx})" class="btn-ghost px-2 py-0.5 rounded text-[10px]">+1kg</button></td></tr>`;
       }).join('');
       document.getElementById('lblTotalEstoqueBRL').textContent = fmtBRL(totalBRL);
 
@@ -1797,39 +1304,9 @@
       document.getElementById('lblTotalPerdasBRL').textContent = `Perdas: ${fmtBRL(perdas)}`;
 
       document.getElementById('tbodyRegistro3D').innerHTML = data.registros3D.map((r, idx) => {
-        const matNome = data.estoque3D[r.matIdx]?.nome?.split(' - ')[0] || '';
-        const btnCaixa = (r.status === 'OK' && r.precoVenda > 0 && !r.lancadoCaixa)
-          ? `<button onclick="lancarPedidoNoCaixa(${idx})" class="btn-emerald px-2 py-0.5 rounded text-[10px]">+ Caixa</button>`
-          : (r.lancadoCaixa ? `<span class="text-[10px] text-emerald-400 font-bold">No Caixa</span>` : `<span class="text-[10px] text-slate-500">—</span>`);
-        return `
-          <tr>
-            <td class="py-1.5 mono text-[11px] text-slate-400">${r.data}</td>
-            <td class="py-1.5 text-slate-200">
-              <div class="font-semibold">${r.projeto} ${r.precoVenda > 0 ? `<span class="mono text-emerald-400">(${fmtBRL(r.precoVenda)})</span>` : ''}</div>
-              <div class="text-[10px] text-slate-400">${matNome}</div>
-            </td>
-            <td class="py-1.5 text-right mono">${r.pesoG}g</td>
-            <td class="py-1.5 text-center">
-              <select onchange="changeRegistroStatus(${idx}, this.value)" class="text-[11px] py-0.5 px-1.5">
-                <option value="PEDIDO" ${r.status === 'PEDIDO' ? 'selected' : ''}>PEDIDO</option>
-                <option value="EM_PRODUCAO" ${r.status === 'EM_PRODUCAO' ? 'selected' : ''}>EM PRODUÇÃO</option>
-                <option value="OK" ${r.status === 'OK' ? 'selected' : ''}>OK (Concluído)</option>
-                <option value="PERDIDO" ${r.status === 'PERDIDO' ? 'selected' : ''}>PERDIDO</option>
-              </select>
-            </td>
-            <td class="py-1.5 text-center">${btnCaixa}</td>
-          </tr>
-        `;
+        const btnCaixa = (r.status === 'OK' && r.precoVenda > 0 && !r.lancadoCaixa) ? `<button onclick="lancarPedidoNoCaixa(${idx})" class="btn-emerald px-2 py-0.5 rounded text-[10px]">+ Caixa</button>` : `<span class="text-[10px] text-slate-500">—</span>`;
+        return `<tr><td class="py-1.5 mono text-[11px] text-slate-400">${r.data}</td><td class="py-1.5 text-slate-200">${r.projeto}</td><td class="py-1.5 text-right mono">${r.pesoG}g</td><td class="py-1.5 text-center"><select onchange="changeRegistroStatus(${idx}, this.value)" class="text-[11px] py-0.5 px-1.5"><option value="PEDIDO" ${r.status==='PEDIDO'?'selected':''}>PEDIDO</option><option value="OK" ${r.status==='OK'?'selected':''}>OK</option><option value="PERDIDO" ${r.status==='PERDIDO'?'selected':''}>PERDIDO</option></select></td><td class="py-1.5 text-center">${btnCaixa}</td></tr>`;
       }).join('');
-    }
-
-    function copyTextField(text, btnEl) {
-      navigator.clipboard?.writeText(text).catch(() => {});
-      if (btnEl) {
-        const orig = btnEl.textContent;
-        btnEl.textContent = 'Copiado!';
-        setTimeout(() => { btnEl.textContent = orig; }, 1200);
-      }
     }
 
     function applyTemplateNF() {
@@ -1837,46 +1314,31 @@
       const tpl = data.templatesNF[idx] || data.templatesNF[0];
       const per = document.getElementById('nfPeriodoInp').value.trim() || '[PERÍODO]';
       const srv = document.getElementById('nfServicoInp').value.trim() || tpl.servico;
-      const texto = tpl.modeloTexto.replace(/\{PERIODO\}/g, per).replace(/\{SERVICO\}/g, srv);
-      document.getElementById('nfDescTextarea').value = texto;
-
+      document.getElementById('nfDescTextarea').value = tpl.modeloTexto.replace(/\{PERIODO\}/g, per).replace(/\{SERVICO\}/g, srv);
       const fields = [
-        { label: 'CNPJ Tomador', value: tpl.tomadorCnpj },
-        { label: 'Razão Social Tomador', value: tpl.tomadorNome },
-        { label: 'CEP / Endereço Tomador', value: `${tpl.tomadorCep} — ${tpl.tomadorEndereco}` },
-        { label: 'Código Tributação Nacional', value: tpl.codTribNacional },
-        { label: 'Código da NBS', value: tpl.codNBS },
-        { label: 'CNAE / Tributação ISSQN', value: `${tpl.cnae} | ${tpl.issqn}` }
+        { label: 'Referência Tomador', value: tpl.tomadorNome },
+        { label: 'Identificador Fiscal', value: tpl.tomadorCnpj },
+        { label: 'Código Tributação', value: tpl.codTribNacional },
+        { label: 'Código NBS', value: tpl.codNBS },
+        { label: 'Atividade / Tributação', value: `${tpl.cnae} | ${tpl.issqn}` }
       ];
-
-      document.getElementById('nfCodesGrid').innerHTML = fields.map(f => `
-        <div class="surface-alt p-2.5 flex items-start justify-between gap-2">
-          <div class="min-w-0">
-            <div class="text-[10px] font-bold uppercase text-slate-400">${f.label}</div>
-            <div class="mono text-[11px] font-bold text-white break-all mt-0.5">${f.value}</div>
-          </div>
-          <button type="button" onclick='copyTextField(${JSON.stringify(f.value)}, this)' class="btn-ghost px-2 py-1 rounded text-[10px] shrink-0">Copiar</button>
-        </div>
-      `).join('');
+      document.getElementById('nfCodesGrid').innerHTML = fields.map(f => `<div class="surface-alt p-2.5"><div class="text-[10px] font-bold uppercase text-slate-400">${f.label}</div><div class="mono text-[11px] font-bold text-white mt-0.5">${f.value}</div></div>`).join('');
     }
 
     function saveCurrentAsRecurringTemplate() {
       const idx = parseInt(document.getElementById('selTemplateNF').value, 10) || 0;
       const baseTpl = data.templatesNF[idx] || data.templatesNF[0];
-      const srv = document.getElementById('nfServicoInp').value.trim() || 'Serviço Recorrente';
+      const srv = document.getElementById('nfServicoInp').value.trim() || 'Modelo';
       const txt = document.getElementById('nfDescTextarea').value.trim();
       if (!txt) return;
-      data.templatesNF.push({ ...baseTpl, id: 'tpl-' + Date.now(), nome: `Recorrente — ${srv}`, servico: srv, modeloTexto: txt });
+      data.templatesNF.push({ ...baseTpl, id: 'tpl-' + Date.now(), nome: srv, servico: srv, modeloTexto: txt });
       saveData();
       hydrateInputs();
       document.getElementById('selTemplateNF').value = String(data.templatesNF.length - 1);
       applyTemplateNF();
     }
 
-    function copyNfDescription() {
-      const ta = document.getElementById('nfDescTextarea');
-      navigator.clipboard?.writeText(ta.value).catch(() => {});
-    }
+    function copyNfDescription() { navigator.clipboard?.writeText(document.getElementById('nfDescTextarea').value).catch(() => {}); }
 
     function registrarNotaEmitida() {
       const idx = parseInt(document.getElementById('selTemplateNF').value, 10) || 0;
@@ -1884,15 +1346,7 @@
       const val = parseFloat(document.getElementById('nfValorInp').value) || 0;
       const desc = document.getElementById('nfDescTextarea').value.trim();
       if (val <= 0 || !desc) return;
-
-      const maxNum = Math.max(21, ...data.notas.map(n => parseInt(n.numero, 10) || 0));
-      data.notas.unshift({
-        numero: String(maxNum + 1),
-        emissao: new Date().toLocaleDateString('pt-BR'),
-        modelo: tpl.nome,
-        desc,
-        valor: val
-      });
+      data.notas.unshift({ numero: String(data.notas.length + 1), emissao: new Date().toLocaleDateString('pt-BR'), modelo: tpl.nome, desc, valor: val });
       data.faturado2026 = Number((Number(data.faturado2026) + val).toFixed(2));
       document.getElementById('nfValorInp').value = '';
       saveData();
@@ -1900,95 +1354,40 @@
     }
 
     function renderFiscalSection() {
-      const fat26 = Number(data.faturado2026) || 0;
-      const teto = Number(data.tetoMEI) || 81000;
+      const fat26 = Number(data.faturado2026) || 0, teto = Number(data.tetoMEI) || 81000;
       const pct26 = Math.min(100, (fat26 / teto) * 100);
-
       document.getElementById('mei2026Texto').textContent = `${fmtBRL(fat26)} / ${fmtBRL(teto)}`;
       document.getElementById('mei2026Barra').style.width = `${pct26.toFixed(1)}%`;
-      document.getElementById('mei2026Detalhe').textContent = `Utilizado: ${pct26.toFixed(1)}% • Margem restante: ${fmtBRL(Math.max(0, teto - fat26))}`;
-
-      const pct27 = Math.min(100, ((Number(data.projecao2027Base) || 72000) / teto) * 100);
+      document.getElementById('mei2026Detalhe').textContent = `Utilizado: ${pct26.toFixed(1)}%`;
+      const pct27 = Math.min(100, ((Number(data.projecao2027Base) || 0) / teto) * 100);
       document.getElementById('mei2027Barra').style.width = `${pct27.toFixed(1)}%`;
-
-      document.getElementById('tbodyNotasMEI').innerHTML = data.notas.map(n => `
-        <tr>
-          <td class="py-1.5 mono font-bold text-white">${n.numero}</td>
-          <td class="py-1.5 mono text-slate-400">${n.emissao}</td>
-          <td class="py-1.5 text-slate-300">${n.modelo}</td>
-          <td class="py-1.5 text-slate-200">${n.desc}</td>
-          <td class="py-1.5 text-right mono font-bold text-emerald-400">${fmtBRL(n.valor)}</td>
-        </tr>
-      `).join('');
-
+      document.getElementById('tbodyNotasMEI').innerHTML = data.notas.map(n => `<tr><td class="py-1.5 mono font-bold text-white">${n.numero}</td><td class="py-1.5 mono text-slate-400">${n.emissao}</td><td class="py-1.5 text-slate-300">${n.modelo}</td><td class="py-1.5 text-slate-200">${n.desc}</td><td class="py-1.5 text-right mono font-bold text-emerald-400">${fmtBRL(n.valor)}</td></tr>`).join('');
       applyTemplateNF();
     }
 
-    function openGeminiModal() {
-      document.getElementById('inpGeminiKey').value = localStorage.getItem(GEMINI_KEY_STORAGE) || DEFAULT_GEMINI_KEY;
-      document.getElementById('modalGemini').classList.remove('hidden');
-    }
-
-    function saveGeminiKey() {
-      const k = document.getElementById('inpGeminiKey').value.trim();
-      localStorage.setItem(GEMINI_KEY_STORAGE, k);
-      alert('Chave Gemini salva no navegador.');
-    }
-
+    function openGeminiModal() { document.getElementById('inpGeminiKey').value = localStorage.getItem(GEMINI_KEY_STORAGE) || DEFAULT_GEMINI_KEY; document.getElementById('modalGemini').classList.remove('hidden'); }
+    function saveGeminiKey() { localStorage.setItem(GEMINI_KEY_STORAGE, document.getElementById('inpGeminiKey').value.trim()); alert('Chave salva neste navegador.'); }
     async function askGeminiConsultant() {
       const key = (document.getElementById('inpGeminiKey').value || localStorage.getItem(GEMINI_KEY_STORAGE) || DEFAULT_GEMINI_KEY).trim();
       const box = document.getElementById('geminiResultBox');
       box.classList.remove('hidden');
-      box.textContent = 'Consultando Gemini Studio...';
+      box.textContent = 'Consultando...';
       try {
-        const fin = calcFinancialMetrics();
-        const prompt = `Analise em português, de forma direta e técnica, a operação da Dungeon Co. (sociedade 50/50 entre Vinicius e Julia sobre novas vendas conjuntas; ativos atuais e base R$ ${fin.baseVini} pertencem 100% ao Vinicius). Receitas conjuntas: ${fmtBRL(fin.receitasDungeon)}, despesas conjuntas: ${fmtBRL(fin.despesasDungeon)}, lucro operacional: ${fmtBRL(fin.lucroLiquidoOperacional)}, cota Julia a receber: ${fmtBRL(fin.cotaJuliaAReceber)}. Peças na Bancada: ${data.bancadaPintura.length}, Vídeos/Posts: ${data.calendarioConteudo.length}, Tarefas: ${data.tarefasGerais.length}. Teto MEI: R$ 81.000/ano (2026 acumulado ${fmtBRL(data.faturado2026)}, projeção 2027 base ${fmtBRL(data.projecao2027Base)} antes da CLT em 2028).`;
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-        });
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: 'Resuma em 3 pontos objetivos a operação e o fluxo de caixa atual.' }] }] }) });
         const json = await resp.json();
-        box.textContent = json.candidates?.[0]?.content?.parts?.[0]?.text || 'Sem resposta do Gemini.';
-      } catch (e) {
-        box.textContent = 'Erro: ' + e.message;
-      }
+        box.textContent = json.candidates?.[0]?.content?.parts?.[0]?.text || 'Sem resposta.';
+      } catch (e) { box.textContent = 'Erro: ' + e.message; }
     }
 
-    function openSheetsConfigModal() {
-      document.getElementById('inpExecUrl').value = localStorage.getItem(EXEC_URL_KEY) || '';
-      document.getElementById('modalSheets').classList.remove('hidden');
-    }
-
-    function saveExecUrl() {
-      const url = document.getElementById('inpExecUrl').value.trim();
-      localStorage.setItem(EXEC_URL_KEY, url);
-      document.getElementById('modalSheets').classList.add('hidden');
-      saveData();
-      alert('URL /exec salva.');
-    }
-
-    function exportJsonSnapshot() {
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `dungeon_co_vinicius_julia_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-    }
-
-    async function importJsonSnapshot(files) {
-      const f = files && files[0];
-      if (!f) return;
-      const txt = await f.text();
-      data = { ...DEFAULT_DATA, ...JSON.parse(txt) };
-      saveData();
-      renderAll();
-    }
+    function openSheetsConfigModal() { document.getElementById('inpExecUrl').value = localStorage.getItem(EXEC_URL_KEY) || ''; document.getElementById('modalSheets').classList.remove('hidden'); }
+    function saveExecUrl() { localStorage.setItem(EXEC_URL_KEY, document.getElementById('inpExecUrl').value.trim()); document.getElementById('modalSheets').classList.add('hidden'); saveData(); }
+    function exportJsonSnapshot() { const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'snapshot.json'; a.click(); }
+    async function importJsonSnapshot(files) { const f = files && files[0]; if (!f) return; data = { ...DEFAULT_DATA, ...JSON.parse(await f.text()) }; saveData(); renderAll(); }
 
     applyThemeMode(localStorage.getItem(THEME_KEY) || 'dark');
     switchNotionSubtab(data.notionSubtab || 'bancada');
-      setBancadaView(data.bancadaView || 'KANBAN');
-      setConteudoView(data.conteudoView || 'CALENDAR');
+    setBancadaView(data.bancadaView || 'KANBAN');
+    setConteudoView(data.conteudoView || 'CALENDAR');
     renderAll();
   </script>
 </body>
