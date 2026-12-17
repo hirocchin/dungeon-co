@@ -23,8 +23,12 @@
     (current === 'notas' ? renderNotas : renderModelos)();
   }
 
+  // Teto por ano: LC 238/2026 (R$ 110 mil em 2027, R$ 140 mil em 2028). Ajustável em "Teto do MEI".
+  const TETOS = { 2026: 81000, 2027: 110000, 2028: 140000 };
+  const tetoDe = (a) => Number((st.tetos || {})[a]) || TETOS[a] || Number(st.tetoAnual) || 81000;
+
   function renderNotas() {
-    const teto = Number(st.tetoAnual) || 81000;
+    const teto = tetoDe(ano);
     const anos = Array.from(new Set(data.fiscal_notas.map((n) => String(n.emissao || '').slice(0, 4)).concat([today().slice(0, 4)]))).filter(Boolean).sort().reverse();
     const doAno = data.fiscal_notas.filter((n) => String(n.emissao || '').slice(0, 4) === ano).sort((a, b) => String(b.emissao).localeCompare(String(a.emissao)));
     const total = sum(doAno, (n) => n.valor);
@@ -59,8 +63,8 @@
   }
 
   async function editTeto() {
-    await form({ title: 'Teto anual do MEI', fields: [{ name: 'tetoAnual', label: 'Teto anual (R$)', type: 'number', value: st.tetoAnual || 81000 }],
-      onSubmit: async (v) => { st = await D.settings.set('fiscal', v); render(); } });
+    await form({ title: 'Teto anual do MEI em ' + ano, fields: [{ name: 'teto', label: 'Teto de ' + ano + ' (R$)', type: 'number', value: tetoDe(ano), hint: 'Proporcional se o MEI abriu no meio do ano.' }],
+      onSubmit: async (v) => { st = await D.settings.set('fiscal', { tetos: Object.assign({}, st.tetos || {}, { [ano]: Number(v.teto) }) }); render(); } });
   }
 
   async function editNota(row, preset) {
@@ -74,7 +78,7 @@
         { name: 'tomador', label: 'Tomador', value: row.tomador || m.tomador },
         { name: 'valor', label: 'Valor', type: 'number', value: row.valor ?? m.valor, required: true },
         { name: 'descricao', label: 'Descrição do serviço', type: 'textarea', value: row.descricao || m.texto, full: true },
-        { name: 'pdf', label: row.pdfId ? 'Trocar PDF' : 'PDF da nota (opcional)', type: 'file', accept: 'application/pdf', full: true, hint: 'Fica salvo em 05_Pessoal/Financeiro/Notas MEI.' }],
+        { name: 'pdf', label: row.pdfId ? 'Trocar PDF' : 'PDF da nota (opcional)', type: 'file', accept: 'application/pdf', full: true, hint: 'Fica salvo na pasta Notas Fiscais, junto das outras NFS-e.' }],
       onSubmit: async (v) => {
         const out = Object.assign({}, row, v); delete out.pdf;
         if (v.pdf) out.pdfId = (await D.upload('notas', v.pdf, { compress: false, name: 'NF_' + (v.numero || 'sem-numero') + '_' + v.emissao + '.pdf' })).id;
