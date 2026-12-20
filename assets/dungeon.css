@@ -851,73 +851,160 @@ select:disabled {
   .plano-premissas { grid-template-columns: 1fr; }
 }
 
-/* ---------- Dungeon Co. • Kanban (pan/arrastar) & Calendário ---------- */
-.kanban-pan {
-  overflow: auto;
-  max-height: 72vh;
+/* ---------- Dungeon Co. • Kanban estilo Trello (drag-and-drop de cards + pan no fundo) ---------- */
+.trello-board {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 4px 14px;
+  min-height: 64vh;
+  max-height: 76vh;
   cursor: grab;
-  padding-bottom: 10px;
-  border-radius: 12px;
   -webkit-overflow-scrolling: touch;
 }
-.kanban-pan.dragging {
+.trello-board.panning {
   cursor: grabbing;
   user-select: none;
 }
-.kanban-pan.dragging * {
+.trello-board.panning * {
   user-select: none;
 }
-.kanban {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 12px;
-  align-items: flex-start;
-  min-width: max-content;
-  padding: 2px;
-}
 .kcol {
-  width: 268px;
-  flex: 0 0 268px;
+  width: 280px;
+  flex: 0 0 280px;
+  max-height: calc(76vh - 22px);
   background: var(--panel-2);
   border: 1px solid var(--line);
   border-radius: 14px;
-  padding: 12px;
+  padding: 10px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+  cursor: default;
+  transition: border-color .15s, background .15s, box-shadow .15s;
 }
-.grid.g3 .kcol {
-  width: auto;
-  flex: none;
+.kcol.drop-target {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--panel-2));
+  box-shadow: 0 0 0 2px var(--accent-soft);
 }
-.kcol > h3 {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 650;
+.kcol-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 6px;
+  gap: 8px;
+  padding: 2px 4px 6px;
   border-bottom: 1px solid var(--line);
+  cursor: grab;
+}
+.kcol-head h3 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.kcol-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  min-height: 44px;
+  padding: 2px 1px;
 }
 .kcard {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 11px;
-  padding: 11px 12px;
+  border-radius: 10px;
+  padding: 10px 11px;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  cursor: pointer;
-  transition: border-color .15s, transform .1s;
+  cursor: grab;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+  transition: border-color .15s, transform .12s, opacity .15s, box-shadow .15s;
 }
 .kcard:hover {
   border-color: var(--line-strong);
-  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 }
-.kcard b { font-size: 13.5px; line-height: 1.3; }
-.kcard .meta { font-size: 12px; color: var(--muted); }
-.kcard select { font-size: 12px; padding: 5px 8px; cursor: pointer; }
+.kcard:active { cursor: grabbing; }
+.kcard.is-dragging {
+  opacity: 0.42;
+  transform: rotate(1.5deg) scale(0.98);
+  border-color: var(--accent);
+}
+.kcard.drop-before {
+  border-top: 2px solid var(--accent);
+}
+.kcard-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+  word-break: break-word;
+}
+.kcard-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+.kcard-badges .tag {
+  font-size: 11px;
+  padding: 2px 7px;
+}
+.kcard-meta {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.3;
+}
+.kcol-add {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  padding: 7px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.kcol-add:hover {
+  background: var(--panel-3);
+  color: var(--text);
+}
+.kcol-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 2px;
+}
+.kcol-composer textarea {
+  resize: none;
+  min-height: 58px;
+  font-size: 13px;
+  padding: 8px 9px;
+}
+.kcol-composer-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.kcol-empty {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  padding: 14px 8px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  opacity: 0.7;
+}
 .cal {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
