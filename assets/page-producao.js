@@ -1,7 +1,7 @@
-/* Dungeon Co. • Produção (Kanban Trello completo: drag-and-drop com placeholder suave + Modal estilo Trello + Calendário 1-clique) */
+/* Dungeon Co. • Produção (Kanban Trello + Calendário unificado + Priorização de tarefas + Sync Google Calendar) */
 (function () {
   const D = Dash;
-  const { h, brl, progress, form, section, today, fmtDate, toast, busy } = D;
+  const { h, brl, kpi, progress, form, section, today, fmtDate, toast, busy } = D;
 
   const NOTION_URL = 'https://app.notion.com/p/3a54f30bcc2b8096972cc84931590332';
   const COVER_COLORS = ['#3ecf9e', '#68a5ff', '#f0b44c', '#b287f5', '#f06a6a', '#4fd1e5'];
@@ -14,15 +14,43 @@
 
   const cache = {};
   let st = {}, userObj = null, view, current = 'bancada', calMonth = today().slice(0, 7);
+  let calFiltro = 'all'; // 'all' | 'calendario' | 'bancada' | 'tarefas'
+  let tarefaFiltroPessoa = 'all'; // 'all' | 'mine'
   let openComposerCol = null;
   let detachPan = null;
-
-  // Estado único e sem flicker para drag-and-drop vertical e horizontal
   let drag = null; // { key, pageId, fromCol, cardEl, placeholder }
 
   function mount(el, ...items) {
     if (!el) return;
     el.replaceChildren(...items.flat(Infinity).filter((n) => n !== null && n !== undefined && n !== false));
+  }
+
+  function normStr(s) {
+    return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  }
+
+  function daysDiff(iso) {
+    if (!iso) return null;
+    const d1 = new Date(today() + 'T12:00:00');
+    const d2 = new Date(String(iso).slice(0, 10) + 'T12:00:00');
+    if (isNaN(d2)) return null;
+    return Math.round((d2 - d1) / 864e5);
+  }
+
+  function daysBadgeText(diff) {
+    if (diff === null) return 'Sem prazo';
+    if (diff < 0) return Math.abs(diff) + (Math.abs(diff) === 1 ? ' dia atrasado' : ' dias atrasados');
+    if (diff === 0) return 'Vence hoje';
+    if (diff === 1) return 'Amanhã';
+    return 'Em ' + diff + ' dias';
+  }
+
+  function isAssignedToMe(personStr) {
+    if (!personStr) return false;
+    const first = normStr(((userObj && (userObj.name || userObj.email)) || '').split(/[\s@]/)[0]);
+    if (!first) return false;
+    const p = normStr(personStr);
+    return p.includes(first) || (first.startsWith('vin') && p.includes('vin')) || (first.startsWith('jul') && p.includes('jul'));
   }
 
   const trelloMetaAll = () => (st && st.trelloMeta && typeof st.trelloMeta === 'object' ? st.trelloMeta : {});
@@ -35,7 +63,6 @@
     return all[pageId];
   }
 
-  /** Ordem vertical personalizada por coluna (persiste no navegador e funciona suavemente entre sessões) */
   function orderKey(key) { return 'dc.trello.order.' + key; }
   function loadOrder(key) {
     try { return JSON.parse(localStorage.getItem(orderKey(key)) || '{}'); } catch (e) { return {}; }
@@ -48,14 +75,14 @@
     if (!Array.isArray(ord) || !ord.length) return items;
     const pos = {};
     ord.forEach((id, i) => { pos[id] = i; });
-    return items.slice().sort((a, b) => {
-      const pa = pos[a.id] ?? 999999;
-      const pb = pos[b.id] ?? 999999;
-      return pa - pb;
-    });
+    return items.slice().sort((a, b) => (pos[a.id] ?? 999999) - (pos[b.id] ?? 999999));
   }
 
-  /** Pan horizontal/vertical ao arrastar no fundo ou cabeçalho (sem interferir nos cards) */
+  /** Dispara sync silencioso para o Google Calendar se a ação já estiver instalada no Apps Script */
+  function pingCalendarSyncSilent() {
+    D.api('syncTasksCalendar').catch(() => {});
+  }
+
   function enableBoardPan(boardEl) {
     if (detachPan) { detachPan(); detachPan = null; }
     let down = false, startX = 0, startY = 0, scrollL = 0, scrollT = 0;
@@ -90,7 +117,6 @@
       window.removeEventListener('mouseup', onUp);
     };
 
-    // Auto-scroll horizontal nas bordas durante drag de card
     boardEl.addEventListener('dragover', (e) => {
       if (!drag) return;
       const rect = boardEl.getBoundingClientRect();
@@ -105,7 +131,7 @@
     view = h('div', { class: 'grid' });
     mount(document.getElementById('app'),
       h('div', { class: 'page-head' },
-        h('div', {}, h('h1', {}, 'Produção'), h('p', { class: 'muted' }, 'Quadro estilo Trello sincronizado em tempo real com o Notion da Dungeon Co.')),
+        h('div', {}, h('h1', {}, 'Produção'), h('p', { class: 'muted' }, 'Quadro estilo Trello, calendário unificado e priorização inteligente sincronizados com o Notion.')),
         h('div', { class: 'row' },
           h('button', { class: 'btn ghost sm', type: 'button', onclick: () => load(true) }, 'Atualizar Notion'),
           h('a', { class: 'btn ghost sm', href: NOTION_URL, target: '_blank', rel: 'noopener' }, 'Abrir no Notion ↗'))),
@@ -114,31 +140,43 @@
     st = await D.settings.get('dungeon').catch(() => ({}));
   });
 
+  async function ensureBases(keys, force) {
+    const need = keys.filter((k) => force || !cache[k]);
+    if (!need.length) return;
+    await Promise.all(need.map(async (k) => {
+      cache[k] = await D.api('notionQuery', { db: k });
+    }));
+  }
+
   async function load(force) {
     const key = current;
-    if (!cache[key] || force) {
+    const needed = key === 'calendario'
+      ? ['calendario', 'bancada', 'tarefas']
+      : key === 'tarefas'
+        ? ['tarefas', 'bancada']
+        : [key];
+    const missing = needed.some((k) => force || !cache[k]);
+    if (missing) {
       mount(view, h('p', { class: 'muted' }, 'Carregando ' + BASES[key].nome + '…'));
       try {
-        const [q, s] = await Promise.all([
-          D.api('notionQuery', { db: key }),
-          force ? D.settings.get('dungeon').catch(() => st) : Promise.resolve(st)
+        await Promise.all([
+          ensureBases(needed, force),
+          force ? D.settings.get('dungeon').then((s) => { if (s) st = s; }).catch(() => {}) : Promise.resolve()
         ]);
-        cache[key] = q;
-        st = s || st;
       } catch (e) {
         mount(view, h('div', { class: 'card empty' }, h('h2', {}, 'Notion indisponível'), h('p', { class: 'muted' }, e.message)));
         return;
       }
     }
     if (key !== current) return;
-    ({ bancada: () => renderTrello('bancada'), calendario: renderCalendario, tarefas: () => renderTrello('tarefas'), ideias: renderIdeias })[key]();
+    ({ bancada: () => renderTrello('bancada'), calendario: renderCalendario, tarefas: () => renderTarefas(), ideias: renderIdeias })[key]();
   }
 
-  const opts = (key, prop) => (cache[key].schema[prop] && cache[key].schema[prop].options) || [];
+  const opts = (key, prop) => (cache[key] && cache[key].schema[prop] && cache[key].schema[prop].options) || [];
   const refresh = () => load(true);
 
-  /** Formulário genérico (usado para Calendário, Ideias e criação rápida com detalhes) */
   async function editarSimples(key, page, preset) {
+    await ensureBases([key], false);
     const { schema } = cache[key];
     const b = BASES[key];
     const vals = Object.assign({}, page ? page.values : {}, preset || {});
@@ -161,12 +199,22 @@
     await form({
       title: tituloModal,
       fields,
-      onSubmit: async (v) => { await D.api('notionSave', { db: key, pageId: page ? page.id : null, values: v }); toast('Salvo no Notion.'); refresh(); },
-      onDelete: page ? async () => { await D.api('notionArchive', { db: key, pageId: page.id }); toast('Arquivado no Notion.'); refresh(); } : null
+      onSubmit: async (v) => {
+        await D.api('notionSave', { db: key, pageId: page ? page.id : null, values: v });
+        if (key === 'tarefas') pingCalendarSyncSilent();
+        toast('Salvo no Notion.');
+        refresh();
+      },
+      onDelete: page ? async () => {
+        await D.api('notionArchive', { db: key, pageId: page.id });
+        if (key === 'tarefas') pingCalendarSyncSilent();
+        toast('Arquivado no Notion.');
+        refresh();
+      } : null
     });
   }
 
-  /* ==================== MODAL EXATO ESTILO TRELLO (AO CLICAR NO CARTÃO) ==================== */
+  /* ==================== MODAL EXATO ESTILO TRELLO ==================== */
   function abrirCardTrello(key, page) {
     const { schema } = cache[key];
     const b = BASES[key];
@@ -179,7 +227,6 @@
     let dirtyNotion = false;
     let dirtyMeta = false;
 
-    // Copia editável dos valores do Notion
     const vals = Object.assign({}, page.values);
     const allEditable = Object.keys(schema).filter((n) => ['title', 'rich_text', 'number', 'select', 'status', 'date', 'checkbox', 'url'].includes(schema[n].type));
     const richFields = allEditable.filter((n) => schema[n].type === 'rich_text');
@@ -192,6 +239,12 @@
     const autorNome = ((userObj && (userObj.name || userObj.email)) || 'Você').split(' ')[0];
     const iniciais = (nome) => String(nome || '?').trim().slice(0, 2).toUpperCase();
 
+    const rerenderView = () => {
+      if (current === 'calendario') renderCalendario();
+      else if (current === 'tarefas') renderTarefas();
+      else renderTrello(key);
+    };
+
     async function salvarTudo(btn) {
       await busy(btn, async () => {
         if (dirtyNotion) {
@@ -200,6 +253,7 @@
           const res = await D.api('notionSave', { db: key, pageId: page.id, values: payload });
           if (res && res.page) page.values = res.page.values;
           else Object.assign(page.values, payload);
+          if (key === 'tarefas') pingCalendarSyncSilent();
         }
         if (dirtyMeta) {
           await saveCardMeta(page.id, {
@@ -211,7 +265,7 @@
         }
         toast('Cartão atualizado.');
         closeModal();
-        renderTrello(key);
+        rerenderView();
       });
     }
 
@@ -220,7 +274,6 @@
       const doneCount = meta.checklist.filter((c) => c.done).length;
       const clPct = meta.checklist.length ? Math.round(doneCount / meta.checklist.length * 100) : 0;
 
-      // Input de título inline
       const titleInput = h('input', {
         class: 'tm-title-input',
         type: 'text',
@@ -229,12 +282,10 @@
         oninput: (e) => { vals[b.title] = e.target.value; dirtyNotion = true; }
       });
 
-      // Dropdown da etapa no subtítulo ("na lista X")
       const listSelect = h('select', {
         onchange: (e) => { vals[b.group] = e.target.value; dirtyNotion = true; }
       }, cols.map((c) => h('option', { value: c, selected: c === curCol }, c)));
 
-      // Propriedades do Notion (datas, etiquetas/selects, números, cliente, preço, etc.)
       const propsEls = propFields.map((n) => {
         const s = schema[n];
         let input;
@@ -277,7 +328,6 @@
         return h('label', { class: 'field' }, h('span', {}, n), input);
       });
 
-      // Seção Descrição (usa campos rich_text do Notion se existirem; senão usa meta.descLocal!)
       const descSection = h('div', { class: 'tm-section' },
         h('div', { class: 'tm-sec-head' }, h('span', { class: 'tm-sec-title' }, '☰ Descrição')),
         richFields.length
@@ -296,7 +346,6 @@
             oninput: (e) => { meta.descLocal = e.target.value; dirtyMeta = true; }
           }));
 
-      // Seção Checklist estilo Trello
       const newCheckIn = h('input', { type: 'text', placeholder: 'Adicionar um item…' });
       const addCheckItem = () => {
         const txt = newCheckIn.value.trim();
@@ -325,7 +374,6 @@
           h('div', { style: 'flex:1' }, newCheckIn),
           h('button', { class: 'btn ghost sm', type: 'button', onclick: addCheckItem }, 'Adicionar'))) : null;
 
-      // Seção Atividade / Comentários estilo Trello
       const newCommIn = h('input', { type: 'text', placeholder: 'Escrever um comentário…' });
       const addComment = () => {
         const txt = newCommIn.value.trim();
@@ -351,7 +399,6 @@
                 h('button', { class: 'icon-btn sm', type: 'button', title: 'Apagar', onclick: () => { meta.comments.splice(idx, 1); dirtyMeta = true; drawModal(); } }, '×')),
               h('div', {}, cm.text))))));
 
-      // Picker de capa
       const coverPicker = showCoverPicker ? h('div', { class: 'tm-cover-swatches' },
         COVER_COLORS.map((cor) => h('button', {
           type: 'button',
@@ -367,7 +414,6 @@
           onclick: () => { meta.cover = ''; dirtyMeta = true; showCoverPicker = false; drawModal(); }
         }, 'Remover capa')) : null;
 
-      // Sidebar direita exatamente como no Trello
       const sidebar = h('aside', { class: 'tm-side' },
         h('div', { class: 'tm-side-group' },
           h('div', { class: 'tm-side-label' }, 'Adicionar ao cartão'),
@@ -387,9 +433,10 @@
               await busy(e.target, async () => {
                 await D.api('notionArchive', { db: key, pageId: page.id });
                 cache[key].pages = cache[key].pages.filter((x) => x.id !== page.id);
+                if (key === 'tarefas') pingCalendarSyncSilent();
                 toast('Cartão arquivado no Notion.');
                 closeModal();
-                renderTrello(key);
+                rerenderView();
               });
             }
           }, '🗄 Arquivar')));
@@ -421,7 +468,6 @@
     dlg.showModal();
   }
 
-  /** Cria cartão rapidamente direto do rodapé da coluna (igual "+ Adicionar um cartão" do Trello) */
   async function criarRapido(key, colName, titulo) {
     const b = BASES[key];
     const values = { [b.title]: titulo.trim(), [b.group]: colName };
@@ -434,17 +480,17 @@
   function dateBadge(iso, isDone) {
     if (!iso) return null;
     const d = String(iso).slice(0, 10);
-    const hoje = today();
-    const em2d = new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 10);
-    const tone = isDone ? 'ok' : (d < hoje ? 'err' : (d <= em2d ? 'warn' : ''));
+    const diff = daysDiff(d);
+    const tone = isDone ? 'ok' : (diff < 0 ? 'err' : (diff <= 2 ? 'warn' : ''));
     return h('span', { class: 'tag ' + tone }, '📅 ' + fmtDate(d));
   }
 
-  /* ==================== KANBAN ESTILO TRELLO (DRAG SUAVE COM PLACEHOLDER ÚNICO) ==================== */
-  function renderTrello(key) {
+  /* ==================== COMPONENTE DE QUADRO TRELLO ==================== */
+  function buildTrelloBoard(key, filterFn) {
     const b = BASES[key];
     const cols = opts(key, b.group);
-    const pages = cache[key].pages || [];
+    const allPages = cache[key].pages || [];
+    const pages = filterFn ? allPages.filter(filterFn) : allPages;
 
     const getAfterElement = (container, clientY) => {
       const cards = Array.from(container.querySelectorAll('.kcard:not(.is-dragging-hidden)'));
@@ -452,9 +498,7 @@
       cards.forEach((child) => {
         const box = child.getBoundingClientRect();
         const offset = clientY - (box.top + box.height / 2);
-        if (offset < 0 && offset > closest.offset) {
-          closest = { offset, el: child };
-        }
+        if (offset < 0 && offset > closest.offset) closest = { offset, el: child };
       });
       return closest.el;
     };
@@ -468,6 +512,8 @@
       document.querySelectorAll('.kcol.drop-target').forEach((el) => el.classList.remove('drop-target'));
     };
 
+    const rerenderSelf = () => (key === 'tarefas' ? renderTarefas() : renderTrello(key));
+
     const board = h('div', { class: 'trello-board' }, cols.map((colName) => {
       const rawItems = pages.filter((p) => (p.values[b.group] || cols[0]) === colName);
       const items = sortColumnItems(key, colName, rawItems);
@@ -477,7 +523,6 @@
       const bodyEl = h('div', { class: 'kcol-body', 'data-col': colName });
       const colEl = h('div', { class: 'kcol', 'data-col': colName });
 
-      // Único listener de dragover na coluna inteira: posiciona o placeholder suavemente sem flicker!
       colEl.addEventListener('dragover', (e) => {
         if (!drag || drag.key !== key) return;
         e.preventDefault();
@@ -500,21 +545,17 @@
         if (!drag || drag.key !== key) return;
         e.preventDefault();
         const stDrag = drag;
-
-        // Calcula nova ordem exata dos IDs na coluna destino a partir da posição do placeholder!
         const siblings = Array.from(bodyEl.children).filter((el) =>
           el === stDrag.placeholder || (el.classList.contains('kcard') && el.dataset.id !== stDrag.pageId)
         );
         const newIds = siblings.map((el) => (el === stDrag.placeholder ? stDrag.pageId : el.dataset.id));
-
         cleanupDrag();
 
-        const page = pages.find((p) => p.id === stDrag.pageId);
+        const page = allPages.find((p) => p.id === stDrag.pageId);
         if (!page) return;
         const oldCol = page.values[b.group];
         page.values[b.group] = colName;
 
-        // Persiste ordem vertical da coluna destino (e remove da origem se mudou de coluna)
         const ordMap = loadOrder(key);
         if (oldCol !== colName && Array.isArray(ordMap[oldCol])) {
           ordMap[oldCol] = ordMap[oldCol].filter((id) => id !== stDrag.pageId);
@@ -522,15 +563,16 @@
         ordMap[colName] = newIds;
         saveOrder(key, ordMap);
 
-        renderTrello(key);
+        rerenderSelf();
 
         if (oldCol !== colName) {
           try {
             await D.api('notionSave', { db: key, pageId: page.id, values: { [b.group]: colName } });
+            if (key === 'tarefas') pingCalendarSyncSilent();
             toast('Movido para "' + colName + '".');
           } catch (err) {
             page.values[b.group] = oldCol;
-            renderTrello(key);
+            rerenderSelf();
             toast(err.message || 'Erro ao mover cartão no Notion.', 'err');
           }
         }
@@ -555,7 +597,6 @@
           if (Array.isArray(m.comments) && m.comments.length) {
             badges.push(h('span', { class: 'tag' }, '💬 ' + m.comments.length));
           }
-
           const metaTxt = [p.values['Cliente']].filter(Boolean).join(' • ');
 
           const cardEl = h('div', {
@@ -575,7 +616,6 @@
             drag = { key, pageId: p.id, fromCol: colName, cardEl, placeholder: ph };
             e.dataTransfer.effectAllowed = 'move';
             e.dataTransfer.setData('text/plain', p.id);
-            // Após capturar a imagem fantasma do navegador, substitui no lugar pelo placeholder
             setTimeout(() => {
               if (!drag || drag.cardEl !== cardEl) return;
               bodyEl.insertBefore(ph, cardEl);
@@ -592,7 +632,6 @@
         });
       }
 
-      // Rodapé da coluna: "+ Adicionar um cartão"
       let footerEl;
       if (isComposerOpen) {
         const ta = h('textarea', { placeholder: 'Digite um título para este cartão…' });
@@ -602,12 +641,12 @@
           await busy(btn, async () => {
             await criarRapido(key, colName, txt);
             openComposerCol = null;
-            renderTrello(key);
+            rerenderSelf();
           });
         };
         ta.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submitQuick(addBtn); }
-          else if (e.key === 'Escape') { openComposerCol = null; renderTrello(key); }
+          else if (e.key === 'Escape') { openComposerCol = null; rerenderSelf(); }
         });
         const addBtn = h('button', { class: 'btn sm', type: 'button', onclick: () => submitQuick(addBtn) }, 'Adicionar cartão');
         footerEl = h('div', { class: 'kcol-composer' },
@@ -615,13 +654,13 @@
           h('div', { class: 'kcol-composer-actions' },
             addBtn,
             h('button', { class: 'btn ghost sm', type: 'button', onclick: () => { openComposerCol = null; editarSimples(key, null, { [b.group]: colName, [b.title]: ta.value.trim() }); } }, 'Detalhes'),
-            h('button', { class: 'icon-btn sm', type: 'button', title: 'Cancelar', onclick: () => { openComposerCol = null; renderTrello(key); } }, '✕')));
+            h('button', { class: 'icon-btn sm', type: 'button', title: 'Cancelar', onclick: () => { openComposerCol = null; rerenderSelf(); } }, '✕')));
         setTimeout(() => ta.focus(), 0);
       } else {
         footerEl = h('button', {
           class: 'kcol-add',
           type: 'button',
-          onclick: () => { openComposerCol = colId; renderTrello(key); }
+          onclick: () => { openComposerCol = colId; rerenderSelf(); }
         }, '+ Adicionar um cartão');
       }
 
@@ -633,39 +672,186 @@
     }));
 
     enableBoardPan(board);
-
-    mount(view, section(b.nome, [
-      h('span', { class: 'muted small' }, 'Arraste cartões para cima/baixo ou entre listas · clique no cartão p/ abrir detalhes'),
-      h('button', { class: 'btn sm', type: 'button', onclick: () => editarSimples(key) }, '+ Novo cartão')
-    ], board));
+    return board;
   }
 
-  /* ==================== CALENDÁRIO 1-CLIQUE ==================== */
+  function renderTrello(key) {
+    const b = BASES[key];
+    mount(view, section(b.nome, [
+      h('span', { class: 'muted small' }, 'Cartões com prazo aparecem automaticamente no Calendário'),
+      h('button', { class: 'btn sm', type: 'button', onclick: () => editarSimples(key) }, '+ Novo cartão')
+    ], buildTrelloBoard(key)));
+  }
+
+  /* ==================== TAREFAS: PRIORIZAÇÃO POR DIAS + GOOGLE CALENDAR + TRELLO ==================== */
+  function renderTarefas() {
+    const key = 'tarefas', b = BASES[key];
+    const allTarefas = (cache.tarefas && cache.tarefas.pages) || [];
+    const bancPages = (cache.bancada && cache.bancada.pages) || [];
+
+    const filtradas = tarefaFiltroPessoa === 'mine'
+      ? allTarefas.filter((p) => isAssignedToMe(p.values.Person))
+      : allTarefas;
+
+    const abertas = filtradas.filter((p) => p.values[b.group] !== b.done);
+    const ordenadas = abertas.map((p) => ({
+      page: p,
+      diff: daysDiff(p.values[b.date]),
+      title: p.values[b.title] || '(sem título)',
+      status: p.values[b.group] || '',
+      person: p.values.Person || '',
+      date: p.values[b.date] || ''
+    })).sort((a, c) => {
+      if (a.diff === null && c.diff === null) return 0;
+      if (a.diff === null) return 1;
+      if (c.diff === null) return -1;
+      return a.diff - c.diff;
+    });
+
+    const atrasadas = ordenadas.filter((x) => x.diff !== null && x.diff < 0);
+    const urgentes = ordenadas.filter((x) => x.diff !== null && x.diff >= 0 && x.diff <= 3);
+    const semana = ordenadas.filter((x) => x.diff !== null && x.diff > 3 && x.diff <= 7);
+    const semPrazo = ordenadas.filter((x) => x.diff === null);
+
+    const pessoaSwitch = h('div', { class: 'seg-switch' },
+      [['all', 'Todas (' + allTarefas.length + ')'], ['mine', 'Minhas tarefas']].map(([k, lab]) =>
+        h('button', { type: 'button', class: tarefaFiltroPessoa === k ? 'active' : '', onclick: () => { tarefaFiltroPessoa = k; renderTarefas(); } }, lab)));
+
+    const aiBox = h('div', { class: 'ai-box', style: 'margin-top:12px' },
+      h('p', { class: 'muted', style: 'margin:0' }, 'Clique em "Priorizar com IA" para receber uma ordem de execução dia a dia (próximos 7 dias) cruzando suas tarefas e prazos da bancada.'));
+
+    const prioTop = ordenadas.slice(0, 8);
+
+    const syncBtn = h('button', {
+      class: 'btn ghost sm',
+      type: 'button',
+      onclick: (e) => busy(e.target, async () => {
+        const r = await D.api('syncTasksCalendar');
+        toast('Google Calendar sincronizado: ' + (r.criados || 0) + ' criados, ' + (r.atualizados || 0) + ' atualizados, ' + (r.removidos || 0) + ' removidos.');
+      })
+    }, '📅 Sincronizar Google Calendar');
+
+    mount(view,
+      h('div', { class: 'grid g4' },
+        kpi('Atrasadas', String(atrasadas.length), atrasadas.length ? 'resolver primeiro!' : 'nenhuma atrasada', atrasadas.length ? 'err' : 'ok'),
+        kpi('Urgentes (0–3 dias)', String(urgentes.length), urgentes.length ? 'foco imediato' : 'tranquilo nos próximos 3d', urgentes.length ? 'warn' : 'ok'),
+        kpi('Próxima semana (4–7d)', String(semana.length), 'planejar na sequência', 'accent'),
+        kpi('Sem data definida', String(semPrazo.length), semPrazo.length ? 'defina prazos p/ priorizar' : 'todas com prazo')),
+      section('Priorização por prazo (ordem recomendada)', [
+        pessoaSwitch,
+        syncBtn,
+        h('button', { class: 'btn sm', type: 'button', onclick: () => priorizarComIA(aiBox, ordenadas, bancPages) }, 'Priorizar com IA')
+      ],
+        prioTop.length
+          ? h('div', { class: 'prio-list' }, prioTop.map((x) => {
+            const tone = x.diff === null ? '' : (x.diff < 0 ? 'err' : (x.diff <= 3 ? 'warn' : 'info'));
+            return h('div', { class: 'prio-row', onclick: () => abrirCardTrello('tarefas', x.page) },
+              h('span', { class: 'tag ' + tone }, daysBadgeText(x.diff)),
+              h('div', { class: 'prio-row-main' },
+                h('b', {}, x.title),
+                h('span', {}, [x.date ? fmtDate(x.date) : 'Sem data', x.status, x.person].filter(Boolean).join(' · '))),
+              h('span', { class: 'muted small' }, 'Abrir →'));
+          }))
+          : h('p', { class: 'muted small', style: 'margin:0' }, 'Nenhuma tarefa aberta neste filtro.'),
+        aiBox),
+      section('Quadro de tarefas (Trello)', [
+        h('span', { class: 'muted small' }, 'Tarefas com data aparecem no Calendário e sincronizam com seu Google Calendar'),
+        h('button', { class: 'btn sm', type: 'button', onclick: () => editarSimples('tarefas') }, '+ Nova tarefa')
+      ], buildTrelloBoard('tarefas', tarefaFiltroPessoa === 'mine' ? (p) => isAssignedToMe(p.values.Person) : null)));
+  }
+
+  function priorizarComIA(box, tarefasOrd, bancPages) {
+    const bancAbertas = bancPages
+      .filter((p) => p.values['Etapa Atual'] !== 'Finalizado')
+      .map((p) => p.values['Peça'] + ' | etapa=' + (p.values['Etapa Atual'] || '?') + ' | prazo=' + (p.values['Prazo'] || 'sem prazo') + (p.values['Cliente'] ? ' | cliente=' + p.values['Cliente'] : ''));
+
+    const tarLinhas = tarefasOrd.map((x) =>
+      x.title + ' | prazo=' + (x.date || 'sem data') + ' (' + daysBadgeText(x.diff) + ') | status=' + x.status + (x.person ? ' | resp=' + x.person : '')
+    );
+
+    const prompt = [
+      'Você é um gerente de produção ágil da Dungeon Co. Hoje é ' + fmtDate(today()) + '.',
+      'Responda em português do Brasil, de forma bem direta e prática, sem inventar tarefas.',
+      '',
+      'TAREFAS ABERTAS:',
+      tarLinhas.join('\n') || 'Nenhuma tarefa aberta.',
+      '',
+      'PEÇAS NA BANCADA (NOTION):',
+      bancAbertas.join('\n') || 'Nenhuma peça ativa.',
+      '',
+      'MONTE UMA ANÁLISE DE PRIORIZAÇÃO EM 3 BLOCOS:',
+      '1. Top 3 prioridades imediatas (hoje e amanhã) explicando o porquê com base nos dias restantes e gargalos.',
+      '2. Plano dia a dia para os próximos 7 dias (distribuindo tarefas e prazos da bancada sem sobrecarregar).',
+      '3. Tarefas sem prazo ou com risco de atraso que precisam de data/renegociação agora.'
+    ].join('\n');
+    D.askAI(prompt, box);
+  }
+
+  /* ==================== CALENDÁRIO UNIFICADO (POSTS + BANCADA + TAREFAS) ==================== */
   function renderCalendario() {
-    const key = 'calendario', b = BASES[key];
     const [y, m] = calMonth.split('-').map(Number);
     const first = new Date(y, m - 1, 1);
     const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
     const days = Array.from({ length: 42 }, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return d; });
     const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    const pages = cache[key].pages;
     const shift = (n) => { const d = new Date(y, m - 1 + n, 1); calMonth = iso(d).slice(0, 7); renderCalendario(); };
-    const semData = pages.filter((p) => !p.values[b.date]);
+
+    // Reúne eventos das 3 bases do Notion!
+    const eventos = [];
+    const pushFrom = (dbKey, prefix, cls) => {
+      const b = BASES[dbKey];
+      ((cache[dbKey] && cache[dbKey].pages) || []).forEach((p) => {
+        const dt = String(p.values[b.date] || '').slice(0, 10);
+        const isDone = b.done && p.values[b.group] === b.done;
+        eventos.push({
+          dbKey,
+          page: p,
+          date: dt,
+          title: p.values[b.title] || '(sem título)',
+          sub: [prefix, p.values[b.group], p.values.Formato || p.values.Person || p.values.Cliente].filter(Boolean).join(' · '),
+          cls: cls + (isDone ? ' ev-done' : '')
+        });
+      });
+    };
+
+    if (calFiltro === 'all' || calFiltro === 'calendario') pushFrom('calendario', 'Post', 'ev-post');
+    if (calFiltro === 'all' || calFiltro === 'bancada') pushFrom('bancada', 'Bancada', 'ev-bancada');
+    if (calFiltro === 'all' || calFiltro === 'tarefas') pushFrom('tarefas', 'Tarefa', 'ev-tarefas');
+
+    const semData = eventos.filter((e) => !e.date && e.dbKey === 'calendario');
+    const openEv = (ev) => {
+      if (ev.dbKey === 'calendario') editarSimples('calendario', ev.page);
+      else abrirCardTrello(ev.dbKey, ev.page);
+    };
+
+    const filtroSwitch = h('div', { class: 'seg-switch' },
+      [['all', 'Tudo'], ['calendario', 'Posts'], ['bancada', 'Bancada'], ['tarefas', 'Tarefas']].map(([k, lab]) =>
+        h('button', { type: 'button', class: calFiltro === k ? 'active' : '', onclick: () => { calFiltro = k; renderCalendario(); } }, lab)));
+
+    const novoNoDia = (k) => {
+      const targetKey = calFiltro === 'bancada' ? 'bancada' : (calFiltro === 'tarefas' ? 'tarefas' : 'calendario');
+      editarSimples(targetKey, null, { [BASES[targetKey].date]: k });
+    };
 
     mount(view, section(first.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }), [
+      filtroSwitch,
       h('button', { class: 'btn ghost sm', type: 'button', onclick: () => shift(-1) }, '‹'),
       h('button', { class: 'btn ghost sm', type: 'button', onclick: () => { calMonth = today().slice(0, 7); renderCalendario(); } }, 'Hoje'),
       h('button', { class: 'btn ghost sm', type: 'button', onclick: () => shift(1) }, '›'),
-      h('button', { class: 'btn sm', type: 'button', onclick: () => editarSimples(key, null, { [b.date]: today() }) }, '+ Novo evento')],
+      h('button', { class: 'btn sm', type: 'button', onclick: () => novoNoDia(today()) }, '+ Novo evento')],
+      h('div', { class: 'seg-legend', style: 'margin:0 0 10px' },
+        h('span', { class: 'seg-legend-item' }, h('span', { class: 'dot', style: 'background:var(--accent)' }), 'Post / Conteúdo'),
+        h('span', { class: 'seg-legend-item' }, h('span', { class: 'dot', style: 'background:var(--warn)' }), 'Prazo Bancada'),
+        h('span', { class: 'seg-legend-item' }, h('span', { class: 'dot', style: 'background:var(--info)' }), 'Tarefa')),
       h('div', { class: 'cal' },
         ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'].map((d) => h('div', { class: 'dow' }, d)),
         days.map((d) => {
           const k = iso(d);
-          const evs = pages.filter((p) => String(p.values[b.date] || '').slice(0, 10) === k);
+          const evs = eventos.filter((ev) => ev.date === k);
           return h('div', {
             class: 'day' + (d.getMonth() !== m - 1 ? ' out' : '') + (k === today() ? ' today' : ''),
             title: 'Clique para adicionar evento em ' + fmtDate(k),
-            onclick: () => editarSimples(key, null, { [b.date]: k })
+            onclick: () => novoNoDia(k)
           },
           h('div', { class: 'day-head' },
             h('span', { class: 'n' }, String(d.getDate())),
@@ -673,25 +859,22 @@
               class: 'day-add',
               type: 'button',
               title: 'Adicionar evento em ' + fmtDate(k),
-              onclick: (e) => { e.stopPropagation(); editarSimples(key, null, { [b.date]: k }); }
+              onclick: (e) => { e.stopPropagation(); novoNoDia(k); }
             }, '+')),
-          evs.map((p) => {
-            const sub = [p.values[b.group], p.values.Formato].filter(Boolean).join(' · ');
-            return h('div', {
-              class: 'ev',
-              title: (p.values[b.title] || '') + (sub ? ' — ' + sub : '') + ' (clique para alterar)',
-              onclick: (e) => { e.stopPropagation(); editarSimples(key, p); }
-            },
-            p.values[b.title] || '(sem título)',
-            sub ? h('span', { class: 'ev-meta' }, sub) : null);
-          }));
+          evs.map((ev) => h('div', {
+            class: 'ev ' + ev.cls,
+            title: ev.title + ' — ' + ev.sub + ' (clique para abrir)',
+            onclick: (e) => { e.stopPropagation(); openEv(ev); }
+          },
+          ev.title,
+          h('span', { class: 'ev-meta' }, ev.sub))));
         })),
-      h('p', { class: 'muted small', style: 'margin:10px 0 0' }, 'Clique em qualquer dia (ou no "+") para adicionar quantos eventos quiser no mesmo dia. Clique sobre um evento para alterar ou arquivar.'),
+      h('p', { class: 'muted small', style: 'margin:10px 0 0' }, 'Qualquer cartão criado com data na Bancada ou em Tarefas entra aqui automaticamente. Clique num dia para criar ou em qualquer evento para editar.'),
       semData.length ? h('div', { style: 'margin-top:14px' },
-        h('div', { class: 'split-heading' }, h('h3', {}, 'Sem data (' + semData.length + ')')),
-        semData.map((p) => h('div', { class: 'list-item', style: 'cursor:pointer', onclick: () => editarSimples(key, p) },
-          h('span', { class: 'tag' }, p.values[b.group] || '—'),
-          h('span', {}, p.values[b.title] || '(sem título)')))) : null));
+        h('div', { class: 'split-heading' }, h('h3', {}, 'Posts sem data (' + semData.length + ')')),
+        semData.map((ev) => h('div', { class: 'list-item', style: 'cursor:pointer', onclick: () => openEv(ev) },
+          h('span', { class: 'tag' }, ev.page.values['Status do Vídeo'] || '—'),
+          h('span', {}, ev.title)))) : null));
   }
 
   /* ==================== IDEIAS ==================== */
