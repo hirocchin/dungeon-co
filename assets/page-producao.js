@@ -1,4 +1,4 @@
-/* Dungeon Co. • Produção (bases do Notion lidas e editadas pelo servidor) */
+/* Dungeon Co. • Produção (bases do Notion com Bancada arrastável e Calendário 1-clique) */
 (function () {
   const D = Dash;
   const { h, form, section, today, fmtDate, toast, busy } = D;
@@ -16,6 +16,50 @@
   function mount(el, ...items) {
     if (!el) return;
     el.replaceChildren(...items.flat(Infinity).filter((n) => n !== null && n !== undefined && n !== false));
+  }
+
+  /** Habilita clicar e arrastar (drag-to-pan) horizontal e vertical em um container scrollável */
+  function enableDragPan(el) {
+    let down = false, moved = false, startX = 0, startY = 0, scrollL = 0, scrollT = 0;
+
+    el.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      if (e.target.closest('select, option, button, input, textarea, a')) return;
+      down = true;
+      moved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      scrollL = el.scrollLeft;
+      scrollT = el.scrollTop;
+      el.classList.add('dragging');
+    });
+
+    const onMove = (e) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (!moved && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) moved = true;
+      if (moved) {
+        e.preventDefault();
+        el.scrollLeft = scrollL - dx;
+        el.scrollTop = scrollT - dy;
+      }
+    };
+
+    const onUp = () => {
+      if (!down) return;
+      down = false;
+      el.classList.remove('dragging');
+      if (moved) {
+        // Suprime o click logo após arrastar para não abrir cartão por engano
+        const blockClick = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+        el.addEventListener('click', blockClick, { capture: true, once: true });
+        setTimeout(() => el.removeEventListener('click', blockClick, { capture: true }), 50);
+      }
+    };
+
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
   }
 
   D.boot(async () => {
@@ -61,8 +105,11 @@
       if (s.type === 'title') { f.required = true; f.full = true; }
       return f;
     });
+    const tituloModal = page
+      ? 'Editar em ' + b.nome
+      : (preset && preset[b.date] ? 'Novo evento em ' + fmtDate(preset[b.date]) : 'Novo em ' + b.nome);
     await form({
-      title: page ? 'Editar em ' + b.nome : 'Novo em ' + b.nome,
+      title: tituloModal,
       fields,
       onSubmit: async (v) => { await D.api('notionSave', { db: key, pageId: page ? page.id : null, values: v }); toast('Salvo no Notion.'); refresh(); },
       onDelete: page ? async () => { await D.api('notionArchive', { db: key, pageId: page.id }); toast('Arquivado no Notion.'); refresh(); } : null
@@ -81,7 +128,7 @@
     const key = 'bancada', b = BASES[key];
     const cols = opts(key, b.group);
     const pages = cache[key].pages;
-    mount(view, section(b.nome, [h('button', { class: 'btn sm', type: 'button', onclick: () => editar(key) }, '+ Nova peça')],
+    const panBox = h('div', { class: 'kanban-pan' },
       h('div', { class: 'kanban' }, cols.map((c) => {
         const items = pages.filter((p) => (p.values[b.group] || cols[0]) === c);
         return h('div', { class: 'kcol' },
@@ -92,7 +139,13 @@
             metaLine(key, p) ? h('span', { class: 'meta' }, metaLine(key, p)) : null,
             h('select', { onclick: (e) => e.stopPropagation(), onchange: (e) => mover(key, p, e.target.value) },
               cols.map((o) => h('option', { value: o, selected: o === c }, o))))));
-      }))));
+      })));
+    enableDragPan(panBox);
+
+    mount(view, section(b.nome, [
+      h('span', { class: 'muted small' }, 'Clique e arraste para mover o quadro'),
+      h('button', { class: 'btn sm', type: 'button', onclick: () => editar(key) }, '+ Nova peça')
+    ], panBox));
   }
 
   async function mover(key, p, valor) {
@@ -114,21 +167,42 @@
     const pages = cache[key].pages;
     const shift = (n) => { const d = new Date(y, m - 1 + n, 1); calMonth = iso(d).slice(0, 7); renderCalendario(); };
     const semData = pages.filter((p) => !p.values[b.date]);
+
     mount(view, section(first.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }), [
       h('button', { class: 'btn ghost sm', type: 'button', onclick: () => shift(-1) }, '‹'),
       h('button', { class: 'btn ghost sm', type: 'button', onclick: () => { calMonth = today().slice(0, 7); renderCalendario(); } }, 'Hoje'),
       h('button', { class: 'btn ghost sm', type: 'button', onclick: () => shift(1) }, '›'),
-      h('button', { class: 'btn sm', type: 'button', onclick: () => editar(key, null, { [b.date]: today() }) }, '+ Novo post')],
+      h('button', { class: 'btn sm', type: 'button', onclick: () => editar(key, null, { [b.date]: today() }) }, '+ Novo evento')],
       h('div', { class: 'cal' },
         ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'].map((d) => h('div', { class: 'dow' }, d)),
         days.map((d) => {
           const k = iso(d);
           const evs = pages.filter((p) => String(p.values[b.date] || '').slice(0, 10) === k);
-          return h('div', { class: 'day' + (d.getMonth() !== m - 1 ? ' out' : '') + (k === today() ? ' today' : ''), ondblclick: () => editar(key, null, { [b.date]: k }) },
+          return h('div', {
+            class: 'day' + (d.getMonth() !== m - 1 ? ' out' : '') + (k === today() ? ' today' : ''),
+            title: 'Clique para adicionar evento em ' + fmtDate(k),
+            onclick: () => editar(key, null, { [b.date]: k })
+          },
+          h('div', { class: 'day-head' },
             h('span', { class: 'n' }, String(d.getDate())),
-            evs.map((p) => h('div', { class: 'ev', title: (p.values[b.group] || '') + ' • ' + (p.values.Formato || ''), onclick: () => editar(key, p) }, p.values[b.title] || '(sem título)')));
+            h('button', {
+              class: 'day-add',
+              type: 'button',
+              title: 'Adicionar evento em ' + fmtDate(k),
+              onclick: (e) => { e.stopPropagation(); editar(key, null, { [b.date]: k }); }
+            }, '+')),
+          evs.map((p) => {
+            const sub = [p.values[b.group], p.values.Formato].filter(Boolean).join(' · ');
+            return h('div', {
+              class: 'ev',
+              title: (p.values[b.title] || '') + (sub ? ' — ' + sub : '') + ' (clique para alterar)',
+              onclick: (e) => { e.stopPropagation(); editar(key, p); }
+            },
+            p.values[b.title] || '(sem título)',
+            sub ? h('span', { class: 'ev-meta' }, sub) : null);
+          }));
         })),
-      h('p', { class: 'muted small', style: 'margin:10px 0 0' }, 'Clique num post para editar, duplo clique num dia para criar.'),
+      h('p', { class: 'muted small', style: 'margin:10px 0 0' }, 'Clique em qualquer dia (ou no "+") para adicionar quantos eventos quiser no mesmo dia. Clique sobre um evento para alterar ou arquivar.'),
       semData.length ? h('div', { style: 'margin-top:14px' },
         h('div', { class: 'split-heading' }, h('h3', {}, 'Sem data (' + semData.length + ')')),
         semData.map((p) => h('div', { class: 'list-item', style: 'cursor:pointer', onclick: () => editar(key, p) },
