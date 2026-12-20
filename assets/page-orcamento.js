@@ -6,18 +6,19 @@
   const S = { orc: D.store('orcamentos'), est: D.store('estoque'), caixa: D.store('caixa') };
 
   const DEF_IMPRESSORAS = [
-    { nome: 'CR10S', tipo: 'FDM', potenciaW: 350, depreciacaoH: 0.5, setupFixo: 20, manutencaoH: 0.4, outrosH: 0.3 },
-    { nome: 'Bambu Lab A1', tipo: 'FDM', potenciaW: 300, depreciacaoH: 0.7, setupFixo: 20, manutencaoH: 0.5, outrosH: 0.3 },
-    { nome: 'Mars 4 Ultra', tipo: 'Resina', potenciaW: 80, depreciacaoH: 1.2, setupFixo: 30, manutencaoH: 0.9, outrosH: 3.0 }
+    { nome: 'CR10S', tipo: 'FDM', potenciaW: 350, depreciacaoH: 0.5, setupFixo: 5, manutencaoH: 0.4, outrosH: 0.3 },
+    { nome: 'Bambu Lab A1', tipo: 'FDM', potenciaW: 300, depreciacaoH: 0.7, setupFixo: 5, manutencaoH: 0.5, outrosH: 0.3 },
+    { nome: 'Mars 4 Ultra', tipo: 'Resina', potenciaW: 80, depreciacaoH: 1.2, setupFixo: 10, manutencaoH: 0.9, outrosH: 0.6 }
   ];
 
   const DEF_CALC = {
     energiaKwh: 1.0,
-    horaIdealizacao: 80,
-    horaModelagem: 80,
-    horaAcabamento: 50,
-    horaPintura: 80,
-    minCorteLaser: 2,
+    horaIdealizacao: 60,
+    horaModelagem: 65,
+    horaAcabamento: 30,
+    horaPintura: 45,
+    horaPinturaDisplay: 80,
+    minCorteLaser: 1.5,
     taxaFalha: 10,
     margem: 30,
     taxaMarketplace: 20,
@@ -34,6 +35,7 @@
     cliente: '',
     peca: '',
     qtdPecas: 1,
+    mesmaMesa: false,
     impressora: 'CR10S',
     incluirSetup: true,
     estoqueId: '',
@@ -45,6 +47,7 @@
     horasImpressao: 0,
     horasAcabamento: 0,
     horasPintura: 0,
+    nivelPintura: 'Tabletop',
     minLaser: 0,
     embalagem: 0,
     outros: 0
@@ -105,46 +108,57 @@
     ({ calc: renderCalc, orcamentos: renderOrcamentos, impressoes: renderImpressoes, estoque: renderEstoque })[current]();
   }
 
-  /* ==================== 1. CALCULADORA (FÓRMULAS DA PLANILHA PROJETOS) ==================== */
+  /* ==================== 1. CALCULADORA (CALIBRADA PRO MERCADO BR + LOTE POR MESA) ==================== */
   function compute() {
     const p = P();
     const imp = impByName(calc.impressora);
     const qtd = Math.max(1, Number(calc.qtdPecas) || 1);
+    const rateiaMesa = Boolean(calc.mesmaMesa && qtd > 1);
+    const isResina = /resina/i.test(imp.tipo || '');
     const peso = Math.max(0, Number(calc.peso) || 0);
     const precoKg = Math.max(0, Number(calc.precoUnid) || 0);
-    const hImp = Math.max(0, Number(calc.horasImpressao) || 0);
+    const hImpInput = Math.max(0, Number(calc.horasImpressao) || 0);
+    // Em resina, várias peças na mesma mesa levam o mesmo tempo de impressão (rateado por unidade)
+    const hImp = rateiaMesa && isResina ? hImpInput / qtd : hImpInput;
 
     const material = (peso / 1000) * precoKg;
     const energia = ((Number(imp.potenciaW) || 0) * hImp / 1000) * (Number(p.energiaKwh) || 0);
     const taxaMaqH = (Number(imp.depreciacaoH) || 0) + (Number(imp.manutencaoH) || 0) + (Number(imp.outrosH) || 0);
-    const setup = calc.incluirSetup ? (Number(imp.setupFixo) || 0) : 0;
+    const setupBase = calc.incluirSetup ? (Number(imp.setupFixo) || 0) : 0;
+    // Setup é por mesa quando rateiaMesa está ativo
+    const setup = rateiaMesa ? setupBase / qtd : setupBase;
     const custoImpressao = setup + hImp * taxaMaqH + energia;
 
-    const custoIdealizacao = Math.max(0, Number(calc.horasIdealizacao) || 0) * (Number(p.horaIdealizacao) || 0);
-    const custoModelagem = Math.max(0, Number(calc.horasModelagem) || 0) * (Number(p.horaModelagem) || 0);
+    // Idealização e modelagem são por projeto (rateadas no lote se qtd > 1)
+    const custoIdealizacao = (Math.max(0, Number(calc.horasIdealizacao) || 0) * (Number(p.horaIdealizacao) || 0)) / qtd;
+    const custoModelagem = (Math.max(0, Number(calc.horasModelagem) || 0) * (Number(p.horaModelagem) || 0)) / qtd;
     const custoAcabamento = Math.max(0, Number(calc.horasAcabamento) || 0) * (Number(p.horaAcabamento) || 0);
-    const custoPintura = Math.max(0, Number(calc.horasPintura) || 0) * (Number(p.horaPintura) || 0);
+    const taxaPintura = calc.nivelPintura === 'Display' ? (Number(p.horaPinturaDisplay) || 80) : (Number(p.horaPintura) || 45);
+    const custoPintura = Math.max(0, Number(calc.horasPintura) || 0) * taxaPintura;
     const custoLaser = Math.max(0, Number(calc.minLaser) || 0) * (Number(p.minCorteLaser) || 0);
     const custoServicos = custoIdealizacao + custoModelagem + custoAcabamento + custoPintura + custoLaser;
 
-    // Fórmula exata da planilha Projetos: K3 = (material + custoImpressao) * taxaFalha%
+    // Taxa de falha sobre Material + Impressão
     const falha = (material + custoImpressao) * ((Number(p.taxaFalha) || 0) / 100);
     const extras = (Number(calc.embalagem) || 0) + (Number(calc.outros) || 0);
 
     const custoUnit = material + custoImpressao + custoServicos + falha + extras;
     const margemValUnit = custoUnit * ((Number(p.margem) || 0) / 100);
     const diretoUnit = custoUnit + margemValUnit;
-    const mktUnit = (diretoUnit + (Number(p.frete) || 0)) / Math.max(0.01, 1 - (Number(p.taxaMarketplace) || 0) / 100);
+
+    const custoTotal = custoUnit * qtd;
+    const diretoTotal = diretoUnit * qtd;
+    const lucroTotal = margemValUnit * qtd;
+    // Frete do marketplace é por pedido (não multiplicado por cada unidade do kit)
+    const mktTotal = (diretoTotal + (Number(p.frete) || 0)) / Math.max(0.01, 1 - (Number(p.taxaMarketplace) || 0) / 100);
+    const mktUnit = mktTotal / qtd;
 
     return {
-      imp, qtd, material, energia, setup, custoImpressao,
+      imp, qtd, rateiaMesa, isResina, taxaPintura, material, energia, setup, custoImpressao,
       custoIdealizacao, custoModelagem, custoAcabamento, custoPintura, custoLaser, custoServicos,
       falha, extras,
       custoUnit, margemValUnit, diretoUnit, mktUnit,
-      custoTotal: custoUnit * qtd,
-      diretoTotal: diretoUnit * qtd,
-      mktTotal: mktUnit * qtd,
-      lucroTotal: margemValUnit * qtd
+      custoTotal, diretoTotal, mktTotal, lucroTotal
     };
   }
 
@@ -202,6 +216,8 @@
               const it = (data.estoque || []).find((x) => x.id === calc.estoqueId);
               if (it) { calc.precoUnid = Number(it.preco) || 0; calc.material = it.item; }
               renderCalc();
+            } else if (k === 'impressora') {
+              renderCalc();
             } else {
               paint();
             }
@@ -223,6 +239,13 @@
     );
     const impOpts = impressoras().map((x) => h('option', { value: x.nome, selected: x.nome === calc.impressora }, x.nome + ' (' + x.tipo + ')'));
 
+    const impAtual = impByName(calc.impressora);
+    const isResAtual = /resina/i.test(impAtual.tipo || '');
+    const pintOpts = [
+      h('option', { value: 'Tabletop', selected: calc.nivelPintura !== 'Display' }, 'Tabletop (' + brl(p.horaPintura) + '/h)'),
+      h('option', { value: 'Display', selected: calc.nivelPintura === 'Display' }, 'Display/Vitrine (' + brl(p.horaPinturaDisplay) + '/h)')
+    ];
+
     mount(view,
       section('Dados da peça e produção', [
         h('button', { class: 'btn ghost sm', type: 'button', onclick: editImpressoras }, 'Impressoras'),
@@ -233,22 +256,24 @@
           inp('peca', 'Peça / Projeto', 'text'),
           inp('qtdPecas', 'Quantidade'),
           inp('impressora', 'Impressora', 'select', impOpts),
-          inp('incluirSetup', 'Setup fixo', 'checkbox', 'Incluir custo de setup'),
+          inp('incluirSetup', 'Setup fixo', 'checkbox', 'Incluir setup (' + brl(impAtual.setupFixo) + ')'),
+          inp('mesmaMesa', 'Lote na mesma mesa', 'checkbox', isResAtual ? 'Rateia setup e tempo de impressão' : 'Rateia setup no lote'),
           inp('estoqueId', 'Material do estoque', 'select', materiaisOpts),
-          inp('peso', 'Peso / Volume (g ou ml)'),
+          inp('peso', 'Peso / Volume unit. (g ou ml)'),
           inp('precoUnid', 'Preço por kg ou L (R$)'),
-          inp('horasImpressao', 'Tempo impressão (h)')),
+          inp('horasImpressao', isResAtual && calc.mesmaMesa && calc.qtdPecas > 1 ? 'Tempo da mesa (h)' : 'Tempo impressão (h)')),
         h('div', { class: 'split-heading' },
           h('h3', {}, 'Tempos de serviço e custos adicionais'),
-          h('span', { class: 'muted small' }, 'Ideal. ' + brl(p.horaIdealizacao) + '/h · Model. ' + brl(p.horaModelagem) + '/h · Acab. ' + brl(p.horaAcabamento) + '/h · Pint. ' + brl(p.horaPintura) + '/h · Laser ' + brl(p.minCorteLaser) + '/min')),
+          h('span', { class: 'muted small' }, 'Ideal. ' + brl(p.horaIdealizacao) + '/h · Model. ' + brl(p.horaModelagem) + '/h · Acab. ' + brl(p.horaAcabamento) + '/h · Pint. ' + brl(p.horaPintura) + '/' + brl(p.horaPinturaDisplay) + '/h · Laser ' + brl(p.minCorteLaser) + '/min')),
         h('div', { class: 'inline-fields' },
-          inp('horasIdealizacao', 'Idealização (h)'),
-          inp('horasModelagem', 'Modelagem 3D (h)'),
-          inp('horasAcabamento', 'Acabamento (h)'),
-          inp('horasPintura', 'Pintura (h)'),
-          inp('minLaser', 'Corte laser (min)'),
-          inp('embalagem', 'Embalagem (R$)'),
-          inp('outros', 'Outros custos (R$)'))),
+          inp('horasIdealizacao', 'Idealização proj. (h)'),
+          inp('horasModelagem', 'Modelagem 3D proj. (h)'),
+          inp('horasAcabamento', 'Acabamento un. (h)'),
+          inp('horasPintura', 'Pintura un. (h)'),
+          inp('nivelPintura', 'Nível de pintura', 'select', pintOpts),
+          inp('minLaser', 'Corte laser un. (min)'),
+          inp('embalagem', 'Embalagem un. (R$)'),
+          inp('outros', 'Outros custos un. (R$)'))),
       out,
       h('div', { class: 'row end' },
         h('button', { class: 'btn ghost', type: 'button', onclick: (e) => busy(e.target, () => salvarOrcamento('Orçado')) }, 'Salvar orçamento'),
@@ -308,7 +333,8 @@
         { name: 'horaIdealizacao', label: 'Idealização (R$/h)', type: 'number', value: p.horaIdealizacao },
         { name: 'horaModelagem', label: 'Modelagem 3D (R$/h)', type: 'number', value: p.horaModelagem },
         { name: 'horaAcabamento', label: 'Acabamento (R$/h)', type: 'number', value: p.horaAcabamento },
-        { name: 'horaPintura', label: 'Pintura (R$/h)', type: 'number', value: p.horaPintura },
+        { name: 'horaPintura', label: 'Pintura Tabletop (R$/h)', type: 'number', value: p.horaPintura },
+        { name: 'horaPinturaDisplay', label: 'Pintura Display/Vitrine (R$/h)', type: 'number', value: p.horaPinturaDisplay },
         { name: 'minCorteLaser', label: 'Corte laser (R$/min)', type: 'number', value: p.minCorteLaser },
         { name: 'margem', label: 'Margem de lucro (%)', type: 'number', value: p.margem },
         { name: 'taxaMarketplace', label: 'Taxa marketplace (%)', type: 'number', value: p.taxaMarketplace },
