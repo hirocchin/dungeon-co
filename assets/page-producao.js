@@ -180,12 +180,17 @@
     const { schema } = cache[key];
     const b = BASES[key];
     const vals = Object.assign({}, page ? page.values : {}, preset || {});
-    const editaveis = Object.keys(schema).filter((n) => ['title', 'rich_text', 'number', 'select', 'status', 'date', 'checkbox', 'url'].includes(schema[n].type));
+    const editaveis = Object.keys(schema).filter((n) => ['title', 'rich_text', 'number', 'select', 'status', 'date', 'checkbox', 'url', 'people'].includes(schema[n].type));
     editaveis.sort((a, c) => (a === b.title ? -1 : c === b.title ? 1 : 0));
     const fields = editaveis.map((n) => {
       const s = schema[n];
       const f = { name: n, label: n, value: vals[n] ?? '' };
       if (s.type === 'select' || s.type === 'status') { f.type = 'select'; f.options = (s.type === 'select' ? [''] : []).concat(s.options); }
+      else if (s.type === 'people') {
+        const peopleOpts = (s.options && s.options.length) ? s.options : ['Vinicius', 'Julia'];
+        f.type = 'select';
+        f.options = [''].concat(peopleOpts).concat(peopleOpts.length >= 2 ? [peopleOpts.slice(0, 2).join(', ')] : []);
+      }
       else if (s.type === 'number') f.type = 'number';
       else if (s.type === 'date') { f.type = 'date'; f.value = String(vals[n] || '').slice(0, 10); }
       else if (s.type === 'checkbox') f.type = 'checkbox';
@@ -228,7 +233,7 @@
     let dirtyMeta = false;
 
     const vals = Object.assign({}, page.values);
-    const allEditable = Object.keys(schema).filter((n) => ['title', 'rich_text', 'number', 'select', 'status', 'date', 'checkbox', 'url'].includes(schema[n].type));
+    const allEditable = Object.keys(schema).filter((n) => ['title', 'rich_text', 'number', 'select', 'status', 'date', 'checkbox', 'url', 'people'].includes(schema[n].type));
     const richFields = allEditable.filter((n) => schema[n].type === 'rich_text');
     const propFields = allEditable.filter((n) => n !== b.title && n !== b.group && schema[n].type !== 'rich_text');
 
@@ -295,6 +300,16 @@
             'data-prop': n,
             onchange: (e) => { vals[n] = e.target.value; dirtyNotion = true; }
           }, options.map((o) => h('option', { value: o, selected: String(vals[n] || '') === o }, o || '—')));
+        } else if (s.type === 'people') {
+          const peopleOpts = (s.options && s.options.length) ? s.options : ['Vinicius', 'Julia'];
+          const combo = peopleOpts.length >= 2 ? [peopleOpts.slice(0, 2).join(', ')] : [];
+          const curVal = String(vals[n] || '');
+          const options = [''].concat(peopleOpts).concat(combo);
+          if (curVal && !options.includes(curVal)) options.push(curVal);
+          input = h('select', {
+            'data-prop': n,
+            onchange: (e) => { vals[n] = e.target.value; dirtyNotion = true; }
+          }, options.map((o) => h('option', { value: o, selected: curVal === o }, o || 'Sem responsável')));
         } else if (s.type === 'date') {
           input = h('input', {
             type: 'date',
@@ -414,9 +429,11 @@
           onclick: () => { meta.cover = ''; dirtyMeta = true; showCoverPicker = false; drawModal(); }
         }, 'Remover capa')) : null;
 
+      const peoplePropName = propFields.find((n) => schema[n].type === 'people');
       const sidebar = h('aside', { class: 'tm-side' },
         h('div', { class: 'tm-side-group' },
           h('div', { class: 'tm-side-label' }, 'Adicionar ao cartão'),
+          peoplePropName ? h('button', { class: 'tm-side-btn', type: 'button', onclick: () => { const el = dlg.querySelector('[data-prop="' + peoplePropName + '"]'); if (el) el.focus(); } }, '👤 Membros') : null,
           h('button', { class: 'tm-side-btn', type: 'button', onclick: () => { showChecklistSec = true; drawModal(); setTimeout(() => { const el = dlg.querySelector('.tm-section input[placeholder*="Adicionar um item"]'); if (el) el.focus(); }, 20); } }, '☑ Checklist'),
           h('button', { class: 'tm-side-btn', type: 'button', onclick: () => { const el = dlg.querySelector('[data-prop="' + b.date + '"]'); if (el) el.focus(); } }, '📅 Datas / Prazo'),
           h('button', { class: 'tm-side-btn', type: 'button', onclick: () => { showCoverPicker = !showCoverPicker; drawModal(); } }, '🎨 Capa'),
@@ -727,7 +744,11 @@
       type: 'button',
       onclick: (e) => busy(e.target, async () => {
         const r = await D.api('syncTasksCalendar');
-        toast('Google Calendar sincronizado: ' + (r.criados || 0) + ' criados, ' + (r.atualizados || 0) + ' atualizados, ' + (r.removidos || 0) + ' removidos.');
+        const v = r.vinicius || r;
+        const j = r.julia;
+        const msgV = 'Vinicius: +' + (v.criados || 0) + ' / ~' + (v.atualizados || 0) + ' / -' + (v.removidos || 0);
+        const msgJ = j ? (j.skipped ? ' · Julia: compartilhe a agenda p/ ativar' : ' · Julia: +' + (j.criados || 0) + ' / ~' + (j.atualizados || 0) + ' / -' + (j.removidos || 0)) : '';
+        toast('Google Calendar sincronizado (' + msgV + msgJ + ').');
       })
     }, '📅 Sincronizar Google Calendar');
 
