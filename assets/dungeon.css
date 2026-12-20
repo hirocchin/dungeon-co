@@ -160,7 +160,7 @@ main#app {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 4px;
 }
 .kpi::before {
@@ -537,10 +537,24 @@ tbody tr:hover td {
 }
 
 /* ---------- Alinhamento consistente de campos em grids ---------- */
-.inline-fields,
 .form-grid,
 .plano-premissas {
   align-items: start;
+}
+.inline-fields {
+  align-items: stretch;
+}
+.inline-fields .field {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.inline-fields .field > span:first-child {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  line-height: 1.25;
 }
 .field {
   align-content: start;
@@ -931,6 +945,11 @@ select:disabled {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 }
 .kcard:active { cursor: grabbing; }
+.kcard.is-draft {
+  border: 1.5px dashed var(--warn);
+  background: color-mix(in srgb, var(--warn-soft) 55%, var(--panel));
+  box-shadow: 0 0 0 2px var(--warn-soft);
+}
 .kcard.is-dragging-hidden {
   display: none !important;
 }

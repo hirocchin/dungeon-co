@@ -238,13 +238,15 @@
           inp('peso', 'Peso / Volume (g ou ml)'),
           inp('precoUnid', 'Preço por kg ou L (R$)'),
           inp('horasImpressao', 'Tempo impressão (h)')),
-        h('div', { class: 'split-heading' }, h('h3', {}, 'Tempos de serviço e custos adicionais')),
+        h('div', { class: 'split-heading' },
+          h('h3', {}, 'Tempos de serviço e custos adicionais'),
+          h('span', { class: 'muted small' }, 'Ideal. ' + brl(p.horaIdealizacao) + '/h · Model. ' + brl(p.horaModelagem) + '/h · Acab. ' + brl(p.horaAcabamento) + '/h · Pint. ' + brl(p.horaPintura) + '/h · Laser ' + brl(p.minCorteLaser) + '/min')),
         h('div', { class: 'inline-fields' },
-          inp('horasIdealizacao', 'Idealização (h · ' + brl(p.horaIdealizacao) + '/h)'),
-          inp('horasModelagem', 'Modelagem 3D (h · ' + brl(p.horaModelagem) + '/h)'),
-          inp('horasAcabamento', 'Acabamento (h · ' + brl(p.horaAcabamento) + '/h)'),
-          inp('horasPintura', 'Pintura (h · ' + brl(p.horaPintura) + '/h)'),
-          inp('minLaser', 'Corte laser (min · ' + brl(p.minCorteLaser) + '/min)'),
+          inp('horasIdealizacao', 'Idealização (h)'),
+          inp('horasModelagem', 'Modelagem 3D (h)'),
+          inp('horasAcabamento', 'Acabamento (h)'),
+          inp('horasPintura', 'Pintura (h)'),
+          inp('minLaser', 'Corte laser (min)'),
           inp('embalagem', 'Embalagem (R$)'),
           inp('outros', 'Outros custos (R$)'))),
       out,
@@ -265,7 +267,35 @@
       precoMarketplace: Math.round(r.mktTotal * 100) / 100
     }));
     upsert('orcamentos', row);
-    toast('Orçamento salvo (' + status + ').');
+
+    if (status === 'Aprovado') {
+      try {
+        const q = await D.api('notionQuery', { db: 'bancada' });
+        const etapas = (q.schema && q.schema['Etapa Atual'] && q.schema['Etapa Atual'].options) || [];
+        const payload = {
+          'Peça': calc.peca,
+          'Preço': Math.round(r.diretoTotal * 100) / 100
+        };
+        if (etapas[0]) payload['Etapa Atual'] = etapas[0];
+        if (calc.cliente) payload['Cliente'] = calc.cliente;
+        const created = await D.api('notionSave', { db: 'bancada', pageId: null, values: payload });
+        const pageId = created && created.page && created.page.id;
+        if (pageId) {
+          const allMeta = Object.assign({}, (st && st.trelloMeta) || {});
+          allMeta[pageId] = {
+            rascunho: true,
+            cover: '#f0b44c',
+            descLocal: 'Rascunho criado automaticamente do orçamento aprovado (' + (calc.impressora || '') + ', ' + (calc.peso || 0) + 'g, ' + r.qtd + ' un., custo ' + brl(r.custoTotal) + ', venda direta ' + brl(r.diretoTotal) + '). Defina prazo, responsável e detalhes.'
+          };
+          st = await D.settings.set('dungeon', { trelloMeta: allMeta });
+        }
+        toast('Orçamento aprovado e card de rascunho criado na Bancada!');
+      } catch (err) {
+        toast('Orçamento aprovado salvo (não foi possível criar na Bancada: ' + (err.message || 'Notion') + ').', 'warn');
+      }
+    } else {
+      toast('Orçamento salvo (' + status + ').');
+    }
   }
 
   async function editParams() {

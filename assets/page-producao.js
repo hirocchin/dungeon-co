@@ -78,6 +78,27 @@
     return items.slice().sort((a, b) => (pos[a.id] ?? 999999) - (pos[b.id] ?? 999999));
   }
 
+  const RESPONSAVEIS_DEF = ['Vinicius', 'Julia', 'Vinicius, Julia'];
+
+  function captureBoardScroll() {
+    const board = view && view.querySelector('.trello-board');
+    if (!board) return null;
+    const cols = {};
+    board.querySelectorAll('.kcol-body[data-col]').forEach((el) => { cols[el.dataset.col] = el.scrollTop; });
+    return { left: board.scrollLeft, top: board.scrollTop, cols };
+  }
+
+  function restoreBoardScroll(snap) {
+    if (!snap) return;
+    const board = view && view.querySelector('.trello-board');
+    if (!board) return;
+    board.scrollLeft = snap.left || 0;
+    board.scrollTop = snap.top || 0;
+    board.querySelectorAll('.kcol-body[data-col]').forEach((el) => {
+      if (snap.cols && snap.cols[el.dataset.col] != null) el.scrollTop = snap.cols[el.dataset.col];
+    });
+  }
+
   /** Dispara sync silencioso para o Google Calendar se a ação já estiver instalada no Apps Script */
   function pingCalendarSyncSilent() {
     D.api('syncTasksCalendar').catch(() => {});
@@ -180,8 +201,10 @@
     const { schema } = cache[key];
     const b = BASES[key];
     const vals = Object.assign({}, page ? page.values : {}, preset || {});
+    const metaPrev = page ? cardMeta(page.id) : {};
     const editaveis = Object.keys(schema).filter((n) => ['title', 'rich_text', 'number', 'select', 'status', 'date', 'checkbox', 'url', 'people'].includes(schema[n].type));
     editaveis.sort((a, c) => (a === b.title ? -1 : c === b.title ? 1 : 0));
+    const hasPeopleField = editaveis.some((n) => schema[n].type === 'people');
     const fields = editaveis.map((n) => {
       const s = schema[n];
       const f = { name: n, label: n, value: vals[n] ?? '' };
@@ -198,14 +221,30 @@
       if (s.type === 'title') { f.required = true; f.full = true; }
       return f;
     });
+    if (!hasPeopleField) {
+      fields.push({
+        name: '__responsavel',
+        label: 'Responsável (Membro)',
+        type: 'select',
+        options: [''].concat(RESPONSAVEIS_DEF),
+        value: metaPrev.responsavel || ''
+      });
+    }
     const tituloModal = page
       ? (page.values[b.title] || 'Editar em ' + b.nome)
-      : (preset && preset[b.date] ? 'Novo evento em ' + fmtDate(preset[b.date]) : 'Novo em ' + b.nome);
+      : (preset && preset[b.date] ? 'Novo em ' + b.nome + ' (' + fmtDate(preset[b.date]) + ')' : 'Novo em ' + b.nome);
     await form({
       title: tituloModal,
       fields,
       onSubmit: async (v) => {
-        await D.api('notionSave', { db: key, pageId: page ? page.id : null, values: v });
+        const respLocal = v.__responsavel;
+        const payload = Object.assign({}, v);
+        delete payload.__responsavel;
+        const saved = await D.api('notionSave', { db: key, pageId: page ? page.id : null, values: payload });
+        const savedId = (saved && saved.page && saved.page.id) || (page && page.id);
+        if (!hasPeopleField && savedId && respLocal !== undefined) {
+          await saveCardMeta(savedId, { responsavel: respLocal });
+        }
         if (key === 'tarefas') pingCalendarSyncSilent();
         toast('Salvo no Notion.');
         refresh();
@@ -264,6 +303,8 @@
           await saveCardMeta(page.id, {
             cover: meta.cover || '',
             descLocal: meta.descLocal || '',
+            responsavel: meta.responsavel || '',
+            rascunho: !!meta.rascunho,
             checklist: meta.checklist,
             comments: meta.comments
           });
@@ -291,6 +332,7 @@
         onchange: (e) => { vals[b.group] = e.target.value; dirtyNotion = true; }
       }, cols.map((c) => h('option', { value: c, selected: c === curCol }, c)));
 
+      const hasNativePeople = propFields.some((n) => schema[n].type === 'people');
       const propsEls = propFields.map((n) => {
         const s = schema[n];
         let input;
@@ -308,7 +350,7 @@
           if (curVal && !options.includes(curVal)) options.push(curVal);
           input = h('select', {
             'data-prop': n,
-            onchange: (e) => { vals[n] = e.target.value; dirtyNotion = true; }
+            onchange: (e) => { vals[n] = e.target.value; meta.responsavel = e.target.value; dirtyNotion = true; dirtyMeta = true; }
           }, options.map((o) => h('option', { value: o, selected: curVal === o }, o || 'Sem responsável')));
         } else if (s.type === 'date') {
           input = h('input', {
@@ -342,6 +384,19 @@
         }
         return h('label', { class: 'field' }, h('span', {}, n), input);
       });
+
+      // Sempre permite assignar a Vinicius / Julia / Ambos mesmo em bases sem coluna `people` no Notion (ex.: Bancada)
+      if (!hasNativePeople) {
+        const curResp = String(meta.responsavel || '');
+        const respOpts = [''].concat(RESPONSAVEIS_DEF);
+        if (curResp && !respOpts.includes(curResp)) respOpts.push(curResp);
+        propsEls.unshift(h('label', { class: 'field' },
+          h('span', {}, 'Responsável (Membro)'),
+          h('select', {
+            'data-prop': '__responsavel',
+            onchange: (e) => { meta.responsavel = e.target.value; dirtyMeta = true; }
+          }, respOpts.map((o) => h('option', { value: o, selected: curResp === o }, o || 'Sem responsável')))));
+      }
 
       const descSection = h('div', { class: 'tm-section' },
         h('div', { class: 'tm-sec-head' }, h('span', { class: 'tm-sec-title' }, '☰ Descrição')),
@@ -429,11 +484,15 @@
           onclick: () => { meta.cover = ''; dirtyMeta = true; showCoverPicker = false; drawModal(); }
         }, 'Remover capa')) : null;
 
-      const peoplePropName = propFields.find((n) => schema[n].type === 'people');
+      const peoplePropName = propFields.find((n) => schema[n].type === 'people') || '__responsavel';
+      const draftBanner = meta.rascunho ? h('div', { class: 'banner warn', style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap' },
+        h('span', {}, h('b', {}, '⚠ Rascunho vindo de Orçamento aprovado: '), 'revise prazo, responsável e detalhes da peça.'),
+        h('button', { class: 'btn sm', type: 'button', onclick: () => { meta.rascunho = false; if (meta.cover === '#f0b44c') meta.cover = ''; dirtyMeta = true; drawModal(); } }, '✓ Marcar como ajustado')) : null;
+
       const sidebar = h('aside', { class: 'tm-side' },
         h('div', { class: 'tm-side-group' },
           h('div', { class: 'tm-side-label' }, 'Adicionar ao cartão'),
-          peoplePropName ? h('button', { class: 'tm-side-btn', type: 'button', onclick: () => { const el = dlg.querySelector('[data-prop="' + peoplePropName + '"]'); if (el) el.focus(); } }, '👤 Membros') : null,
+          h('button', { class: 'tm-side-btn', type: 'button', onclick: () => { const el = dlg.querySelector('[data-prop="' + peoplePropName + '"]'); if (el) el.focus(); } }, '👤 Membros'),
           h('button', { class: 'tm-side-btn', type: 'button', onclick: () => { showChecklistSec = true; drawModal(); setTimeout(() => { const el = dlg.querySelector('.tm-section input[placeholder*="Adicionar um item"]'); if (el) el.focus(); }, 20); } }, '☑ Checklist'),
           h('button', { class: 'tm-side-btn', type: 'button', onclick: () => { const el = dlg.querySelector('[data-prop="' + b.date + '"]'); if (el) el.focus(); } }, '📅 Datas / Prazo'),
           h('button', { class: 'tm-side-btn', type: 'button', onclick: () => { showCoverPicker = !showCoverPicker; drawModal(); } }, '🎨 Capa'),
@@ -470,6 +529,7 @@
             !meta.cover ? h('button', { class: 'icon-btn sm', type: 'button', title: 'Fechar', onclick: closeModal }, '✕') : null),
           h('div', { class: 'tm-layout' },
             h('div', { class: 'tm-main' },
+              draftBanner,
               propsEls.length ? h('div', { class: 'tm-props-grid' }, propsEls) : null,
               descSection,
               checklistSection,
@@ -602,11 +662,13 @@
           const isDone = b.done && colName === b.done;
           const m = cardMeta(p.id);
           const badges = [];
+          if (m.rascunho) badges.push(h('span', { class: 'tag warn' }, '⚠ Rascunho · ajustar'));
           const dt = dateBadge(p.values[b.date], isDone);
           if (dt) badges.push(dt);
-          if (p.values['Destino']) badges.push(h('span', { class: 'tag info' }, p.values['Destino']));
+          const respTxt = p.values['Person'] || m.responsavel || '';
+          if (respTxt) badges.push(h('span', { class: 'tag info' }, '👤 ' + respTxt));
+          if (p.values['Destino']) badges.push(h('span', { class: 'tag' }, p.values['Destino']));
           if (p.values['Preço']) badges.push(h('span', { class: 'tag ok' }, brl(p.values['Preço'])));
-          if (p.values['Person']) badges.push(h('span', { class: 'tag' }, p.values['Person']));
           if (Array.isArray(m.checklist) && m.checklist.length) {
             const dn = m.checklist.filter((c) => c.done).length;
             badges.push(h('span', { class: 'tag ' + (dn === m.checklist.length ? 'ok' : '') }, '☑ ' + dn + '/' + m.checklist.length));
@@ -617,7 +679,7 @@
           const metaTxt = [p.values['Cliente']].filter(Boolean).join(' • ');
 
           const cardEl = h('div', {
-            class: 'kcard',
+            class: 'kcard' + (m.rascunho ? ' is-draft' : ''),
             'data-id': p.id,
             draggable: 'true',
             onclick: () => abrirCardTrello(key, p)
@@ -693,15 +755,18 @@
   }
 
   function renderTrello(key) {
+    const snap = captureBoardScroll();
     const b = BASES[key];
     mount(view, section(b.nome, [
-      h('span', { class: 'muted small' }, 'Cartões com prazo aparecem automaticamente no Calendário'),
+      h('span', { class: 'muted small' }, 'Cartões com prazo aparecem no Calendário · itens criados no Calendário entram aqui'),
       h('button', { class: 'btn sm', type: 'button', onclick: () => editarSimples(key) }, '+ Novo cartão')
     ], buildTrelloBoard(key)));
+    restoreBoardScroll(snap);
   }
 
   /* ==================== TAREFAS: PRIORIZAÇÃO POR DIAS + GOOGLE CALENDAR + TRELLO ==================== */
   function renderTarefas() {
+    const snap = captureBoardScroll();
     const key = 'tarefas', b = BASES[key];
     const allTarefas = (cache.tarefas && cache.tarefas.pages) || [];
     const bancPages = (cache.bancada && cache.bancada.pages) || [];
@@ -779,6 +844,7 @@
         h('span', { class: 'muted small' }, 'Tarefas com data aparecem no Calendário e sincronizam com seu Google Calendar'),
         h('button', { class: 'btn sm', type: 'button', onclick: () => editarSimples('tarefas') }, '+ Nova tarefa')
       ], buildTrelloBoard('tarefas', tarefaFiltroPessoa === 'mine' ? (p) => isAssignedToMe(p.values.Person) : null)));
+    restoreBoardScroll(snap);
   }
 
   function priorizarComIA(box, tarefasOrd, bancPages) {
@@ -849,9 +915,46 @@
       [['all', 'Tudo'], ['calendario', 'Posts'], ['bancada', 'Bancada'], ['tarefas', 'Tarefas']].map(([k, lab]) =>
         h('button', { type: 'button', class: calFiltro === k ? 'active' : '', onclick: () => { calFiltro = k; renderCalendario(); } }, lab)));
 
-    const novoNoDia = (k) => {
-      const targetKey = calFiltro === 'bancada' ? 'bancada' : (calFiltro === 'tarefas' ? 'tarefas' : 'calendario');
-      editarSimples(targetKey, null, { [BASES[targetKey].date]: k });
+    const novoNoDia = async (k) => {
+      // Tudo criado pelo calendário vai para Bancada por padrão (assim aparece nos dois!), com opção de escolher Tarefa ou Post
+      if (calFiltro === 'tarefas') return editarSimples('tarefas', null, { [BASES.tarefas.date]: k });
+      if (calFiltro === 'calendario') return editarSimples('calendario', null, { [BASES.calendario.date]: k });
+      await ensureBases(['bancada', 'tarefas', 'calendario'], false);
+      const etapasBanc = opts('bancada', 'Etapa Atual');
+      await form({
+        title: 'Novo evento em ' + fmtDate(k),
+        fields: [
+          { name: 'destinoDb', label: 'Onde criar', type: 'select', options: [['bancada', 'Bancada (aparece no Kanban + Calendário)'], ['tarefas', 'Tarefa (aparece em Tarefas + Calendário + Google Calendar)'], ['calendario', 'Post / Conteúdo (Calendário editorial)']], value: 'bancada', full: true },
+          { name: 'titulo', label: 'Título / Peça / Tarefa', required: true, full: true },
+          { name: 'data', label: 'Data / Prazo', type: 'date', value: k, required: true },
+          { name: 'responsavel', label: 'Responsável (Membro)', type: 'select', options: [''].concat(RESPONSAVEIS_DEF), value: '' },
+          { name: 'etapa', label: 'Etapa inicial (se Bancada)', type: 'select', options: etapasBanc.length ? etapasBanc : [''], value: etapasBanc[0] || '' },
+          { name: 'cliente', label: 'Cliente (opcional)', value: '' },
+          { name: 'preco', label: 'Preço (R$, opcional)', type: 'number', value: '' }
+        ],
+        onSubmit: async (v) => {
+          const db = v.destinoDb || 'bancada';
+          const b = BASES[db];
+          const payload = { [b.title]: v.titulo, [b.date]: v.data };
+          if (db === 'bancada') {
+            if (v.etapa) payload['Etapa Atual'] = v.etapa;
+            if (v.cliente) payload['Cliente'] = v.cliente;
+            if (v.preco !== '' && v.preco != null) payload['Preço'] = Number(v.preco);
+          } else if (db === 'tarefas') {
+            const stOpts = opts('tarefas', 'Status');
+            if (stOpts[0]) payload['Status'] = stOpts[0];
+            if (v.responsavel) payload['Person'] = v.responsavel;
+          }
+          const saved = await D.api('notionSave', { db, pageId: null, values: payload });
+          const savedId = saved && saved.page && saved.page.id;
+          if (savedId && v.responsavel) {
+            await saveCardMeta(savedId, { responsavel: v.responsavel });
+          }
+          if (db === 'tarefas') pingCalendarSyncSilent();
+          toast('Criado em ' + b.nome + ' e exibido no Calendário.');
+          refresh();
+        }
+      });
     };
 
     mount(view, section(first.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }), [
